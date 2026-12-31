@@ -1,0 +1,140 @@
+name: Android AAB Build (투자마블)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "빌드 유형 (release / debug)"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-aab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-aab:
+    name: Capacitor Android AAB 빌드
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BUILD_TYPE_INPUT: ${{ github.event.inputs.build_type }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: JDK 21 설치
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android SDK 설치
+        uses: android-actions/setup-android@v3
+
+      - name: npm 패키지 설치
+        run: npm install --no-audit --no-fund
+
+      - name: Capacitor Android 프로젝트 생성 (최초 1회)
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: AdMob APPLICATION_ID 주입
+        run: |
+          python3 scripts/inject_admob_app_id.py android/app/src/main/AndroidManifest.xml
+          grep -n "com.google.android.gms.ads.APPLICATION_ID" android/app/src/main/AndroidManifest.xml
+
+      - name: Capacitor 동기화
+        run: |
+          npx cap sync android
+          chmod +x android/gradlew
+          grep -q 'com.google.android.gms.ads.APPLICATION_ID' android/app/src/main/AndroidManifest.xml \
+            || { echo "::error::AdMob APPLICATION_ID missing"; exit 1; }
+
+      - name: 서명 키 준비
+        id: signing
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          set -e
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          if "signingConfigs.release" not in s:
+              signing = '''
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          '''
+              s = s.replace("android {", "android {" + signing, 1)
+              s2 = re.sub(r"(buildTypes\s*\{[^}]*?release\s*\{)", r"\1\n            signingConfig signingConfigs.release", s, count=1, flags=re.S)
+              if s2 == s:
+                  raise SystemExit("buildTypes.release 블록을 찾지 못했습니다")
+              p.write_text(s2, encoding="utf-8")
+          PY
+
+      - name: 빌드 유형 결정
+        id: decide
+        run: |
+          INPUT="${BUILD_TYPE_INPUT}"
+          SIGNED="${{ steps.signing.outcome }}"
+          if [ "$INPUT" = "debug" ]; then
+            MODE="debug"
+          elif [ "$SIGNED" = "success" ]; then
+            MODE="release"
+          else
+            echo "::warning::Secret 없음 → debug AAB 빌드"
+            MODE="debug"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+
+      - name: release AAB/APK 빌드
+        if: steps.decide.outputs.mode == 'release'
+        working-directory: android
+        run: ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+
+      - name: debug AAB/APK 빌드
+        if: steps.decide.outputs.mode == 'debug'
+        working-directory: android
+        run: ./gradlew bundleDebug assembleDebug --no-daemon --stacktrace
+
+      - name: AAB/APK 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: invest-marble-build-${{ steps.decide.outputs.mode }}-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/bundle/debug/app-debug.aab
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
