@@ -1,0 +1,19 @@
+# 의존성 / 빌드 산출물
+node_modules/
+android/app/build/
+android/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/app/release.keystore
+*.jks
+*.keystore
+!android/app/debug.keystore
+
+# 서명 정보
+keystore.properties
+*.b64
+
+# OS
+.DS_Store
+Thumbs.db

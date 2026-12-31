@@ -1,0 +1,22 @@
+{
+  "name": "invest-marble",
+  "version": "1.0.0",
+  "private": true,
+  "description": "투자마블 - 28칸 주식·코인 주사위 보드게임 (Capacitor Android)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "cap:add": "cap add android",
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android",
+    "android:bundleDebug": "cd android && ./gradlew bundleDebug",
+    "android:bundleRelease": "cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

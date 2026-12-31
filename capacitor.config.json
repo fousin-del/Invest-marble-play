@@ -1,0 +1,12 @@
+{
+  "appId": "com.investmarble.app",
+  "appName": "투자마블",
+  "webDir": "www",
+  "backgroundColor": "#072f1c",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
