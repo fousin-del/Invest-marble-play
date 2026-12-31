@@ -51,7 +51,7 @@ jobs:
           java-version: "21"
 
       - name: Android SDK 설치
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: npm 패키지 설치
         run: npm install --no-audit --no-fund
