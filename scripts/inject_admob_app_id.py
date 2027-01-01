@@ -12,9 +12,10 @@
      검증에 실패하면 파일을 건드리지 않고 0 이 아닌 코드로 종료한다.
   4. android/app/src/main/AndroidManifest.xml 경로로 실행되면 이어서
      scripts/patch_android_build.py 를 호출해 Google Play 요건을 패치한다
-     (minSdkVersion 24 · versionCode 2 · versionName 4.1.6, 멱등).
+     (minSdkVersion 24 · compileSdkVersion 36 · targetSdkVersion 36 ·
+     versionCode 3 · versionName 4.1.6, 멱등).
      GitHub Actions 워크플로가 이 스크립트를 호출하므로, 별도 워크플로 수정 없이도
-     `npx cap add android` 직후 생성된 variables.gradle 에 minSdkVersion 24 가 적용된다.
+     `npx cap add android` 직후 생성된 variables.gradle 에 이 값들이 적용된다.
 """
 from __future__ import annotations
 
@@ -125,7 +126,8 @@ def main(argv: list[str]) -> int:
         return 1
     print(f"[AdMob] OK · {META_NAME} = {ADMOB_APP_ID}")
 
-    # Android 빌드 설정 패치 (minSdkVersion 24 · versionCode 2 · versionName 4.1.6).
+    # Android 빌드 설정 패치 (minSdkVersion 24 · compileSdkVersion/targetSdkVersion 36 ·
+    # versionCode 3 · versionName 4.1.6).
     # 워크플로는 이 스크립트 실행 직후 `npx cap sync android` → `./gradlew bundleRelease` 로 이어진다.
     resolved = manifest.resolve()
     if resolved.parts[-4:] == ("app", "src", "main", "AndroidManifest.xml"):

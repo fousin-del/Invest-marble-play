@@ -22,7 +22,7 @@
 ├── package.json                   Capacitor 7 · @capacitor-community/admob 의존성
 ├── scripts/
 │   ├── inject_admob_app_id.py     AndroidManifest.xml 에 AdMob APPLICATION_ID 를 멱등 주입
-│   └── patch_android_build.py     minSdkVersion 24 · versionCode 2 · versionName 4.1.6 패치 (멱등)
+│   └── patch_android_build.py     minSdk 24 · compileSdk/targetSdk 36 · versionCode 3 · versionName 4.1.6 패치 (멱등)
 ├── www/                           정적 앱 번들 (index.html + 타일·사운드·스플래시)
 ├── docs/                          GitHub Pages 공개 문서 (main 브랜치 /docs)
 │   ├── index.html                 문서 안내 페이지
@@ -38,7 +38,7 @@
 - 업로드 키 Secrets(`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`)가 등록되어 있으면 **서명된 release AAB/APK**를, 없으면 **debug AAB/APK**를 빌드해 아티팩트(`invest-marble-build-<mode>-<run_number>`, 보관 30일)로 올립니다.
 - debug AAB 는 Google Play 비공개 테스트 업로드용으로 쓸 수 없으므로, 실제 테스트 트랙 업로드 전에는 업로드 키 Secrets 를 등록해야 합니다.
 - 업로드 키·비밀번호는 절대 이 저장소에 커밋하지 마세요.
-- **Google Play 최소 SDK 24 요건**: 워크플로가 `npx cap add android` 직후 실행하는 `scripts/inject_admob_app_id.py` 가 이어서 `scripts/patch_android_build.py` 를 호출해 `android/variables.gradle` 의 `minSdkVersion` 을 `24` 로 올리고, `android/app/build.gradle` 을 `versionCode 2` · `versionName "4.1.6"` 으로 패치합니다(멱등). Google Play ‘Play 자동 보호’는 최소 SDK 24 이상만 허용하며, Capacitor 7 템플릿 기본값은 23입니다. 워크플로 파일에도 같은 패치·`aapt2 dump badging` 검증 단계를 넣은 버전이 `play-launch-prep/app/.github/workflows/android-aab.yml` 에 있습니다(저장소 워크플로 반영은 `workflows` 권한이 있는 계정에서 수동 커밋 필요).
+- **Google Play SDK 요건 (minSdk 24 · targetSdk 36)**: 워크플로가 `npx cap add android` 직후 실행하는 `scripts/inject_admob_app_id.py` 가 이어서 `scripts/patch_android_build.py` 를 호출해 `android/variables.gradle` 의 `minSdkVersion` 을 `24`, `compileSdkVersion`·`targetSdkVersion` 을 `36` 으로 올리고, `android/app/build.gradle` 을 `versionCode 3` · `versionName "4.1.6"` 으로 패치합니다(멱등). Google Play ‘Play 자동 보호’는 최소 SDK 24 이상만 허용하며, API 수준 36 이상 타겟팅을 요구합니다. Capacitor 7 템플릿 기본값은 23 / 35 / 35 입니다. 워크플로 파일에도 같은 패치·`aapt2 dump badging` 검증 단계를 넣은 버전이 `play-launch-prep/app/.github/workflows/android-aab.yml` 에 있습니다(저장소 워크플로 반영은 `workflows` 권한이 있는 계정에서 수동 커밋 필요).
 
 ## 로컬 미리보기
 
