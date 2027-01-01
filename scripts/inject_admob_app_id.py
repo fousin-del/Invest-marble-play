@@ -10,6 +10,11 @@
   2. 이미 있으면 android:value 를 실제 App ID 로 맞춘다 (중복 추가하지 않음 → 멱등).
   3. 결과를 xml.etree.ElementTree 로 파싱·검증한 뒤에만 파일에 쓴다 (XML 안전).
      검증에 실패하면 파일을 건드리지 않고 0 이 아닌 코드로 종료한다.
+  4. android/app/src/main/AndroidManifest.xml 경로로 실행되면 이어서
+     scripts/patch_android_build.py 를 호출해 Google Play 요건을 패치한다
+     (minSdkVersion 24 · versionCode 2 · versionName 4.1.6, 멱등).
+     GitHub Actions 워크플로가 이 스크립트를 호출하므로, 별도 워크플로 수정 없이도
+     `npx cap add android` 직후 생성된 variables.gradle 에 minSdkVersion 24 가 적용된다.
 """
 from __future__ import annotations
 
@@ -119,6 +124,24 @@ def main(argv: list[str]) -> int:
         print(f"[AdMob] 최종 검증 실패: {exc}", file=sys.stderr)
         return 1
     print(f"[AdMob] OK · {META_NAME} = {ADMOB_APP_ID}")
+
+    # Android 빌드 설정 패치 (minSdkVersion 24 · versionCode 2 · versionName 4.1.6).
+    # 워크플로는 이 스크립트 실행 직후 `npx cap sync android` → `./gradlew bundleRelease` 로 이어진다.
+    resolved = manifest.resolve()
+    if resolved.parts[-4:] == ("app", "src", "main", "AndroidManifest.xml"):
+        android_root = resolved.parents[3]
+        if (android_root / "variables.gradle").is_file():
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            try:
+                import patch_android_build
+                patch_android_build.patch(android_root)
+            except (ImportError, OSError, ValueError) as exc:
+                print(f"[patch_android_build] 실패: {exc}", file=sys.stderr)
+                return 1
+        else:
+            print("[patch_android_build] variables.gradle 이 없어 빌드 설정 패치는 생략합니다")
+    else:
+        print("[patch_android_build] Capacitor Android 프로젝트 경로가 아니어서 빌드 설정 패치는 생략합니다")
     return 0
 
 
