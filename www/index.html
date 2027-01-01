@@ -4123,6 +4123,190 @@
   }
   .nick-google-btn:active { transform: scale(0.97); }
   .nick-google-btn:disabled { opacity: 0.5; }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v4.1.7 — 실기기(2027-01-01 Android Tablet · Play 내부 테스트 3 (4.1.6)) 피드백 반영
+     ═══════════════════════════════════════════════════════════════════ */
+
+  /* ② 하단 안전 여백 — 매수·매도 키패드 시트 / 플레이어 선택 하단 버튼 (Android 15/16 edge-to-edge 대비) */
+  #qty-pad-modal > div { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important; }
+  #char-select-modal { padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ③-c 공모주청약 코너 타일 라벨 살짝 확대 (폰: 8.5px → 9.5px, 테블릿은 아래 @media 에서 14.5px) */
+  .tile.ipo-corner .tname { font-size: 9.5px !important; letter-spacing: -0.15px; }
+
+  /* ⑭ 종목 도착 팝업 하단 [뉴스] 티커 — 글자·패딩살짝 확대해 읽기 편하게 */
+  #asset-land-modal #alm-tip { font-size: 13.5px !important; }
+  #asset-land-modal .ec-tip { padding: 9px 14px !important; }
+  #asset-land-modal .ec-tip b { font-size: 12px !important; padding: 2px 7px !important; }
+
+  /* ⑥ 빨간 현재 위치 핀: 아랫줄 칸 위 도착 문구(log)를 가리지 않도록 높이·바운스 축소 */
+  .token::after {
+    top: -8px;
+    width: 15px;
+    height: 15px;
+    margin-left: -7.5px;
+    animation: tokArrowBounce 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes tokArrowBounce {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(0, -2.5px, 0); }
+  }
+
+  /* ⑨ 대만판(TW) 모달 배경 테마 버건디·골드 통일 (#rank-modal 과 같은 팔레트) */
+  body.region-tw #networth-modal .nw-box,
+  body.region-tw #all-stocks-modal > div {
+    background: linear-gradient(180deg, #4b0b17 0%, #24040a 100%) !important;
+    border-color: rgba(251, 191, 36, 0.55) !important;
+  }
+  body.region-tw #all-stocks-modal #asm-header { border-bottom-color: rgba(251, 191, 36, 0.26) !important; }
+  body.region-tw #all-stocks-modal #asm-chart-panel { background: rgba(28, 4, 9, 0.9) !important; border-bottom-color: rgba(251, 191, 36, 0.26) !important; }
+  body.region-tw #all-stocks-modal .asm-row { background: rgba(255, 255, 255, 0.06) !important; border-color: rgba(251, 191, 36, 0.22) !important; }
+  body.region-tw #networth-modal .nw-net-card { border-color: rgba(251, 191, 36, 0.42) !important; }
+  body.region-tw #networth-modal .nw-cell { border-color: rgba(251, 191, 36, 0.2) !important; }
+  body.region-tw #networth-modal .nw-item { background: rgba(20, 3, 7, 0.72) !important; border-color: rgba(251, 191, 36, 0.22) !important; }
+  body.region-tw #networth-modal .nw-panel { border-top-color: rgba(251, 191, 36, 0.18) !important; }
+  body.region-tw #networth-modal .nw-net-lbl,
+  body.region-tw #networth-modal .nw-k,
+  body.region-tw #networth-modal .nw-sub,
+  body.region-tw #networth-modal .nw-empty { color: #fde68a !important; }
+  body.region-tw #nick-modal { background: rgba(18, 2, 6, 0.86) !important; }
+  body.region-tw #nick-modal .nick-box {
+    background: linear-gradient(180deg, #4b0b17 0%, #24040a 100%) !important;
+    border-color: rgba(251, 191, 36, 0.6) !important;
+  }
+  body.region-tw #nick-modal .nick-google-status { color: #fde68a !important; }
+  body.region-tw #nick-modal .nick-cancel { color: #fecaca !important; }
+
+  /* ⑫ 거시 속보 다시보기 📰 버튼 (매매 로그가 #last-log 를 덮어써도 유지) */
+  #macro-reopen-btn {
+    width: 28px; height: 28px; border-radius: 7px;
+    border: 1px solid rgba(253,224,71,0.68);
+    background: rgba(4,24,14,0.78);
+    color: #fde047; font-size: 13.5px; line-height: 1; padding: 0;
+    display: none; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  }
+  #macro-reopen-btn.show { display: inline-flex; }
+  #macro-reopen-btn:active { transform: scale(0.94); }
+  #macro-reopen-btn.pulse { animation: macroBtnPulse 0.9s ease-in-out 3; }
+  @keyframes macroBtnPulse {
+    0%, 100% { box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+    50% { box-shadow: 0 0 0 3px rgba(250,204,21,0.85), 0 0 14px rgba(250,204,21,0.8); }
+  }
+
+  /* ⑦⑧ 태블릿(600px+) 플레이어 선택: 4열 그리드 · 8번째 칸에 투자 시작 버튼 · 3:4 비율 카드(일러스트 잘림 0) */
+  @media (min-width: 600px) {
+    #char-select-modal {
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(18px, env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+    }
+    #char-select-modal > * { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
+    #char-select-modal .csm-head { margin-top: auto; margin-bottom: 10px; }
+    #char-select-modal .csm-title { font-size: 24px; }
+    #char-select-modal .csm-back { font-size: 15px; padding: 8px 16px; border-radius: 12px; }
+    #char-select-modal .csm-preview { padding: 12px 16px; gap: 16px; margin-bottom: 12px; }
+    #char-select-modal .csm-info .ci-name { font-size: 20px; }
+    #char-select-modal .csm-info .ci-buff { font-size: 14.5px; }
+    #char-select-modal .csm-info .ci-sub { font-size: 12px; }
+    #char-select-modal .mode-switch { max-width: 520px !important; margin: 0 auto 12px; }
+    #char-select-modal .mode-pill { font-size: 15px; padding: 11px 8px; }
+    .csm-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      flex: 0 0 auto;
+      overflow-y: visible;
+      padding: 2px 2px 6px;
+      margin-bottom: 4px;
+    }
+    .csm-grid .char-card {
+      height: auto;
+      aspect-ratio: 560 / 746;
+      border-radius: 16px;
+    }
+    .csm-grid .char-card img { object-fit: cover; object-position: center center; }
+    .csm-grid .char-card .cc-nm { font-size: 16.5px; }
+    .csm-grid .char-card .cc-age { font-size: 11px; }
+    .csm-grid .char-card .cc-tag { font-size: 11px; padding: 3px 8px; }
+    .csm-grid .char-card .cc-overlay { padding: 34px 10px 10px; }
+    .csm-grid .char-card.active::after { font-size: 11px; padding: 3px 9px; }
+    .csm-grid .char-card .cc-slot-badge { font-size: 10.5px; padding: 3px 8px; }
+    .csm-grid .csm-go.csm-go-cell {
+      width: 100%;
+      height: auto;
+      margin: 0;
+      aspect-ratio: 560 / 746;
+      padding: 16px 12px;
+      border-radius: 16px;
+      font-size: 19px;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: keep-all;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .csm-action-row { margin-top: 2px; margin-bottom: auto; }
+    .csm-action-row:empty { display: none; }
+
+    /* ③ 태블릿 보드 중앙 HUD 비례 확대 — 폰처럼 꽉 찬 밀도 */
+    .center { padding: 12px 14px; }
+    .market-marquee { height: 44px; max-width: 470px; padding: 0 14px; margin-bottom: 4px; }
+    .market-marquee-track { font-size: 18px; }
+    .market-marquee::before, .market-marquee::after { width: 34px; }
+    .month-pill { font-size: 14px; padding: 5px 14px; }
+    .sector-legend { font-size: 15px; gap: 14px; }
+    .sector-legend .dot { width: 11px; height: 11px; }
+    #center-ctrl-row { gap: 14px !important; }
+    .chg-mode-toggle { padding: 3px; gap: 3px; }
+    .chg-mode-toggle button { font-size: 15px; padding: 7px 18px; }
+    #center-all-btn { width: 44px !important; height: 44px !important; font-size: 22px !important; border-radius: 11px !important; }
+    #macro-reopen-btn { width: 44px !important; height: 44px !important; font-size: 22px !important; border-radius: 11px !important; }
+    .dice-area { gap: 18px; padding: 12px 18px 12px 16px; border-radius: 22px; }
+    .die { width: 96px; height: 96px; border-radius: 20px; }
+    .die-face { width: 96px; height: 96px; padding: 13px; }
+    .die-q { width: 96px; height: 96px; font-size: 46px; }
+    .reel-num { height: 96px; }
+    .pip { width: 16px; height: 16px; }
+    .pip.red { width: 22px; height: 22px; }
+    .roll-btn { width: 118px; height: 118px; padding: 0; border-width: 4px; }
+    .roll-btn .roll-lbl { font-size: 31px; }
+    .roll-hint { font-size: 16px; min-height: 22px; line-height: 22px; margin: 0; }
+    .center .last-log { font-size: 19px; min-height: 56px; padding: 10px 14px; border-radius: 12px; }
+    .token { width: 64px; height: 78px; }
+    .token .prop-spark.s1 { font-size: 20px; }
+    .token .prop-spark.s2 { font-size: 16px; }
+    .token .prop-spark.s3 { font-size: 17px; }
+    .token .prop-spark.s4 { font-size: 14px; }
+    .token .prop-spark.s5 { font-size: 18px; }
+    .token::before { height: 15px; bottom: -3px; }
+    .token::after { top: -12px; width: 24px; height: 24px; margin-left: -12px; }
+
+    /* ③-b 태블릿 보드판 28칸 글자 확대 — 칸이 커진 만큼 종목명·등락률·코너 제목도 비례 확대 */
+    .tile .tname { font-size: 16.5px; line-height: 1.12; }
+    .tile .tchg { font-size: 13.5px; }
+    .tile .tbadge { font-size: 12px; }
+    .tile.has-art .tname { font-size: 14.5px; padding: 12px 1px 3px; }
+    .tile.ipo-corner .tname { font-size: 14.5px !important; }
+    .tile.ipo-corner .ipo-emoji { font-size: 24px; }
+    .tstack { width: 30px; height: 24px; }
+
+    #asset-land-modal #alm-tip { font-size: 19px !important; }
+    #asset-land-modal .ec-tip { padding: 12px 18px !important; }
+    #asset-land-modal .ec-tip b { font-size: 15px !important; padding: 3px 9px !important; }
+
+    /* 오프닝 스타워즈 크롤 — 태블릿에서도 시원하게 읽히도록 비례 확대 */
+    #story-crawl-modal .sw-stage { perspective: 620px; }
+    #story-crawl-modal .sw-crawl { max-width: 640px; font-size: 25px; line-height: 1.6; }
+    #story-crawl-modal .sw-crawl .sw-ep { font-size: 20px; letter-spacing: 5px; margin-bottom: 14px; }
+    #story-crawl-modal .sw-crawl h2 { font-size: 56px; margin-bottom: 30px; }
+    #story-crawl-modal .sw-crawl p { margin-bottom: 26px; }
+    #story-crawl-modal .sw-skip { font-size: 17px; padding: 10px 20px; }
+  }
 </style>
 </head>
 <body>
@@ -4168,12 +4352,13 @@
           <span><i class="dot" style="background:#0ea5e9"></i>미국주식</span>
           <span><i class="dot" style="background:#8b5cf6"></i>ETF</span>
         </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:7px;">
+        <div id="center-ctrl-row" style="display:flex;align-items:center;justify-content:center;gap:7px;">
           <div class="chg-mode-toggle" id="chg-mode-toggle" role="group" aria-label="종목 수익률 표시 전환">
             <button type="button" id="cmt-turn" class="active">시장</button>
             <button type="button" id="cmt-roi">내수익</button>
           </div>
           <button type="button" id="center-all-btn" aria-label="20종목 시세" title="20종목 시세" style="width:28px;height:28px;border-radius:7px;border:1px solid rgba(253,224,71,0.68);background:rgba(4,24,14,0.78);color:#fde047;display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;line-height:1;padding:0;cursor:pointer;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.35);">📊</button>
+          <button type="button" id="macro-reopen-btn" aria-label="최근 거시 속보 다시 보기" title="최근 거시 속보 다시 보기">📰</button>
         </div>
         <div class="dice-area">
           <div class="first-turn-callout" id="first-turn-callout" aria-hidden="true">🎲 주사위를 굴려주세요!</div>
@@ -4218,7 +4403,7 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2026 투자마블 · v4.1.6. All rights reserved.<br>
+    © 2027 투자마블 · v4.1.7. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
@@ -4280,7 +4465,7 @@
       <button type="button" class="rsg-btn" data-region="TW">🇹🇼 TW</button>
     </div>
     <div style="margin-top:18px;font-size:10px;color:rgba(209,250,229,0.55);line-height:1.4;">
-      © 2026 투자마블. All rights reserved.<br>
+      © 2027 투자마블. All rights reserved.<br>
       가상 시뮬레이션 · 실제 투자 자문 아님
     </div>
   </div>
@@ -4417,7 +4602,7 @@
     </div>
     <div style="position:relative;z-index:10;display:flex;gap:8px;width:100%;margin-top:13px;">
       <button type="button" id="sc-pay-btn" style="flex:1;min-height:46px;border-radius:13px;border:1.5px solid #cbd5e1;background:linear-gradient(180deg,#475569 0%,#334155 100%);color:#f8fafc;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #1e293b;">💸 그냥 내기</button>
-      <button type="button" id="sc-use-btn" style="flex:1.15;min-height:46px;border-radius:13px;border:1.5px solid #bae6fd;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);color:#fff;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #0369a1;">🛡️ 방패로 막기 (0원)</button>
+      <button type="button" id="sc-use-btn" style="flex:1.15;min-height:46px;border-radius:13px;border:1.5px solid #bae6fd;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);color:#fff;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #0369a1;">🛡️ 방패 사용 (무료)</button>
     </div>
   </div>
 </div>
@@ -5363,7 +5548,7 @@
 
   // 🃏 골드 카드 스타일 이벤트 카드 팝업 컨트롤러
   function playCardSfx(theme) {
-    if (sfxMuted) return;
+    if (sfxMuted || window.__androidRingerMuted === true) return;
     // 카드 스르륵 뒤집히는 짧은 틱
     playTick(380, 0.04);
     setTimeout(() => {
@@ -6744,7 +6929,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   }
 
   function playSfx(name) {
-    if (sfxMuted) return;
+    if (sfxMuted || window.__androidRingerMuted === true) return;
     // 이전 소리 즉시 정지 (겹침·밀림 0%)
     if (__curBufSrc) {
       try { __curBufSrc.stop(0); } catch (e) {}
@@ -6782,7 +6967,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
 
   // 기존 호출 호환: 주파수/길이 대신 어울리는 실제 MP3 파일로 즉시 매핑!
   function playTick(freq = 520, dur = 0.035) {
-    if (sfxMuted) return;
+    if (sfxMuted || window.__androidRingerMuted === true) return;
     if (freq >= 1000 && dur >= 0.16) playSfx('fanfare');
     else if (freq >= 700 && dur >= 0.12) playSfx('good');
     else if (freq <= 340 && dur >= 0.12) playSfx('bad');
@@ -7097,6 +7282,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           onClose: () => resumeAfterMacro()
         };
         window.__lastMacroCard = Object.assign({}, _macroCardObj, { onClose: null });
+        try { updateMacroReopenBtn(true); } catch (e) {}
         openEventCard(_macroCardObj);
       } else {
         resumeAfterMacro();
@@ -8535,6 +8721,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
 
   function render() {
     updateBonusAdBtn();
+    try { updateMacroReopenBtn(false); } catch (e) {}
     renderStats();
     renderBoard();
     renderActionCard();
@@ -9535,9 +9722,16 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const provider = new fb.auth.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
       if (isNativeApp()) {
-        // Capacitor Android WebView: 팝업 대신 리다이렉트. (네이티브 Google 로그인 플러그인으로 교체할 지점)
-        await fb.auth().signInWithRedirect(provider);
-        return; // 페이지가 리다이렉트되면 아래는 실행되지 않는다
+        // v4.1.7: Capacitor Android WebView 는 Google OAuth 를 차단(disallowed_useragent)한다.
+        //   WebView 를 구글 오류 페이지로 보내지 않고, 게스트 플레이(로컬 랭킹)는 그대로 동작하게 안내만 한다.
+        //   (정식 로그인: @capacitor-firebase/authentication 등 네이티브 Google 로그인 플러그인 +
+        //    Firebase 콘솔 Android OAuth SHA-1 등록 후 이 분기를 교체)
+        fbState.notice = TXT(
+          '앱 버전에서는 Google 로그인이 아직 준비 중이에요. 로그인 없이도 게임·랭킹은 그대로 동작해요.',
+          'App 版本尚未開放 Google 登入。不登入也能正常遊玩與查看排行榜。'
+        );
+        fbState.noticeKind = '';
+        return;
       }
       try {
         await fb.auth().signInWithPopup(provider);
@@ -10001,6 +10195,20 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     }
     tripStep();
   }
+  // v4.1.7: 섹터 표시 라벨 변환 (데이터는 한글 정규 키, TW 에서만 번체 라벨로)
+  function sectorLabelOf(sec) {
+    const s = String(sec || '').trim();
+    if (isTW()) {
+      if (s === '가상자산' || s === '코인' || s === '加密貨幣') return '加密貨幣';
+      if (s === '국내주식' || s === '台股') return '台股';
+      if (s === '미국주식' || s === '美股') return '美股';
+    } else {
+      if (s === '코인' || s === '加密貨幣') return '가상자산';
+      if (s === '台股') return '국내주식';
+      if (s === '美股') return '미국주식';
+    }
+    return s;
+  }
   function openAllStocksModal(selectedAid) {
     const modal = document.getElementById('all-stocks-modal');
     const listEl = document.getElementById('asm-list');
@@ -10034,7 +10242,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         chartEl.style.display = 'block';
         chartEl.innerHTML = `
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;">
-            <div style="font-size:15.5px;font-weight:900;color:#fff;">${a.name} <span style="font-size:11px;color:#86efac;font-weight:700;">${a.sector}</span></div>
+            <div style="font-size:15.5px;font-weight:900;color:#fff;">${a.name} <span style="font-size:11px;color:#86efac;font-weight:700;">${sectorLabelOf(a.sector)}</span></div>
             <button type="button" id="asm-chart-hide" style="border:none;background:rgba(255,255,255,0.12);color:#e2e8f0;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">${isTW() ? '收起' : '접기'}</button>
           </div>
           <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -10059,14 +10267,20 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       chartEl.innerHTML = '';
     }
 
-    const secOrder = isTW() ? ['加密貨幣','台股','美股','ETF'] : ['가상자산','국내주식','미국주식','ETF'];
-    const secColors = { '가상자산':'#f97316','코인':'#f97316','加密貨幣':'#f97316','국내주식':'#22c55e','台股':'#22c55e','미국주식':'#38bdf8','美股':'#38bdf8','ETF':'#a78bfa' };
+    // v4.1.7: 종목 데이터의 sector 는 KR/TW 모두 한글 정규 키('가상자산'·'국내주식'·'미국주식'·'ETF')다.
+    //   TW 에서는 표시 라벨만 加密貨幣·台股·美股 로 바꾼다. (예전엔 TW 라벨로 필터링해 ETF 5종목만 보이던 치명 버그)
+    const secDefs = [
+      { aliases: ['가상자산', '코인', '加密貨幣', 'COIN'], label: isTW() ? '加密貨幣' : '가상자산', color: '#f97316' },
+      { aliases: ['국내주식', '台股'], label: isTW() ? '台股' : '국내주식', color: '#22c55e' },
+      { aliases: ['미국주식', '美股'], label: isTW() ? '美股' : '미국주식', color: '#38bdf8' },
+      { aliases: ['ETF'], label: 'ETF', color: '#a78bfa' }
+    ];
     let html = '';
-    secOrder.forEach(sec => {
-      const grp = assets.filter(a => a.sector === sec);
+    secDefs.forEach(def => {
+      const grp = assets.filter(a => def.aliases.indexOf(String(a.sector || '').trim()) >= 0);
       if (!grp.length) return;
-      const sc = secColors[sec] || '#fde047';
-      html += `<div style="font-size:11px;font-weight:900;color:${sc};padding:6px 4px 2px;letter-spacing:-0.2px;">● ${sec}</div>`;
+      const sc = def.color || '#fde047';
+      html += `<div style="font-size:11px;font-weight:900;color:${sc};padding:6px 4px 2px;letter-spacing:-0.2px;">● ${def.label}</div>`;
       grp.forEach(a => {
         const base = (state.base && state.base[a.aid]) || a.price || 1;
         const cur = (state.prices && state.prices[a.aid]) || base;
@@ -10146,7 +10360,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const prevEl = mode === 'main' ? bgmEl : bgmMainEl;
     __bgmMode = mode;
     try { if (prevEl && !prevEl.paused) prevEl.pause(); } catch (e) {}
-    if (!bgmMuted && nextEl && (forcePlay !== false)) {
+    if (!bgmMuted && window.__androidRingerMuted !== true && nextEl && (forcePlay !== false)) {
       nextEl.muted = false;
       const p = nextEl.play();
       if (p && p.catch) p.catch(() => {});
@@ -10167,11 +10381,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const wasPlaying = prevEl && !prevEl.paused;
       __bgmMode = targetMode;
       try { if (prevEl && !prevEl.paused) prevEl.pause(); } catch (e) {}
-      if (!bgmMuted && nextEl && (wasPlaying || forcePlay)) {
+      if (!bgmMuted && window.__androidRingerMuted !== true && nextEl && (wasPlaying || forcePlay)) {
         const p = nextEl.play();
         if (p && p.catch) p.catch(() => {});
       }
-    } else if (!bgmMuted && forcePlay && nextEl && nextEl.paused) {
+    } else if (!bgmMuted && window.__androidRingerMuted !== true && forcePlay && nextEl && nextEl.paused) {
       const p = nextEl.play();
       if (p && p.catch) p.catch(() => {});
     }
@@ -10197,7 +10411,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (__csmEl) __bgmObs.observe(__csmEl, { attributes: true, attributeFilter: ['class', 'style'] });
   } catch (e) {}
   function tryPlayBgm() {
-    if (bgmMuted) return;
+    if (bgmMuted || window.__androidRingerMuted === true) return;
     syncBgmTrack(true);
     const active = getActiveBgmEl();
     if (!active) return;
@@ -10207,7 +10421,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   }
   function ensureBgmAutoStart() {
     const active = getActiveBgmEl();
-    if (!active || bgmMuted || !active.paused) return;
+    if (!active || bgmMuted || window.__androidRingerMuted === true || !active.paused) return;
     tryPlayBgm();
   }
   function toggleBgmMute() {
@@ -10288,6 +10502,41 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     };
   }
   updateSfxBtn();
+
+  // v4.1.7: Android 무음/진동(벨소리) 모드 자동 연동 — MainActivity 의 AndroidAudio 브리지
+  //   · AndroidAudio.getRingerMode() → 0(SILENT) / 1(VIBRATE) / 2(NORMAL)
+  //   · MainActivity 가 onResume·방송수신(RINGER_MODE_CHANGED) 때 window.__setAndroidRingerMuted(bool) 호출
+  //   · 무음/진동이면 BGM·효과음 자동 음소거, 일반 모드로 돌아오면 사용자의 기존 토글 상태(bgmMuted/sfxMuted)대로 복원
+  window.__androidRingerMuted = false;
+  function pauseAllSfxNow() {
+    try { if (__curBufSrc) { __curBufSrc.stop(0); __curBufSrc = null; } } catch (e) {}
+    try { if (__curSfx && !__curSfx.paused) { __curSfx.pause(); __curSfx.currentTime = 0; } } catch (e) {}
+  }
+  window.__setAndroidRingerMuted = function (muted) {
+    const next = (muted === true || muted === 'true' || muted === 1 || muted === '1');
+    if (window.__androidRingerMuted === next) return;
+    window.__androidRingerMuted = next;
+    try {
+      if (next) {
+        pauseAllBgm();
+        pauseAllSfxNow();
+        try { if (typeof __ac !== 'undefined' && __ac && __ac.state === 'running' && __ac.suspend) __ac.suspend(); } catch (e) {}
+      } else if (!document.hidden) {
+        if (!bgmMuted) tryPlayBgm();
+        try { if (typeof __ac !== 'undefined' && __ac && __ac.state === 'suspended' && __ac.resume) __ac.resume(); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+  function syncAndroidRingerFromBridge() {
+    try {
+      const br = window.AndroidAudio;
+      if (!br || typeof br.getRingerMode !== 'function') return;
+      const mode = Number(br.getRingerMode());
+      window.__setAndroidRingerMuted(mode === 0 || mode === 1);
+    } catch (e) {}
+  }
+  syncAndroidRingerFromBridge();
+  try { document.addEventListener('resume', syncAndroidRingerFromBridge); } catch (e) {}
 
   // v3.1.30: 보드판 종목 하단 % 표시 토글 (전턴 대비 ↔ 내 평단 수익률)
   const CHG_MODE_KEY = 'invest_marble_chg_mode';
@@ -10879,6 +11128,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   const charModal = document.getElementById('char-select-modal');
   const csmBackBtn = document.getElementById('csm-back-btn');
   const csmGoBtn = document.getElementById('csm-go-btn');
+  // v4.1.7: 태블릿(600px+) 레이아웃 감지 — '투자 시작!' 버튼을 그리드 8번째 칸으로 옮기는 스위치
+  const __csmWideMq = (typeof window.matchMedia === 'function') ? window.matchMedia('(min-width: 600px)') : null;
+  if (__csmWideMq) {
+    try {
+      const __csmOnWideChange = () => { try { layoutCharSelectCta(); } catch (e) {} };
+      if (__csmWideMq.addEventListener) __csmWideMq.addEventListener('change', __csmOnWideChange);
+      else if (__csmWideMq.addListener) __csmWideMq.addListener(__csmOnWideChange);
+    } catch (e) {}
+  }
   let __storyTimer = null;
 
   function closeStoryCrawl() {
@@ -10986,7 +11244,24 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         selectCardFast(el);
       };
     });
+    layoutCharSelectCta();
     updateCharPreviewOnly();
+  }
+  function layoutCharSelectCta() {
+    // v4.1.7: 태블릿(600px+)에서는 '투자 시작! 🚀' 를 그리드 8번째 칸(조은퇴 옆)에,
+    //         폰에서는 기존처럼 하단 고정 줄(.csm-action-row)에 둔다.
+    if (!csmGoBtn) return;
+    const stripEl = document.getElementById('char-select-strip');
+    const rowEl = document.querySelector('#char-select-modal .csm-action-row');
+    if (!stripEl || !rowEl) return;
+    const wide = !!(__csmWideMq && __csmWideMq.matches);
+    if (wide) {
+      csmGoBtn.classList.add('csm-go-cell');
+      if (csmGoBtn.parentNode !== stripEl) stripEl.appendChild(csmGoBtn);
+    } else {
+      csmGoBtn.classList.remove('csm-go-cell');
+      if (csmGoBtn.parentNode !== rowEl) rowEl.appendChild(csmGoBtn);
+    }
   }
   function updateCharPreviewOnly() {
     const pawnEl = document.getElementById('csm-pawn-preview');
@@ -11111,7 +11386,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     // 아이폰 자동재생 잠금 해제: 버튼 터치 순간 동기 호출로 #bgm-main 권한 확보!
     try {
       const mEl = document.getElementById('bgm-main');
-      if (mEl && !bgmMuted) {
+      if (mEl && !bgmMuted && window.__androidRingerMuted !== true) {
         const p = mEl.play();
         if (p && p.then) p.then(() => { if (__bgmMode !== 'main') { mEl.pause(); mEl.currentTime = 0; } }).catch(() => {});
       }
@@ -11256,7 +11531,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2026 투자마블 · v3.6.2. All rights reserved.': '© 2026 投資大富翁 · v4.1.6. All rights reserved.',
+    '© 2027 투자마블 · v4.1.7. All rights reserved.': '© 2027 投資大富翁 · v4.1.7. All rights reserved.',
+    '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
+    '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
     '투자마블': '投資大富翁',
     // ---- 오프닝 스토리 ----
@@ -11281,7 +11558,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '도전! 순자산 랭킹': '挑戰！淨資產排行',
     '▶ 오프닝 스토리': '▶ 開場故事',
     '? 게임 설명': '? 遊戲說明',
-    '© 2026 투자마블. All rights reserved.': '© 2026 投資大富翁. All rights reserved.',
+    '© 2027 투자마블. All rights reserved.': '© 2027 投資大富翁. All rights reserved.',
     '가상 시뮬레이션 · 실제 투자 자문 아님': '虛擬模擬 · 非實際投資建議',
     '🏁 300턴 챌린지 종료!': '🏁 300回合挑戰結束！',
     '최고 기록 달성!': '創下個人最佳紀錄！',
@@ -11332,7 +11609,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '-0원': '-NT$0',
     '남은 면제 방패: 0장': '剩餘豁免護盾：0張',
     '💸 그냥 내기': '💸 直接付款',
-    '🛡️ 방패로 막기 (0원)': '🛡️ 用護盾抵擋 (NT$0)',
+    '🛡️ 방패 사용 (무료)': '🛡️ 用護盾免費擋下',
     '대출 · 상환 창구': '貸款 · 還款櫃檯',
     '0원 / 2,000만원': 'NT$0 / NT$50萬',
     '필요할 때 빌리고, 여유 있을 때 갚아요!': '需要時借、有餘裕時還！',
@@ -11979,20 +12256,51 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     });
   } catch (e) {}
 
+  // v4.1.7: 최근 거시 속보 다시보기 — 매수/매도 로그가 #last-log 를 덮어써도 📰 버튼/로그 탭으로 다시 열 수 있다.
+  function updateMacroReopenBtn(pulse) {
+    try {
+      const btn = document.getElementById('macro-reopen-btn');
+      if (!btn) return;
+      const has = !!window.__lastMacroCard;
+      btn.classList.toggle('show', has);
+      btn.style.display = has ? 'inline-flex' : 'none';
+      if (has && pulse) {
+        btn.classList.remove('pulse');
+        void btn.offsetWidth;
+        btn.classList.add('pulse');
+      }
+    } catch (e) {}
+  }
+  window.__updateMacroReopenBtn = updateMacroReopenBtn;
+  window.__reopenLastMacroCard = function () {
+    if (!window.__lastMacroCard) return false;
+    try { playSfx('ui_tap'); } catch (e) {}
+    openEventCard(window.__lastMacroCard);
+    return true;
+  };
+
   render();
   // Firebase(구글 로그인·4보드 글로벌 랭킹) 부트 — defer 스크립트가 준비되면 자동 연결, 실패해도 게임은 그대로 동작
   initFirebaseRanking();
   updateNickGoogleUi();
 })();
 
-  // v4.0.6: #last-log 거시 속보 탭 시 방금 닫은 속보 카드 다시 보기
+  // v4.0.6 → v4.1.7: #last-log 거시 속보 탭 + 고정 📰 버튼으로 방금 닫은 속보 카드 다시 보기
+  //   (v4.0.6 은 IIFE 밖에서 openEventCard 를 직접 불러 ReferenceError 로 동작하지 않았음 → window.__reopenLastMacroCard 사용)
   document.addEventListener('click', (e) => {
-    const ll = e.target && e.target.closest ? e.target.closest('#last-log') : null;
+    const raw0 = e.target;
+    const t = raw0 && raw0.nodeType === 3 ? raw0.parentElement : raw0;
+    if (!t || !t.closest) return;
+    const mb = t.closest('#macro-reopen-btn');
+    if (mb) {
+      if (window.__reopenLastMacroCard) window.__reopenLastMacroCard();
+      return;
+    }
+    const ll = t.closest('#last-log');
     if (!ll) return;
     const txt = ll.textContent || '';
     if ((txt.includes('거시 속보') || txt.includes('總經快訊')) && window.__lastMacroCard) {
-      if (typeof playSfx === 'function') playSfx('ui_tap');
-      openEventCard(window.__lastMacroCard);
+      if (window.__reopenLastMacroCard) window.__reopenLastMacroCard();
     }
   });
 
