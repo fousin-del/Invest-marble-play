@@ -281,6 +281,27 @@
   .ec-outer.theme-rumor .ec-tip { background: #3b0764; color: #e9d5ff; }
   .ec-outer.theme-rumor .ec-tip b { background: #c084fc; color: #2e1065; }
   .ec-outer.theme-rumor .ec-skyline span { border-color: rgba(250, 204, 21, 0.35); }
+  /* v4.1.8: 오늘의 경제 뉴스 카드 — 발생 턴 상대 배지 (방금 전 / N턴 전 · N턴) */
+  .ec-turn-badge {
+    display: none;
+    margin: 0 auto 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    color: var(--ec-accent-dark);
+    background: var(--ec-chip);
+    border: 1px solid var(--ec-border);
+    pointer-events: none;
+  }
+  .ec-turn-badge.show { display: table; }
+  .ec-outer.theme-rumor .ec-turn-badge {
+    background: rgba(250, 204, 21, 0.16);
+    color: #fde047;
+    border-color: #fde047;
+  }
   .ec-stamp {
     display: none;
     position: absolute;
@@ -591,31 +612,51 @@
     font-variant-numeric: tabular-nums;
     margin-top: 1px;
   }
+  /* v4.1.8: 2D PNG 보유 스택 — 주식/ETF=증서(icon_bond.png) · 코인=금화(icon_coin.png) 1~4단 수직 겹침 */
   .tstack {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 1px;
-    width: 19px;
-    height: 15px;
+    bottom: 0;
+    width: 24px;
+    height: 26px;
     pointer-events: none;
     z-index: 4;
   }
-  .tstack svg {
-    width: 100%;
-    height: 100%;
+  .tstack img {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: auto;
     display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
   }
+  .tstack img:nth-child(1) { bottom: 0px; z-index: 1; }
+  .tstack img:nth-child(2) { bottom: 3.5px; z-index: 2; }
+  .tstack img:nth-child(3) { bottom: 7px; z-index: 3; }
+  .tstack img:nth-child(4) { bottom: 10.5px; z-index: 4; }
   .tile.has-holding {
     justify-content: flex-start;
-    padding-top: 3.5px;
+    padding-top: 2.5px;
   }
   .tile.has-holding .tname {
-    line-height: 1.05;
+    line-height: 1.02;
   }
   .tile.has-holding .tchg {
     margin-top: 0;
-    line-height: 1.05;
+    line-height: 1.02;
+  }
+  /* v4.1.8: 4단 풀스택은 종목명을 살짝 위로 올려도 OK (성장형 연출) */
+  .tile.has-holding.stack-4 {
+    padding-top: 0.5px;
+  }
+  .tile.has-holding.stack-4 .tname {
+    margin-top: -1.5px;
+    letter-spacing: -0.25px;
   }
   .tile .tbadge {
     position: absolute;
@@ -706,8 +747,8 @@
   }
   .token {
     position: absolute;
-    bottom: -3px; right: -5px;
-    width: 40px; height: 48px;
+    bottom: -6px; right: -8px;
+    width: 30px; height: 37px;
     z-index: 20;
     pointer-events: none;
     animation: none;
@@ -821,6 +862,19 @@
       0 10px 18px rgba(0, 0, 0, 0.7) !important;
     transform: translateY(-4px) scale(1.18) !important;
     z-index: 25 !important;
+  }
+  /* v4.1.8: 현재 칸 종목명·수익률이 말에 가려지지 않도록 라벨을 말 위로 + 밝은 칩 배경 */
+  .tile.has-token .tname,
+  .tile.has-token .tchg { position: relative; z-index: 26; }
+  .tile.has-token:not(.has-art) .tname,
+  .tile.has-token:not(.has-art) .tchg {
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.88);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .tile.has-token.has-art .tname {
+    text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 8px #000;
   }
 
   .center {
@@ -1474,6 +1528,9 @@
     font-weight: 900;
     box-shadow: 0 2px 6px rgba(0,0,0,0.45);
   }
+  /* v4.1.8: 대만판(TW) 캐릭터 선택 카드 선택 배지 한글 누수 수정 */
+  body.region-tw .csm-grid .char-card.active::after,
+  html.region-tw .csm-grid .char-card.active::after { content: '✓ 已選'; }
   .csm-grid .char-card .cc-slot-badge {
     position: absolute;
     top: 7px; left: 7px;
@@ -2185,7 +2242,7 @@
     /* 출시본(Android WebView): 로비 배경은 <video id="splash-video"> splash_hero_live.mp4 로 재생,
        영상이 없거나 재생 전에는 poster/배경(splash_hero.jpg)이 그대로 보인다. */
     background-image: url('splash_hero.jpg');
-    background-position: center 76px;
+    background-position: center top;
     background-size: cover;
     background-repeat: no-repeat;
     text-align: center;
@@ -2200,7 +2257,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 76px;
+    object-position: center top;
     z-index: 0;
     pointer-events: none;
   }
@@ -2899,7 +2956,27 @@
     justify-content: center;
     padding: 16px;
   }
-  #ipo-modal .ipo-wrap { width: 100%; max-width: 332px; }
+  #ipo-modal .ipo-wrap { width: 100%; max-width: 332px; position: relative; }
+  /* v4.1.8: 공모주 '잠깐 닫기' — 패스하기와 분리 (lastIpoTurn/pendingIpos 건드리지 않음) */
+  #ipo-modal .ipo-close-x {
+    position: absolute;
+    top: -14px;
+    right: 4px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+  }
+  #ipo-modal .ipo-close-x:active { transform: scale(0.95); }
   #ipo-modal .ipo-clues {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -4275,9 +4352,9 @@
     .pip.red { width: 22px; height: 22px; }
     .roll-btn { width: 118px; height: 118px; padding: 0; border-width: 4px; }
     .roll-btn .roll-lbl { font-size: 31px; }
-    .roll-hint { font-size: 16px; min-height: 22px; line-height: 22px; margin: 0; }
+    .roll-hint { font-size: 19px; min-height: 26px; line-height: 26px; margin: 0; font-weight: 900; }
     .center .last-log { font-size: 19px; min-height: 56px; padding: 10px 14px; border-radius: 12px; }
-    .token { width: 64px; height: 78px; }
+    .token { width: 46px; height: 56px; right: -18px; bottom: -12px; }
     .token .prop-spark.s1 { font-size: 20px; }
     .token .prop-spark.s2 { font-size: 16px; }
     .token .prop-spark.s3 { font-size: 17px; }
@@ -4287,13 +4364,23 @@
     .token::after { top: -12px; width: 24px; height: 24px; margin-left: -12px; }
 
     /* ③-b 태블릿 보드판 28칸 글자 확대 — 칸이 커진 만큼 종목명·등락률·코너 제목도 비례 확대 */
-    .tile .tname { font-size: 16.5px; line-height: 1.12; }
-    .tile .tchg { font-size: 13.5px; }
+    .tile .tname { font-size: 17.5px; line-height: 1.12; }
+    .tile .tchg { font-size: 14.5px; }
     .tile .tbadge { font-size: 12px; }
     .tile.has-art .tname { font-size: 14.5px; padding: 12px 1px 3px; }
     .tile.ipo-corner .tname { font-size: 14.5px !important; }
     .tile.ipo-corner .ipo-emoji { font-size: 24px; }
-    .tstack { width: 30px; height: 24px; }
+    .tstack { width: 46px; height: 50px; }
+    .tstack img { width: 46px; }
+    .tstack img:nth-child(1) { bottom: 0px; }
+    .tstack img:nth-child(2) { bottom: 6px; }
+    .tstack img:nth-child(3) { bottom: 12px; }
+    .tstack img:nth-child(4) { bottom: 18px; }
+    /* v4.1.8: 보유 현금 BANK 아이콘 확대 */
+    #cash-stat-card .loan-icon-btn { width: 40px; height: 40px; border-radius: 10px; gap: 1px; }
+    #cash-stat-card .loan-icon-btn svg { width: 20px; height: 19px; }
+    #cash-stat-card .loan-icon-btn .btxt { font-size: 8px; }
+    #s-cash { padding-right: 46px !important; }
 
     #asset-land-modal #alm-tip { font-size: 19px !important; }
     #asset-land-modal .ec-tip { padding: 12px 18px !important; }
@@ -4306,6 +4393,33 @@
     #story-crawl-modal .sw-crawl h2 { font-size: 56px; margin-bottom: 30px; }
     #story-crawl-modal .sw-crawl p { margin-bottom: 26px; }
     #story-crawl-modal .sw-skip { font-size: 17px; padding: 10px 20px; }
+
+    /* v4.1.8: 태블릿 금액입력 키패드 — 하단 고정 대신 화면 중앙 배치 + 뒤 거래창 겹침 방지 */
+    #qty-pad-modal,
+    #bank-keypad-modal {
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 24px 20px !important;
+      background: rgba(4, 16, 10, 0.86) !important;
+    }
+    #qty-pad-modal > div {
+      max-width: 520px !important;
+      border-radius: 24px !important;
+      border: 1.5px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+      max-height: calc(100dvh - 48px);
+      overflow-y: auto;
+    }
+    #bank-keypad-modal .bkp-sheet {
+      max-width: 520px;
+      border-radius: 24px;
+      border: 4px solid #f59e0b;
+      max-height: calc(100dvh - 48px);
+      overflow-y: auto;
+    }
+    #bank-keypad-modal .bkp-sheet.is-repay { border-color: #10b981; }
+    /* 하단 푸터가 Samsung One UI 태스크바 위에 여유 있게 보이도록 안전 여백 보강 */
+    .scroll-panel { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
   }
 </style>
 </head>
@@ -4403,7 +4517,7 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2027 투자마블 · v4.1.7. All rights reserved.<br>
+    © 2027 투자마블 · v4.1.8. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
@@ -4502,6 +4616,7 @@
       <div class="ec-stamp" id="ec-stamp"></div>
       <div class="ec-inner">
         <div class="ec-num-badge" id="ec-num">01</div>
+        <div class="ec-turn-badge" id="ec-turn-badge"></div>
         <div class="ec-ribbon" id="ec-ribbon">황금 보너스</div>
         <div class="ec-emoji" id="ec-emoji">🎁</div>
         <div class="ec-title" id="ec-title">보너스 도착</div>
@@ -4640,6 +4755,7 @@
 </div>
 <div id="ipo-modal" role="dialog" aria-modal="true">
   <div class="ipo-wrap">
+    <button type="button" id="ipo-close-x" class="ipo-close-x" aria-label="잠깐 닫기">✕ 잠깐 닫기</button>
     <div class="ec-outer theme-bonus" id="ipo-outer" style="background:linear-gradient(155deg,#5b21b6 0%,#7c3aed 50%,#4c1d95 100%);">
       <div class="ec-inner">
         <div class="ec-num-badge" id="ipo-badge">🎯</div>
@@ -5314,6 +5430,8 @@
       items: { mts: 1, dice: 1, shield: 1 },
       mtsActive: false,
       lastMacroTurn: -99,
+      lastMtsTurn: -99,
+      lastFixedDiceTurn: -99,
       macroTrend: null,
       companyTrend: null,
       mode: 'endless',
@@ -5416,6 +5534,8 @@
     if (typeof state.lastMacroTurn !== 'number' || !isFinite(state.lastMacroTurn)) {
       state.lastMacroTurn = -99;
     }
+    if (typeof state.lastMtsTurn !== 'number' || !isFinite(state.lastMtsTurn)) state.lastMtsTurn = -99;
+    if (typeof state.lastFixedDiceTurn !== 'number' || !isFinite(state.lastFixedDiceTurn)) state.lastFixedDiceTurn = -99;
   }
   function saveState() {
     normalizeMoneyState();
@@ -5653,6 +5773,21 @@
       if (opts.stamp) { stampEl.textContent = opts.stamp; stampEl.classList.add('show'); }
       else { stampEl.textContent = ''; stampEl.classList.remove('show'); }
     }
+    // v4.1.8: 오늘의 경제 뉴스 발생 턴 상대 배지 (현재 턴 기준: 방금 전 · N턴 / M턴 전 · N턴)
+    const turnBadgeEl = document.getElementById('ec-turn-badge');
+    if (turnBadgeEl) {
+      if (typeof opts.turn === 'number' && isFinite(opts.turn)) {
+        const curTurn = (typeof state !== 'undefined' && state && typeof state.turn === 'number') ? state.turn : opts.turn;
+        const ago = Math.max(0, curTurn - opts.turn);
+        turnBadgeEl.textContent = isTW()
+          ? (ago <= 0 ? `剛剛 · 第 ${opts.turn} 回合` : `${ago} 回合前 · 第 ${opts.turn} 回合`)
+          : (ago <= 0 ? `방금 전 · ${opts.turn}턴` : `${ago}턴 전 · ${opts.turn}턴`);
+        turnBadgeEl.classList.add('show');
+      } else {
+        turnBadgeEl.textContent = '';
+        turnBadgeEl.classList.remove('show');
+      }
+    }
     __ecCallback = opts.onClose || null;
     modal.classList.add('open');
     playCardSfx(theme);
@@ -5668,6 +5803,8 @@
         const cb = __ecCallback;
         __ecCallback = null;
         if (cb) cb();
+        // v4.1.8: 이벤트/찌라시 모달을 닫은 뒤 대기 중이던 체결 티커·미니 토스트 표시
+        setTimeout(() => { try { flushDeferredUi(); } catch (e) {} }, 60);
       });
     }
   })();
@@ -5789,6 +5926,7 @@
       affectedCount: affected.length,
       details: affectedDetail,
       perTurnPct: isUp ? '+0.8%' : '-0.8%',
+      turn: state.turn,
       tw: isTW()
     };
   }
@@ -6403,7 +6541,10 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (!modal) return;
     const tw0 = isTW();
     if (state.lastIpoTurn === state.turn) {
-      showMiniToast(tw0 ? '🎯 本回合已完成申購！下次經過再來' : '🎯 이번 턴 청약은 이미 마쳤어요!', 'info', 2000);
+      const __ipSkipNow = Array.isArray(state.pendingIpos) && state.pendingIpos.some(p => p.skipped && (p.skippedTurn === state.turn || p.skippedTurn === undefined));
+      showMiniToast(__ipSkipNow
+        ? (tw0 ? '👀 本回合已略過！2回合後公布結果' : '👀 이번 턴 공모주는 패스했어요! (2턴 뒤 결과 공개)')
+        : (tw0 ? '🎯 本回合已完成申購！下次經過再來' : '🎯 이번 턴 청약은 이미 마쳤어요!'), 'info', 2000);
       return;
     }
     // v3.2.4: 회사·뉴스·티어·경쟁률·확약 완전 독립 랜덤 + 확률 판정 (패턴 암기 불가!)
@@ -6450,6 +6591,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     document.getElementById('ipo-loan-btn').innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M12 3L3 8v1.5h18V8L12 3Z" fill="#fde047"/><rect x="5" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="10.75" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="16.5" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="3" y="18" width="18" height="2.2" rx="0.8" fill="#fde047"/></svg>${tw ? '去貸款' : '대출받기'}`;
     document.getElementById('ipo-pass-btn').textContent = tw ? '略過' : '패스하기';
     document.getElementById('ipo-done-btn').textContent = tw ? '確定' : '확인';
+    const __ipoXBtn = document.getElementById('ipo-close-x');
+    if (__ipoXBtn) __ipoXBtn.textContent = tw ? '✕ 稍後再開' : '✕ 잠깐 닫기';
     modal.style.display = 'flex';
   }
   function resolveIpoBet(amount) {
@@ -6580,6 +6723,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   (function bindIpoModal() {
     const modal = document.getElementById('ipo-modal');
     if (!modal) return;
+    // v4.1.8: '잠깐 닫기'(X 버튼·바깥 터치)는 패스/청약 상태를 건드리지 않는다 → 원격매매로 현금 마련 후 재오픈 가능
+    const closeIpoSoft = () => { modal.style.display = 'none'; playSfx('tick'); };
+    const __ipoCloseBtn = document.getElementById('ipo-close-x');
+    if (__ipoCloseBtn) __ipoCloseBtn.onclick = closeIpoSoft;
+    modal.onclick = (e) => { if (e.target === modal) closeIpoSoft(); };
     document.getElementById('ipo-bet-50').onclick = () => resolveIpoBet(__activeIpoBets[0]);
     document.getElementById('ipo-bet-150').onclick = () => resolveIpoBet(__activeIpoBets[1]);
     document.getElementById('ipo-pass-btn').onclick = () => {
@@ -6594,17 +6742,19 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           tier: __activeIpo.tier,
           amount: 0,
           turnsLeft: 2,
-          skipped: true
+          skipped: true,
+          skippedTurn: state.turn
         });
         saveState();
+        render();
       }
     };
     document.getElementById('ipo-done-btn').onclick = () => { modal.style.display = 'none'; playTick(520, 0.05); };
     document.getElementById('ipo-loan-btn').onclick = () => { modal.style.display = 'none'; showBankLandModal(); };
     const cashCard = document.getElementById('cash-stat-card');
     if (cashCard) {
-      cashCard.onclick = () => { playTick(580, 0.05); showBankLandModal(); };
-      cashCard.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showBankLandModal(); } };
+      cashCard.onclick = () => { playSfx('tick'); showBankLandModal(); };
+      cashCard.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playSfx('tick'); showBankLandModal(); } };
     }
 
   })();
@@ -6808,17 +6958,24 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       payExpNow();
       return;
     } else if (tile.code === 'BONUS') {
+      // v4.1.8: 가중치 추첨 — 로또 3등 당첨은 1.5% 희귀 잭팟, 나머지 소소 보너스 7종이 98.5% 를 나눠 가진다.
       const bonusEvents = [
-        { label: '🎟️ 로또 3등 당첨', bonus: 1500000, tip: '150만 원 대박! 바로 우량주 추매 각!', twLabel: '🎟️ 大樂透參獎中獎', twTip: 'NT$37,500 大獎！馬上加碼績優股！' },
-        { label: '💳 카드 포인트·캐시백', bonus: 50000, tip: '티끌 모아 시드머니!', twLabel: '💳 信用卡點數・現金回饋', twTip: '積少成多變本金！' },
-        { label: '🛍️ 중고 거래 절약 성공', bonus: 60000, tip: '아낀 돈이 곧 번 돈!', twLabel: '🛍️ 二手交易省錢成功', twTip: '省下的錢就是賺到的錢！' },
-        { label: '📦 당근마켓 안 쓰는 물건 처분', bonus: 80000, tip: '집도 넓어지고 통장도 두둑!', twLabel: '📦 網拍出清閒置物', twTip: '家裡變寬敞、存摺也變厚！' },
-        { label: '🏦 파킹통장·예금 이자 입금', bonus: 100000, tip: '놀리는 현금은 최소화!', twLabel: '🏦 高利活存・定存利息入帳', twTip: '別讓現金閒著！' },
-        { label: '🏆 야근수당·사내 포상', bonus: 140000, tip: '오늘 저녁은 맛있는 거 각!', twLabel: '🏆 加班費・公司獎勵', twTip: '今晚吃頓好的！' },
-        { label: '🧾 연말정산 환급', bonus: 160000, tip: '13월의 월급 소소한 기쁨!', twLabel: '🧾 綜合所得稅退稅', twTip: '退稅的小確幸！' },
-        { label: '🎁 명절 떡값·상여금', bonus: 200000, tip: '바로 우량주 추매 고고!', twLabel: '🎁 年節紅包・年終獎金', twTip: '馬上加碼績優股 GO！' }
+        { label: '🎟️ 로또 3등 당첨', bonus: 1500000, weight: 1.5, tip: '150만 원 대박! 바로 우량주 추매 각!', twLabel: '🎟️ 大樂透參獎中獎', twTip: 'NT$37,500 大獎！馬上加碼績優股！' },
+        { label: '💳 카드 포인트·캐시백', bonus: 50000, weight: 14.0714, tip: '티끌 모아 시드머니!', twLabel: '💳 信用卡點數・現金回饋', twTip: '積少成多變本金！' },
+        { label: '🛍️ 중고 거래 절약 성공', bonus: 60000, weight: 14.0714, tip: '아낀 돈이 곧 번 돈!', twLabel: '🛍️ 二手交易省錢成功', twTip: '省下的錢就是賺到的錢！' },
+        { label: '📦 당근마켓 안 쓰는 물건 처분', bonus: 80000, weight: 14.0714, tip: '집도 넓어지고 통장도 두둑!', twLabel: '📦 網拍出清閒置物', twTip: '家裡變寬敞、存摺也變厚！' },
+        { label: '🏦 파킹통장·예금 이자 입금', bonus: 100000, weight: 14.0714, tip: '놀리는 현금은 최소화!', twLabel: '🏦 高利活存・定存利息入帳', twTip: '別讓現金閒著！' },
+        { label: '🏆 야근수당·사내 포상', bonus: 140000, weight: 14.0714, tip: '오늘 저녁은 맛있는 거 각!', twLabel: '🏆 加班費・公司獎勵', twTip: '今晚吃頓好的！' },
+        { label: '🧾 연말정산 환급', bonus: 160000, weight: 14.0714, tip: '13월의 월급 소소한 기쁨!', twLabel: '🧾 綜合所得稅退稅', twTip: '退稅的小確幸！' },
+        { label: '🎁 명절 떡값·상여금', bonus: 200000, weight: 14.0716, tip: '바로 우량주 추매 고고!', twLabel: '🎁 年節紅包・年終獎金', twTip: '馬上加碼績優股 GO！' }
       ];
-      const idx = Math.floor(Math.random() * bonusEvents.length);
+      const __bonusTotalW = bonusEvents.reduce((sum, e) => sum + (e.weight || 1), 0);
+      let __bonusR = Math.random() * __bonusTotalW;
+      let idx = bonusEvents.length - 1;
+      for (let __bi = 0; __bi < bonusEvents.length; __bi++) {
+        __bonusR -= (bonusEvents[__bi].weight || 1);
+        if (__bonusR < 0) { idx = __bi; break; }
+      }
       const ev = bonusEvents[idx];
       const evLabel = (isTW() && ev.twLabel) ? ev.twLabel : ev.label;
       const evTip = (isTW() && ev.twTip) ? ev.twTip : ev.tip;
@@ -6879,7 +7036,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     card: 'sfx_card.mp3',
     fanfare: 'sfx_fanfare.mp3',
     buy_coin: 'sfx_buy_coin.mp3',
-    buy_stock: 'sfx_buy_stock.mp3'
+    buy_stock: 'sfx_buy_stock.mp3',
+    shushuk: 'sfx_profit_shushuk.mp3'
   };
   const __sfxAudio = {};
   const __sfxBuf = {};
@@ -7091,7 +7249,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       : (1 + Math.floor(Math.random() * 6));
     const dieEl = document.getElementById('die');
     const prevNum = Number(state.lastDie) || 1;
-    const itemH = 50;
     const totalSpin = 18;
     const seq = [prevNum];
     for (let i = 1; i < totalSpin; i++) {
@@ -7105,6 +7262,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     dieEl.classList.add('spinning');
     dieEl.innerHTML = `<div class="reel" id="die-reel">${seq.map(n => `<div class="reel-num">${renderDieFace(n)}</div>`).join('')}</div>`;
     const reel = document.getElementById('die-reel');
+    // v4.1.8: 태블릿(96px)·폰(50px) 릴 높이를 실제 DOM 높이로 동적 측정 (하드코딩 50px → 태블릿 릴 끊김 수정)
+    const firstNum = reel.querySelector('.reel-num');
+    const itemH = (firstNum && firstNum.getBoundingClientRect().height) || 50;
     reel.style.transform = 'translateY(0px)';
     reel.getBoundingClientRect();
 
@@ -7269,6 +7429,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           .join('\n');
         const _macroCardObj = {
           theme: (mn.isUp ? 'theme-bonus' : 'theme-tax') + ' theme-macro',
+          turn: mn.turn,
           num: isTW() ? '快訊' : '속보',
           ribbon: mn.tw ? '📰 總經快訊' : '📰 경제 속보',
           emoji: mn.isUp ? '📈' : '📉',
@@ -7307,7 +7468,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   }
 
   function canTradeHere(tilePos) {
-    return state.pos === tilePos || Boolean(state.mtsActive && state.items && state.items.mts > 0);
+    return state.pos === tilePos || Boolean(state.mtsActive && state.items && state.items.mts > 0 && state.lastMtsTurn !== state.turn);
   }
   // v2.3: 주사위 굴릴 타이밍 안내 동기화 (이동·출장·종료 중엔 숨김, 숫자 카운트 없음)
   function syncRollHint() {
@@ -7378,7 +7539,14 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (delayMs > 0) setTimeout(run, delayMs);
     else run();
   }
-  function showMiniToast(text, kind = 'info', ms = 2300) {
+  // v4.1.8: 이벤트/찌라시(이벤트 카드) 모달이 열려 있는 동안 미니 토스트·체결 티커는 대기 → 모달 닫힌 직후 표시
+  const __miniToastQueue = [];
+  let __tradeTickerQueue = null;
+  function isEventCardModalOpen() {
+    const m = document.getElementById('event-card-modal');
+    return !!(m && m.classList.contains('open'));
+  }
+  function __showMiniToastNow(text, kind = 'info', ms = 2300) {
     const wrap = document.getElementById('mini-toast-wrap');
     if (!wrap) return;
     while (wrap.children.length >= 2) wrap.removeChild(wrap.firstChild);
@@ -7388,6 +7556,25 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     el.textContent = text;
     wrap.appendChild(el);
     setTimeout(() => { if (el.parentNode) el.remove(); }, ms + 80);
+  }
+  function showMiniToast(text, kind = 'info', ms = 2300) {
+    if (isEventCardModalOpen()) {
+      __miniToastQueue.push({ text, kind, ms });
+      return;
+    }
+    __showMiniToastNow(text, kind, ms);
+  }
+  function flushDeferredUi() {
+    if (isEventCardModalOpen()) return;
+    if (__tradeTickerQueue) {
+      const args = __tradeTickerQueue;
+      __tradeTickerQueue = null;
+      showTradeTicker.apply(null, args);
+    }
+    if (__miniToastQueue.length) {
+      const q = __miniToastQueue.splice(0, __miniToastQueue.length);
+      q.forEach(item => __showMiniToastNow(item.text, item.kind, item.ms));
+    }
   }
   function checkBigHoldingMove() {
     if (!state || !state.holdings) return;
@@ -7415,6 +7602,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (state.pos !== tilePos && state.mtsActive && state.items && state.items.mts > 0) {
       state.items.mts -= 1;
       state.mtsActive = false;
+      state.lastMtsTurn = state.turn; // v4.1.8: 원격매매권은 턴당 1회만 사용
       showMiniToast(`📱 원격매매권 1장 사용 (남음 ${state.items.mts}장)`, 'info', 2100);
       return true;
     }
@@ -7425,6 +7613,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function showTradeTicker(side, tile, qty, unitPrice, totalAmt, isRemote) {
     const el = document.getElementById('trade-ticker');
     if (!el) return;
+    // v4.1.8: 찌라시/이벤트 모달을 가리지 않도록 모달이 열려 있으면 닫힌 뒤 표시
+    if (isEventCardModalOpen()) { __tradeTickerQueue = [side, tile, qty, unitPrice, totalAmt, isRemote]; return; }
     if (__ttTimer) { clearTimeout(__ttTimer); __ttTimer = null; }
     const isBuy = side === 'buy';
     el.classList.toggle('sell', !isBuy);
@@ -7591,11 +7781,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     state.cash += netRev;
     const isRemote = consumeMtsIfRemote(tilePos);
     const remoteTag = isRemote ? ' [📱원격매매]' : '';
-    playSfx(realizedProfit > 0 ? 'good' : 'order');
+    if (realizedProfit > 0) {
+      // v4.1.8: 수익 실현 매도 전용 '슈슈슉' 효과음 — 돈다발 비행 애니메이션과 동시에 발사 (손절 매도 'order' 와 구분)
+      setTimeout(() => { playSfx('shushuk'); flyProfitToCash(realizedProfit); }, 180);
+    } else {
+      playSfx('order');
+    }
     showTradeTicker('sell', t, actualQty, p, netRev, isRemote);
     addLog(`매도${remoteTag}: ${t.name} ${actualQty}${t.frac ? '' : '주'} (+${fmtPrice(netRev)})`);
     saveState(); render();
-    if (realizedProfit > 0) setTimeout(() => flyProfitToCash(realizedProfit), 180);
   }
 
   function sellAsset(tilePos, ratio) {
@@ -7618,11 +7812,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     state.cash += netRev;
     const isRemote = consumeMtsIfRemote(tilePos);
     const remoteTag = isRemote ? ' [📱원격매매]' : '';
-    playSfx(realizedProfit > 0 ? 'good' : 'order');
+    if (realizedProfit > 0) {
+      // v4.1.8: 수익 실현 매도 전용 '슈슈슉' 효과음 — 돈다발 비행 애니메이션과 동시에 발사 (손절 매도 'order' 와 구분)
+      setTimeout(() => { playSfx('shushuk'); flyProfitToCash(realizedProfit); }, 180);
+    } else {
+      playSfx('order');
+    }
     showTradeTicker('sell', t, actualQty, p, netRev, isRemote);
     addLog(`매도${remoteTag}: ${t.name} ${actualQty}${t.frac ? '' : '주'} (+${fmtPrice(netRev)})`);
     saveState(); render();
-    if (realizedProfit > 0) setTimeout(() => flyProfitToCash(realizedProfit), 180);
   }
 
   const TIER_LOAN_LIMITS = [
@@ -8277,6 +8475,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       }
 
       el.onclick = () => {
+        if (t.type === 'asset') { try { playSfx('tick'); } catch (e) {} }
         if (tripPickMode) {
           if (isTripValidTarget(t)) {
             executeTripTo(t.pos);
@@ -8315,35 +8514,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     __tokenEl.innerHTML = getCharSvg(getChar());
   }
 
-  // 📜 주식=주권 종이 다발 / 🪙 코인=금화 코인 스택 (보유 평가액 1~4단계!)
-  function buildHoldingStackSvg(sector, level) {
-    const isCoin = (sector === '가상자산' || sector === '코인');
-    if (isCoin) {
-      let coins = '';
-      for (let i = 0; i < level; i++) {
-        const y = 12 - i * 3;
-        coins += `<ellipse cx="9" cy="${y}" rx="6.5" ry="2.2" fill="#d97706" stroke="#78350f" stroke-width="0.6"/>`
-               + `<ellipse cx="9" cy="${y - 0.8}" rx="6.2" ry="1.9" fill="${level >= 4 ? '#fef08a' : '#facc15'}"/>`;
-      }
-      if (level >= 4) {
-        coins += `<text x="9" y="3.5" font-size="5" text-anchor="middle">👑</text>`;
-      }
-      return `<svg viewBox="0 0 18 16" xmlns="http://www.w3.org/2000/svg">${coins}</svg>`;
-    } else {
-      const topFill = sector === '미국주식' ? '#dbeafe' : (sector === 'ETF' ? '#ede9fe' : '#dcfce7');
-      const stroke = sector === '미국주식' ? '#1d4ed8' : (sector === 'ETF' ? '#6d28d9' : '#15803d');
-      let sheets = '';
-      for (let i = 0; i < level; i++) {
-        const y = 10.5 - i * 2.5;
-        const x = 1.5 + (i % 2) * 0.7;
-        sheets += `<rect x="${x}" y="${y}" width="14" height="5" rx="0.9" fill="${topFill}" stroke="${stroke}" stroke-width="0.7"/>`
-                + `<rect x="${x + 2}" y="${y + 1.8}" width="5" height="1.2" rx="0.4" fill="${stroke}" opacity="0.55"/>`;
-      }
-      if (level >= 4) {
-        sheets += `<rect x="6.5" y="1" width="5" height="11" rx="0.6" fill="#facc15" opacity="0.88" stroke="#b45309" stroke-width="0.4"/>`;
-      }
-      return `<svg viewBox="0 0 18 16" xmlns="http://www.w3.org/2000/svg">${sheets}</svg>`;
+  // v4.1.8: 📜 주식·ETF=2D 증서 PNG(icon_bond.png) / 🪙 코인=2D 금화 PNG(icon_coin.png) — 보유 평가액 1~4단 CSS 수직 스택
+  function buildHoldingStackHtml(sector, level) {
+    const isCoin = (sector === '가상자산' || sector === '코인' || sector === '加密貨幣');
+    const src = isCoin ? 'icon_coin.png' : 'icon_bond.png';
+    let html = '';
+    for (let i = 0; i < level; i++) {
+      html += `<img src="${src}" alt="" aria-hidden="true" draggable="false">`;
     }
+    return html;
   }
 
   let boardChgMode = 'turn';
@@ -8411,14 +8590,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           if (qty > 0) {
             el.classList.add('has-holding');
             const lvl = qty >= 1000 ? 4 : (qty >= 100 ? 3 : (qty >= 10 ? 2 : 1));
+            el.classList.toggle('stack-4', lvl >= 4);
             const key = `${t.sector}:${lvl}`;
             if (st.dataset.stackKey !== key) {
               st.dataset.stackKey = key;
-              st.innerHTML = buildHoldingStackSvg(t.sector, lvl);
+              st.innerHTML = buildHoldingStackHtml(t.sector, lvl);
             }
             st.style.display = '';
           } else {
-            el.classList.remove('has-holding');
+            el.classList.remove('has-holding', 'stack-4');
             st.style.display = 'none';
           }
         }
@@ -8531,14 +8711,26 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           ${onHere ? `<span class="pill">${isTW() ? '目前位置' : '현재 위치'}</span>` : ''}
         </div>
         <div class="muted" style="margin-top:6px;">${(() => {
-          const pend = Array.isArray(state.pendingIpos) ? state.pendingIpos : [];
-          const pTxt = pend.length > 0
-            ? (isTW() ? `<br><b style="color:#a78bfa;">⏳ 等待掛牌 ${pend.length} 檔（剩 ${pend[0].turnsLeft} 回合）</b>` : `<br><b style="color:#c4b5fd;">⏳ 상장 대기 ${pend.length}건 (다음 발표 D-${pend[0].turnsLeft})</b>`)
-            : '';
+          const pend0 = Array.isArray(state.pendingIpos) ? state.pendingIpos : [];
+          const pend = pend0.filter(p => !p.skipped);
+          const skippedNow = pend0.some(p => p.skipped && (p.skippedTurn === state.turn || (p.skippedTurn === undefined && state.lastIpoTurn === state.turn)));
+          let pTxt = '';
+          if (pend.length > 0) {
+            pTxt += isTW() ? `<br><b style="color:#a78bfa;">⏳ 等待掛牌 ${pend.length} 檔（剩 ${pend[0].turnsLeft} 回合）</b>` : `<br><b style="color:#c4b5fd;">⏳ 상장 대기 ${pend.length}건 (다음 발표 D-${pend[0].turnsLeft})</b>`;
+          }
+          if (skippedNow && !onHere) {
+            pTxt += isTW() ? `<br><b style="color:#fbbf24;">👀 已略過（2 回合後公布結果）</b>` : `<br><b style="color:#fbbf24;">👀 패스 완료 (2턴 뒤 결과 공개)</b>`;
+          }
           return (isTW() ? '觀察機構競拍與鎖倉比例，挑選熱門新股挑戰大漲！' : '기관 경쟁률·의무보유 확약을 보고 청약 도전!') + pTxt;
         })()}</div>
         ${onHere ? (state.lastIpoTurn === state.turn
-          ? `<div style="margin-top:8px;"><button type="button" class="btn" disabled style="width:100%;opacity:0.55;cursor:not-allowed;">✅ ${isTW() ? '本回合已申購' : '이번 턴 청약 완료'}</button></div>`
+          ? (() => {
+              const pend1 = Array.isArray(state.pendingIpos) ? state.pendingIpos : [];
+              const skippedNow1 = pend1.some(p => p.skipped && (p.skippedTurn === state.turn || (p.skippedTurn === undefined && state.lastIpoTurn === state.turn)));
+              return skippedNow1
+                ? `<div style="margin-top:8px;"><button type="button" class="btn" disabled style="width:100%;opacity:0.78;cursor:not-allowed;color:#b45309;border-color:#fbbf24;background:rgba(251,191,36,0.16);">👀 ${isTW() ? '已略過（2 回合後公布結果）' : '패스 완료 (2턴 뒤 결과 공개)'}</button></div>`
+                : `<div style="margin-top:8px;"><button type="button" class="btn" disabled style="width:100%;opacity:0.55;cursor:not-allowed;">✅ ${isTW() ? '本回合已申購' : '이번 턴 청약 완료'}</button></div>`;
+            })()
           : `<div style="margin-top:8px;"><button type="button" class="btn buy" id="b-ipo-open" style="width:100%;">🎯 ${isTW() ? '打開新股申購' : '공모주 청약 열기'}</button></div>`) : ''}
       `;
       const openBtn = document.getElementById('b-ipo-open');
@@ -9969,6 +10161,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   document.getElementById('item-mts-btn').onclick = () => {
     if (!state.items) state.items = { mts: 0, dice: 0, shield: 0 };
     if (state.items.mts <= 0) { openAdModal('item_mts'); return; }
+    // v4.1.8: 원격매매권 턴당 1회 사용 제한
+    if (state.lastMtsTurn === state.turn) {
+      showMiniToast(isTW() ? '📱 遠端下單券每回合限用 1 次！' : '📱 원격매매권은 턴당 1회만 사용할 수 있어요!', 'info', 2000);
+      return;
+    }
     state.mtsActive = !state.mtsActive;
     playTick(state.mtsActive ? 740 : 420, 0.08);
     if (state.mtsActive) {
@@ -9980,6 +10177,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (!state.items) state.items = { mts: 0, dice: 0, shield: 0 };
     if (rolling) return;
     if (state.items.dice <= 0) { openAdModal('item_dice'); return; }
+    // v4.1.8: 주사위 지정권 턴당 1회 사용 제한
+    if (state.lastFixedDiceTurn === state.turn) {
+      showMiniToast(isTW() ? '🎲 指定骰子券每回合限用 1 次！' : '🎲 주사위 지정권은 턴당 1회만 사용할 수 있어요!', 'info', 2000);
+      return;
+    }
     dicePickModal.style.display = 'flex';
   };
   document.getElementById('dice-pick-cancel').onclick = () => {
@@ -9988,8 +10190,14 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   document.querySelectorAll('#dice-pick-modal [data-dp]').forEach(btn => {
     btn.onclick = () => {
       if (rolling || !state.items || state.items.dice <= 0) return;
+      if (state.lastFixedDiceTurn === state.turn) {
+        dicePickModal.style.display = 'none';
+        showMiniToast(isTW() ? '🎲 指定骰子券每回合限用 1 次！' : '🎲 주사위 지정권은 턴당 1회만 사용할 수 있어요!', 'info', 2000);
+        return;
+      }
       const val = Number(btn.dataset.dp);
       state.items.dice -= 1;
+      state.lastFixedDiceTurn = state.turn; // v4.1.8: 주사위 지정권은 턴당 1회만 사용
       dicePickModal.style.display = 'none';
       addLog(`🎲 주사위 지정권 사용! [${val}] 확정 굴림 (남은 지정권 ${state.items.dice}장)`);
       saveState();
@@ -10315,7 +10523,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     }
   });
   const __centerAllBtn = document.getElementById('center-all-btn');
-  if (__centerAllBtn) __centerAllBtn.onclick = () => openAllStocksModal(null);
+  if (__centerAllBtn) __centerAllBtn.onclick = () => { playSfx('tick'); openAllStocksModal(null); };
   const __tripCancelBtn = document.getElementById('trip-cancel-btn');
   if (__tripCancelBtn) __tripCancelBtn.onclick = () => {
     tripPickMode = false;
@@ -10559,7 +10767,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function setChgMode(m) {
     boardChgMode = (m === 'roi') ? 'roi' : 'turn';
     try { localStorage.setItem(CHG_MODE_KEY, boardChgMode); } catch (e) {}
-    playTick(boardChgMode === 'roi' ? 760 : 520, 0.05);
+    playSfx('tick');
     syncChgModeUI();
     renderBoard();
   }
@@ -10966,7 +11174,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       </div>`;
     __netModal.style.display = 'flex';
   }
-  if (__netCard) __netCard.onclick = openNetWorth;
+  if (__netCard) __netCard.onclick = () => { playSfx('tick'); openNetWorth(); };
   if (__netClose) __netClose.onclick = () => { __netModal.style.display = 'none'; };
   if (__netModal) __netModal.onclick = (e) => { if (e.target === __netModal) __netModal.style.display = 'none'; };
   document.getElementById('reset-confirm-btn').onclick = () => {
@@ -11531,7 +11739,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2027 투자마블 · v4.1.7. All rights reserved.': '© 2027 投資大富翁 · v4.1.7. All rights reserved.',
+    '© 2027 투자마블 · v4.1.8. All rights reserved.': '© 2027 投資大富翁 · v4.1.8. All rights reserved.',
     '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
     '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
@@ -12274,7 +12482,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   window.__updateMacroReopenBtn = updateMacroReopenBtn;
   window.__reopenLastMacroCard = function () {
     if (!window.__lastMacroCard) return false;
-    try { playSfx('ui_tap'); } catch (e) {}
+    try { playSfx('tick'); } catch (e) {}
     openEventCard(window.__lastMacroCard);
     return true;
   };
