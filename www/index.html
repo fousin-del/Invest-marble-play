@@ -2241,10 +2241,11 @@
     background: #052516;
     /* 출시본(Android WebView): 로비 배경은 <video id="splash-video"> splash_hero_live.mp4 로 재생,
        영상이 없거나 재생 전에는 poster/배경(splash_hero.jpg)이 그대로 보인다. */
-    background-image: url('splash_hero.jpg');
-    background-position: center top;
-    background-size: cover;
-    background-repeat: no-repeat;
+    /* v4.1.8: mp4 번들이 없는 환경(픽클 미니앱 오프라인 번들)에서는 애니메이션 webp → poster jpg 순으로 폴백 */
+    background-image: url('splash_hero_live.webp'), url('splash_hero.jpg');
+    background-position: center top, center top;
+    background-size: cover, cover;
+    background-repeat: no-repeat, no-repeat;
     text-align: center;
     color: #fff;
     transition: opacity 0.35s ease, visibility 0.35s ease;
@@ -11322,6 +11323,17 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   const splashEl = document.getElementById('splash');
   // 출시본: 로비 배경 영상(splash_hero_live.mp4) 자동재생 시도 — muted+playsinline 이라 Android WebView 에서도 재생 허용
   try { const sv0 = document.getElementById('splash-video'); if (sv0) { const p0 = sv0.play(); if (p0 && p0.catch) p0.catch(() => {}); } } catch (e) {}
+  // v4.1.8: mp4 번들이 없는 환경(픽클 미니앱)에서는 video 를 숨겨 CSS 배경(애니메이션 webp → splash_hero.jpg)으로 자연 폴백
+  try {
+    const svFb = document.getElementById('splash-video');
+    if (svFb) {
+      const hideSplashVideo = () => { try { svFb.style.display = 'none'; } catch (e) {} };
+      svFb.addEventListener('error', hideSplashVideo);
+      const srcFb = svFb.querySelector('source');
+      if (srcFb) srcFb.addEventListener('error', hideSplashVideo);
+      setTimeout(() => { try { if (svFb.readyState === 0) hideSplashVideo(); } catch (e) {} }, 1500);
+    }
+  } catch (e) {}
   const splashStartBtn = document.getElementById('splash-start-btn');
   const splashGuideBtn = document.getElementById('splash-guide-btn');
   const footerTitleBtn = document.getElementById('title-btn');
