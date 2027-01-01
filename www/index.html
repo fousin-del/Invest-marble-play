@@ -337,7 +337,8 @@
     100% { transform: translate3d(120%, 0, 0); opacity: 0.25; }
   }
   .tile.rumor-target {
-    box-shadow: 0 0 0 2.5px #fde047, 0 0 12px rgba(192, 132, 252, 0.85);
+    /* v4.2.0: 찌라시 종목 시인성 강화 — 보라/골드 굵은 이중 테두리 + 강한 글로우 + 내부 틴트 */
+    box-shadow: 0 0 0 3px #c084fc, 0 0 0 5px #fde047, 0 0 18px 3px rgba(192, 132, 252, 0.95), inset 0 0 0 2px rgba(126, 34, 206, 0.42);
     animation: rumorGlow 1.5s ease-in-out infinite;
     z-index: 12;
     overflow: hidden;
@@ -353,18 +354,24 @@
     z-index: 3;
   }
   .rumor-badge {
+    /* v4.2.1: 종목명을 가리지 않도록 작은 🤫 칩을 좌하단 모서리에 배치 (급등락 테두리·화살표와 동시 표시) */
     position: absolute;
-    top: 3px;
-    left: 2px;
-    font-size: 7.5px;
+    top: auto;
+    bottom: 1px;
+    left: 1px;
+    font-size: 9px;
     font-weight: 900;
-    background: #7e22ce;
+    background: linear-gradient(180deg, #7e22ce 0%, #581c87 100%);
     color: #fef08a;
-    padding: 0 3px;
+    padding: 0 1px;
     border-radius: 4px;
     line-height: 1.25;
-    border: 0.5px solid #fde047;
-    z-index: 5;
+    letter-spacing: -0.2px;
+    border: 1px solid #fde047;
+    box-shadow: 0 1px 3px rgba(46, 16, 101, 0.75), 0 0 5px rgba(192, 132, 252, 0.7);
+    text-shadow: 0 1px 1px rgba(46, 16, 101, 0.9);
+    z-index: 6;
+    pointer-events: none;
   }
   .ec-inner {
     position: relative;
@@ -515,19 +522,97 @@
     transform: translateY(2px);
     box-shadow: 0 2px 0 #78350f;
   }
-  .tier-card {
-    position: relative;
-    overflow: hidden;
-    max-width: 320px;
-    width: 100%;
-    text-align: center;
-    background: radial-gradient(circle at 50% 25%, #166534 0%, #0b3b24 68%, #062114 100%);
-    border: 2px solid #facc15;
-    border-radius: 22px;
-    padding: 26px 20px 20px;
-    box-shadow: 0 0 36px rgba(250, 204, 21, 0.35), 0 18px 42px rgba(0, 0, 0, 0.6);
-    animation: tierPop 0.42s cubic-bezier(0.2, 1.4, 0.35, 1) forwards;
+  /* ═══ v4.2.1: 7단계 순자산 마일스톤 플렉스 모달 (범용 등급 시스템 완전 대체) ═══ */
+  #milestone-modal {
+    position: fixed; inset: 0; z-index: 2400;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; overflow: hidden;
   }
+  #milestone-modal .ms-backdrop {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(8, 36, 22, 0.80) 0%, rgba(2, 10, 6, 0.94) 100%);
+  }
+  #milestone-modal.ms-royal .ms-backdrop,
+  #milestone-modal.ms-master .ms-backdrop,
+  #milestone-modal.ms-champion .ms-backdrop,
+  #milestone-modal.ms-diamond .ms-backdrop {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  #milestone-modal .ms-confetti { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+  .ms-piece {
+    position: absolute; top: -8vh; width: var(--w, 8px); height: var(--h, 12px);
+    border-radius: 1.5px; background: var(--c, #fde047); opacity: 0.95;
+    animation: msFall var(--dur, 3.4s) linear var(--delay, 0s) infinite;
+  }
+  .ms-piece.round { border-radius: 50%; width: var(--w, 8px); height: var(--w, 8px); }
+  @keyframes msFall {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translate3d(var(--drift, 0px), 118vh, 0) rotate(var(--rot, 540deg)); opacity: 0.15; }
+  }
+  .ms-card {
+    --ms-bg1: #8a4b22; --ms-bg2: #4a2410; --ms-bg3: #1f0d05;
+    --ms-border: #e0a060; --ms-glow: rgba(205, 127, 50, 0.55);
+    --ms-accent: #ffd9b0; --ms-ink: #fff3e6; --ms-shine: rgba(255, 220, 180, 0.55);
+    position: relative; z-index: 2; width: 100%; max-width: 322px;
+    text-align: center; overflow: hidden; border-radius: 24px;
+    padding: 24px 20px 20px;
+    background: radial-gradient(circle at 50% 20%, var(--ms-bg1) 0%, var(--ms-bg2) 62%, var(--ms-bg3) 100%);
+    border: 2.5px solid var(--ms-border);
+    box-shadow: 0 0 30px var(--ms-glow), 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+    animation: msPop 0.5s cubic-bezier(0.2, 1.4, 0.35, 1) forwards;
+  }
+  @keyframes msPop {
+    0%   { opacity: 0; transform: scale(0.55) translateY(26px); }
+    65%  { opacity: 1; transform: scale(1.05) translateY(-5px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .ms-card::before {
+    content: ''; position: absolute; top: -40%; left: -60%; width: 55%; height: 180%;
+    background: linear-gradient(105deg, transparent 0%, var(--ms-shine) 50%, transparent 100%);
+    transform: skewX(-20deg); pointer-events: none;
+    animation: msSweep 2.6s ease-in-out 0.25s infinite;
+  }
+  @keyframes msSweep {
+    0%, 55% { left: -60%; opacity: 0; }
+    70% { opacity: 1; }
+    100% { left: 135%; opacity: 0; }
+  }
+  .ms-ribbon { position: relative; display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 900; letter-spacing: 0.8px; margin-bottom: 4px; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--ms-border); color: var(--ms-accent); }
+  .ms-emoji { position: relative; font-size: 62px; line-height: 1.1; margin: 2px 0 6px; display: inline-block; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)); animation: emojiBounce 1.5s ease-in-out infinite; }
+  .ms-tier-name { position: relative; font-size: 28px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.15; color: var(--ms-accent); text-shadow: 0 0 12px var(--ms-glow), 0 2px 2px rgba(0, 0, 0, 0.55); }
+  .ms-net { position: relative; margin-top: 5px; font-size: 15px; font-weight: 800; color: var(--ms-ink); }
+  .ms-dsr { position: relative; margin: 12px 0 4px; padding: 9px 10px; border-radius: 12px; font-size: 12.5px; font-weight: 900; line-height: 1.45; color: #fef9c3; background: rgba(0, 0, 0, 0.32); border: 1px solid var(--ms-border); word-break: keep-all; }
+  .ms-dsr b { font-size: 14.5px; color: #fde047; white-space: nowrap; }
+  .ms-next { position: relative; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; line-height: 1.35; color: var(--ms-ink); background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.18); }
+  .ms-btn { position: relative; margin-top: 16px; width: 100%; border-radius: 13px; padding: 13px; font-size: 15px; font-weight: 900; cursor: pointer; border: 1px solid var(--ms-border); background: linear-gradient(180deg, var(--ms-accent) 0%, var(--ms-border) 100%); color: #2b1405; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); }
+  /* 단계별 메탈·발광 스킨 — 올라갈수록 화려하게 */
+  #milestone-modal.ms-bronze .ms-card { --ms-bg1: #8a4b22; --ms-bg2: #4a2410; --ms-bg3: #1f0d05; --ms-border: #e0a060; --ms-glow: rgba(205, 127, 50, 0.55); --ms-accent: #ffd9b0; --ms-ink: #fff3e6; --ms-shine: rgba(255, 220, 180, 0.5); }
+  #milestone-modal.ms-silver .ms-card { --ms-bg1: #8f9aa8; --ms-bg2: #3f4a57; --ms-bg3: #161c24; --ms-border: #e2e8f0; --ms-glow: rgba(203, 213, 225, 0.72); --ms-accent: #ffffff; --ms-ink: #f8fafc; --ms-shine: rgba(255, 255, 255, 0.8); }
+  #milestone-modal.ms-silver .ms-card::before { animation-duration: 1.9s; }
+  #milestone-modal.ms-gold .ms-card { --ms-bg1: #b98a12; --ms-bg2: #6b4308; --ms-bg3: #2a1703; --ms-border: #fde047; --ms-glow: rgba(253, 224, 71, 0.85); --ms-accent: #fff3a3; --ms-ink: #fffbeb; --ms-shine: rgba(255, 248, 200, 0.92); box-shadow: 0 0 40px rgba(253, 224, 71, 0.85), 0 0 80px rgba(245, 158, 11, 0.4), 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 255, 255, 0.22); animation: msPop 0.5s cubic-bezier(0.2, 1.4, 0.35, 1) forwards, msGoldGlow 1.4s ease-in-out 0.5s infinite; }
+  @keyframes msGoldGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.16); } }
+  #milestone-modal.ms-gold .ms-card::before, #milestone-modal.ms-royal .ms-card::before, #milestone-modal.ms-master .ms-card::before, #milestone-modal.ms-champion .ms-card::before, #milestone-modal.ms-diamond .ms-card::before { animation-duration: 1.5s; }
+  #milestone-modal.ms-royal .ms-card { --ms-bg1: #d4a017; --ms-bg2: #7a5206; --ms-bg3: #2c1a02; --ms-border: #ffd54a; --ms-glow: rgba(255, 200, 40, 0.95); --ms-accent: #ffe680; --ms-ink: #fffbeb; --ms-shine: rgba(255, 244, 190, 0.95); box-shadow: 0 0 46px rgba(255, 200, 40, 0.95), 0 0 96px rgba(245, 158, 11, 0.5), 0 18px 42px rgba(0, 0, 0, 0.7), inset 0 0 0 2.5px rgba(255, 255, 255, 0.3); animation: msPop 0.5s cubic-bezier(0.2, 1.4, 0.35, 1) forwards, msGoldGlow 1.2s ease-in-out 0.5s infinite; }
+  #milestone-modal.ms-master .ms-card { --ms-bg1: #7e22ce; --ms-bg2: #4c1d95; --ms-bg3: #1e1b4b; --ms-border: #fde68a; --ms-glow: rgba(192, 132, 252, 0.95); --ms-accent: #fde68a; --ms-ink: #f5f3ff; --ms-shine: rgba(245, 208, 254, 0.92); box-shadow: 0 0 46px rgba(192, 132, 252, 0.92), 0 0 96px rgba(126, 34, 206, 0.55), 0 18px 42px rgba(0, 0, 0, 0.72), inset 0 0 0 2.5px rgba(253, 230, 138, 0.45); animation: msPop 0.5s cubic-bezier(0.2, 1.4, 0.35, 1) forwards, msMasterGlow 1.25s ease-in-out 0.5s infinite; }
+  @keyframes msMasterGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.17); } }
+  /* v4.2.2: 챔피언(10억) — 밝은 회색 대비 부족 해결: 다크 플래티넘 + 화이트골드·실버 메탈 광채 */
+  #milestone-modal.ms-champion .ms-backdrop { background: radial-gradient(circle at 50% 42%, rgba(15, 23, 42, 0.88) 0%, rgba(2, 6, 16, 0.96) 100%); }
+  #milestone-modal.ms-champion .ms-card { --ms-bg1: #0f172a; --ms-bg2: #1e293b; --ms-bg3: #334155; --ms-border: #f8fafc; --ms-glow: rgba(253, 230, 138, 0.92); --ms-accent: #fef3c7; --ms-ink: #f8fafc; --ms-shine: rgba(255, 255, 255, 0.95); background: linear-gradient(145deg, #0f172a 0%, #1e293b 52%, #334155 100%); border: 3px solid #f8fafc; box-shadow: 0 0 0 1.5px #fde68a, 0 0 26px rgba(248, 250, 252, 0.88), 0 0 60px rgba(253, 230, 138, 0.6), 0 0 112px rgba(226, 232, 240, 0.45), 0 18px 42px rgba(0, 0, 0, 0.82), inset 0 0 0 2px rgba(253, 230, 138, 0.6), inset 0 14px 26px rgba(248, 250, 252, 0.14); animation: msPop 0.5s cubic-bezier(0.2, 1.4, 0.35, 1) forwards, msChampionGlow 1.15s ease-in-out 0.5s infinite; }
+  @keyframes msChampionGlow { 0%, 100% { box-shadow: 0 0 0 1.5px #fde68a, 0 0 22px rgba(248, 250, 252, 0.78), 0 0 56px rgba(253, 230, 138, 0.52), 0 0 104px rgba(226, 232, 240, 0.38), 0 18px 42px rgba(0, 0, 0, 0.82), inset 0 0 0 2px rgba(253, 230, 138, 0.6), inset 0 14px 26px rgba(248, 250, 252, 0.12); } 50% { box-shadow: 0 0 0 2px #fef9c3, 0 0 34px rgba(248, 250, 252, 1), 0 0 80px rgba(253, 230, 138, 0.78), 0 0 136px rgba(226, 232, 240, 0.58), 0 18px 42px rgba(0, 0, 0, 0.82), inset 0 0 0 2px rgba(253, 230, 138, 0.88), inset 0 14px 30px rgba(248, 250, 252, 0.2); } }
+  #milestone-modal.ms-champion .ms-ribbon { background: linear-gradient(180deg, rgba(248, 250, 252, 0.2) 0%, rgba(253, 230, 138, 0.12) 100%); border-color: #fde68a; color: #fef3c7; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+  #milestone-modal.ms-champion .ms-tier-name { font-size: 30px; letter-spacing: 0.6px; text-shadow: 0 0 14px rgba(248, 250, 252, 0.95), 0 0 28px rgba(253, 230, 138, 0.85), 0 2px 3px rgba(0, 0, 0, 0.95); }
+  #milestone-modal.ms-champion .ms-emoji { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(253, 230, 138, 0.75)); }
+  #milestone-modal.ms-champion .ms-dsr { background: rgba(2, 6, 16, 0.55); border-color: rgba(253, 230, 138, 0.65); color: #fef9c3; }
+  #milestone-modal.ms-champion .ms-next { background: rgba(248, 250, 252, 0.1); border-color: rgba(253, 230, 138, 0.4); color: #f8fafc; }
+  #milestone-modal.ms-diamond .ms-backdrop { background: radial-gradient(circle at 50% 42%, rgba(24, 34, 64, 0.78) 0%, rgba(4, 6, 18, 0.95) 100%); }
+  #milestone-modal.ms-diamond .ms-card { --ms-bg1: #6f8bff; --ms-bg2: #3b2f8f; --ms-bg3: #0e0b2e; --ms-border: #bae6fd; --ms-glow: rgba(125, 211, 252, 0.98); --ms-accent: #e0f2fe; --ms-ink: #ffffff; --ms-shine: rgba(255, 255, 255, 0.98); background: radial-gradient(circle at 50% 18%, var(--ms-bg1) 0%, var(--ms-bg2) 55%, var(--ms-bg3) 100%); box-shadow: 0 0 44px rgba(56, 189, 248, 0.95), 0 0 90px rgba(192, 132, 252, 0.85), 0 0 150px rgba(244, 114, 182, 0.55), 0 18px 46px rgba(0, 0, 0, 0.75), inset 0 0 0 3px rgba(255, 255, 255, 0.42); animation: msPop 0.5s cubic-bezier(0.2, 1.4, 0.35, 1) forwards, msDiamondGlow 1.1s ease-in-out 0.5s infinite; }
+  @keyframes msDiamondGlow { 0% { filter: hue-rotate(0deg) brightness(1.05); } 50% { filter: hue-rotate(28deg) brightness(1.22); } 100% { filter: hue-rotate(0deg) brightness(1.05); } }
+  #milestone-modal.ms-diamond .ms-card::after { content: '✦ ✧ ✦ ✧ ✦'; position: absolute; top: 8px; left: 0; right: 0; font-size: 13px; letter-spacing: 8px; color: rgba(255, 255, 255, 0.8); text-shadow: 0 0 8px #fff, 0 0 14px #7dd3fc; animation: msDiamondSpark 1.3s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes msDiamondSpark { from { opacity: 0.35; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
+  #milestone-modal.ms-diamond .ms-tier-name { font-size: 31px; text-shadow: 0 0 16px #7dd3fc, 0 0 28px rgba(192, 132, 252, 0.9), 0 2px 2px rgba(0, 0, 0, 0.6); }
   .tier-emoji-big {
     font-size: 62px;
     line-height: 1.1;
@@ -1024,10 +1109,12 @@
   .mts-cta-sell:active, .mts-cta-buy:active { transform: translateY(1.5px); }
   .mts-cta-sell:disabled, .mts-cta-buy:disabled { opacity: 0.38; box-shadow: none; cursor: not-allowed; }
   #trade-ticker {
+    /* v4.2.1: ROLL 버튼을 가리지 않게 주사위 영역 위쪽에 표시 (아래 모서리가 기준점) */
     position: fixed;
-    top: 50%;
+    top: 42%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.84);
+    transform: translate(-50%, -100%) scale(0.84);
+    transform-origin: 50% 100%;
     z-index: 2900;
     pointer-events: none;
     width: calc(100% - 40px);
@@ -1047,7 +1134,7 @@
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 26px rgba(59, 130, 246, 0.42);
   }
   #trade-ticker.show {
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -100%) scale(1);
     opacity: 1;
   }
   #trade-ticker .tt-row {
@@ -2597,7 +2684,7 @@
   }
   .prm-chip.me .prm-name { color: #451a03; }
   .prm-chip.me .prm-net { color: #78350f; }
-  #c-month { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #c-month { -webkit-tap-highlight-color: transparent; }
 
   /* --- 닉네임(ID) 설정 모달 --- */
   #nick-modal {
@@ -2964,26 +3051,52 @@
   /* v1.9.6 변화 알림: 플로팅 숫자 배지 + 미니 토스트 (GPU transform/opacity 전용 · 비차단) */
   #cash-stat-card { position: relative; overflow: visible; cursor: pointer; }
   #cash-stat-card .loan-icon-btn {
+    /* v4.2.1: 한 단계 확대 + 누를 수 있는 버튼임을 알리는 은은한 골드 쉬머/펄스 */
     position: absolute;
-    right: 6px;
+    right: 5px;
     top: 50%;
     transform: translateY(-50%);
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 1px;
-    background: rgba(6, 40, 25, 0.85);
-    border: 1px solid rgba(250, 204, 21, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(180deg, rgba(14, 62, 38, 0.95) 0%, rgba(6, 40, 25, 0.95) 100%);
+    border: 1.5px solid rgba(250, 204, 21, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 4px rgba(0, 0, 0, 0.35);
     color: #fde047;
     pointer-events: none;
+    animation: bankBtnGlow 2.2s ease-in-out infinite;
   }
+  @keyframes bankBtnGlow {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(250, 204, 21, 0); border-color: rgba(250, 204, 21, 0.6); }
+    50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 4px rgba(0, 0, 0, 0.34), 0 0 10px 2px rgba(250, 204, 21, 0.62); border-color: rgba(253, 224, 71, 0.98); }
+  }
+  #cash-stat-card .loan-icon-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 46%; height: 100%;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 236, 150, 0.78) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: translateX(-170%) skewX(-20deg);
+    animation: bankBtnSheen 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes bankBtnSheen {
+    0%, 52% { transform: translateX(-170%) skewX(-20deg); }
+    100% { transform: translateX(320%) skewX(-20deg); }
+  }
+  body.tab-hidden #cash-stat-card .loan-icon-btn,
+  body.crawl-open #cash-stat-card .loan-icon-btn,
+  body.tab-hidden #cash-stat-card .loan-icon-btn::after,
+  body.crawl-open #cash-stat-card .loan-icon-btn::after { animation-play-state: paused !important; }
+  #cash-stat-card .loan-icon-btn svg { width: 18px; height: 17px; }
   #cash-stat-card .loan-icon-btn .btxt {
-    font-size: 6.5px;
+    font-size: 7px;
     font-weight: 900;
     letter-spacing: 0.3px;
     line-height: 1;
@@ -3056,6 +3169,52 @@
   #ipo-modal .ipo-btn:disabled { opacity: 1; background: #334155 !important; color: #94a3b8 !important; box-shadow: none; cursor: not-allowed; border: 1px solid rgba(148,163,184,0.22); }
   #ipo-modal .ipo-b50  { background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%); }
   #ipo-modal .ipo-b150 { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); color: #451a03; }
+  /* v4.2.0: 공모주 자유 청약 — 25% / 50% / 100%(전액) 퀵버튼 + 직접 입력 + 금액 미리보기 + 청약하기 */
+  #ipo-modal .ipo-picks { margin-top: 9px; }
+  #ipo-modal .ipo-quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #ipo-modal .ipo-quick {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 1.5px solid rgba(196, 181, 253, 0.65);
+    border-radius: 12px;
+    padding: 8px 4px;
+    background: linear-gradient(180deg, #6d28d9 0%, #4c1d95 100%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+    min-height: 48px;
+  }
+  #ipo-modal .ipo-quick .q-amt { font-size: 10px; font-weight: 800; color: #fde68a; opacity: 0.95; white-space: nowrap; }
+  #ipo-modal .ipo-quick.active {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #451a03;
+    border-color: #fef08a;
+  }
+  #ipo-modal .ipo-quick.active .q-amt { color: #78350f; }
+  #ipo-modal .ipo-quick:disabled { opacity: 0.5; cursor: not-allowed; }
+  #ipo-modal .ipo-custom-row {
+    display: flex; align-items: center; gap: 6px; margin-top: 7px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(109, 40, 217, 0.45);
+    border-radius: 11px; padding: 4px 10px;
+  }
+  #ipo-modal .ipo-custom-input {
+    flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+    font-size: 15px; font-weight: 900; color: #1e1b4b; text-align: right;
+    font-variant-numeric: tabular-nums; padding: 6px 0; height: 34px;
+    -webkit-appearance: none; appearance: textfield;
+  }
+  #ipo-modal .ipo-custom-input::-webkit-outer-spin-button,
+  #ipo-modal .ipo-custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #ipo-modal .ipo-custom-unit { font-size: 12px; font-weight: 800; color: #4c1d95; white-space: nowrap; }
+  #ipo-modal .ipo-preview {
+    margin-top: 6px; text-align: center; font-size: 11.5px; font-weight: 800; color: #475569;
+    line-height: 1.3;
+  }
+  #ipo-modal .ipo-preview b { color: #5b21b6; font-weight: 900; }
+  #ipo-modal .ipo-submit { width: 100%; margin-top: 8px; min-height: 46px; font-size: 14.5px; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; box-shadow: 0 3px 0 #92400e; }
+  #ipo-modal .ipo-submit:disabled { background: #334155 !important; color: #94a3b8 !important; box-shadow: none; cursor: not-allowed; border: 1px solid rgba(148,163,184,0.22); }
   #ipo-modal .ipo-sub-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3249,7 +3408,8 @@
     82%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     100% { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.97); }
   }
-  /* v3.1: 급등(+8%↑)·급락(-8%↓) 종목칸 반짝임 — transform/opacity GPU 저전력 펄스 */
+  /* v4.2.0: 급등·급락(직전 1턴 ±8% OR 최근 3턴 누적 ±10%) 시인성 대폭 강화
+     — 0.28까지 흐려지던 펄스를 0.72~1.0 선명한 상시 외곽선 + 배경 틴트로 교체 */
   .tile.surge-up::after, .tile.surge-down::after {
     content: '';
     position: absolute;
@@ -3257,42 +3417,38 @@
     border-radius: inherit;
     pointer-events: none;
     z-index: 3;
-    animation: surgePulse 1.8s ease-in-out infinite alternate;
+    animation: surgePulse 1.6s ease-in-out infinite alternate;
   }
   .tile.surge-up::after {
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 26%, rgba(239, 68, 68, 0.22) 56%, rgba(220, 38, 38, 0.66) 100%);
-    box-shadow: inset 0 0 0 2.5px #dc2626;
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.16) 0%, rgba(239, 68, 68, 0.30) 100%);
+    box-shadow: inset 0 0 0 3px #ef4444, 0 0 8px rgba(239, 68, 68, 0.55);
   }
   .tile.surge-down::after {
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 26%, rgba(59, 130, 246, 0.22) 56%, rgba(37, 99, 235, 0.66) 100%);
-    box-shadow: inset 0 0 0 2.5px #2563eb;
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.16) 0%, rgba(59, 130, 246, 0.30) 100%);
+    box-shadow: inset 0 0 0 3px #3b82f6, 0 0 8px rgba(59, 130, 246, 0.55);
   }
   .tile.surge-up::before, .tile.surge-down::before {
     position: absolute;
     top: 1px;
     right: 3px;
-    z-index: 4;
-    font-size: 9px;
+    z-index: 5;
+    font-size: 11px;
     font-weight: 900;
     line-height: 1;
     pointer-events: none;
     animation: none;
-    text-shadow: 0 0 4px rgba(255, 255, 255, 0.95);
+    text-shadow: 0 0 2px #ffffff, 0 0 3px #ffffff, 0 1px 2px rgba(0, 0, 0, 0.55);
   }
   .tile.surge-up::before { content: '▲'; color: #dc2626; }
-  .tile.surge-down::before { content: '▼'; color: #2563eb; }
+  .tile.surge-down::before { content: '▼'; color: #1d4ed8; }
   @keyframes surgePulse {
-    0%   { opacity: 0.28; transform: scale3d(0.92, 0.92, 1) rotate(-1.2deg); }
-    55%  { opacity: 0.76; transform: scale3d(1.01, 1.01, 1) rotate(0.5deg); }
-    100% { opacity: 1;    transform: scale3d(1.06, 1.06, 1) rotate(1.2deg); }
-  }
-  @keyframes surgeArrow {
-    from { transform: translate3d(0, 1px, 0) scale(0.92); opacity: 0.55; }
-    to   { transform: translate3d(0, -1px, 0) scale(1.14); opacity: 1; }
+    0%   { opacity: 0.72; transform: scale3d(0.97, 0.97, 1) rotate(-0.8deg); }
+    55%  { opacity: 0.88; transform: scale3d(1.00, 1.00, 1) rotate(0.3deg); }
+    100% { opacity: 1;    transform: scale3d(1.03, 1.03, 1) rotate(0.8deg); }
   }
   @media (prefers-reduced-motion: reduce) {
     .tile.surge-up::after, .tile.surge-down::after,
-    .tile.surge-up::before, .tile.surge-down::before { animation: none; opacity: 0.85; }
+    .tile.surge-up::before, .tile.surge-down::before { animation: none; opacity: 0.95; }
   }
   /* v3.1: 내 자산 상세 모달 (#networth-modal) — 에메랄드·골드 글래스 */
   .nw-box {
@@ -3651,7 +3807,7 @@
     background: linear-gradient(180deg, #0b4f34 0%, #052e1d 100%) !important;
     border: 1.5px solid #facc15 !important;
     box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25), inset 0 1px 0 rgba(254, 240, 138, 0.35), 0 2px 6px rgba(0, 0, 0, 0.38) !important;
-    padding: 5px 11px !important;
+    padding: 4px 11px 4px 4px !important;
     border-radius: 999px !important;
     color: #fef08a !important;
   }
@@ -4431,11 +4587,11 @@
     /* v4.1.9: 4단 풀스택이 맨 위 테두리에 닿지 않도록 라벨 여유 1px 확보 */
     .tile.has-holding.stack-4 { padding-top: 1.5px; }
     .tile.has-holding.stack-4 .tname { margin-top: -0.5px; }
-    /* v4.1.8: 보유 현금 BANK 아이콘 확대 */
-    #cash-stat-card .loan-icon-btn { width: 40px; height: 40px; border-radius: 10px; gap: 1px; }
-    #cash-stat-card .loan-icon-btn svg { width: 20px; height: 19px; }
-    #cash-stat-card .loan-icon-btn .btxt { font-size: 8px; }
-    #s-cash { padding-right: 46px !important; }
+    /* v4.2.1: 보유 현금 BANK 아이콘 한 단계 더 확대 */
+    #cash-stat-card .loan-icon-btn { width: 44px; height: 44px; border-radius: 12px; gap: 1px; }
+    #cash-stat-card .loan-icon-btn svg { width: 22px; height: 20px; }
+    #cash-stat-card .loan-icon-btn .btxt { font-size: 8.5px; }
+    #s-cash { padding-right: 50px !important; }
 
     #asset-land-modal #alm-tip { font-size: 19px !important; }
     #asset-land-modal .ec-tip { padding: 12px 18px !important; }
@@ -4510,8 +4666,129 @@
     .tile.has-holding.stack-4 { padding-left: 1px; padding-right: 1px; }
     /* v4.1.20: 4단 품스택 종목명 윗획이 상단 색바(.bar 4px)에 가려 잘리던 문제 → 1.4px 내리고 바 위로 */
     .tile.has-holding.stack-4 .tname { margin-top: 1.4px; position: relative; z-index: 6; }
-    .tile.surge-up::before, .tile.surge-down::before { top: auto; bottom: 1px; right: 1px; font-size: 8px; }
+    .tile.surge-up::before, .tile.surge-down::before { top: auto; bottom: 1px; right: 1px; font-size: 10px; }
+    .rumor-badge { font-size: 8px; padding: 0 0.5px; bottom: 1px; left: 1px; }
+    /* v4.2.2: 비보유 찌라시 타일은 텍스트를 살짝 위로 올려 좌하단 🤫 칩이 종목명·등락률을 덮지 않게 (겹침 0px) */
+    .tile.rumor-target:not(.has-holding) { padding-bottom: 12px; }
   }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v4.2.0: 300턴 완주 엔딩(랭킹 창) · 캐릭터 프로필 아바타 · 랭킹 캐릭터 배지
+     ═══════════════════════════════════════════════════════════════════ */
+  /* 상단 좌측 내 아이디 옆 — 작은 캐릭터 원화 원형 프로필 */
+  .player-char-avatar {
+    /* v4.2.2: 상단 좌측 캐릭터 원형 프로필 확대 — 폰 36px · 태블릿 42px */
+    width: 36px; height: 36px; border-radius: 50%;
+    object-fit: cover; object-position: 50% 10%;
+    border: 2px solid #fde047; background: #0b3c25;
+    display: block; flex: 0 0 auto;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+  @media (min-width: 600px) {
+    .player-char-avatar { width: 42px; height: 42px; }
+  }
+  /* 랭킹 행 캐릭터 배지(작은 원형 원화 + 캐릭터 이름) */
+  .rk-char-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 7px 1px 2px; border-radius: 999px;
+    background: rgba(253, 224, 71, 0.14);
+    border: 1px solid rgba(253, 224, 71, 0.45);
+    color: #fef9c3; font-size: 10.5px; font-weight: 800;
+    line-height: 1.3; margin-left: 5px; vertical-align: middle;
+    white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rk-char-av {
+    width: 17px; height: 17px; border-radius: 50%;
+    object-fit: cover; object-position: 50% 10%;
+    border: 1px solid rgba(253, 224, 71, 0.75); background: #0b3c25;
+    display: inline-block; flex: 0 0 auto;
+  }
+  .rk-row .rk-tag .rk-char-badge { margin-left: 0; margin-right: 5px; }
+  body.region-tw .rk-char-badge { border-color: rgba(253, 224, 71, 0.55); }
+
+  /* 300턴 완주 순간 1회 한정 — 로비 일러스트 풀블리드 + 꽃가루 + 유리 질감 랭킹 창 */
+  #rank-modal.finish-mode {
+    background: transparent !important;
+    padding: calc(env(safe-area-inset-top, 12px) + 14px) 12px calc(env(safe-area-inset-bottom, 12px) + 14px) !important;
+    overflow: hidden;
+  }
+  .rkfin-bg {
+    display: none;
+    position: absolute; inset: 0; z-index: 0;
+    background: url('splash_hero.jpg') center center / cover no-repeat;
+  }
+  .rkfin-bg::after {
+    /* v4.2.1: 캐릭터 원화가 실루엣이 아니라 환하고 선명하게 비치도록 다크 오버레이 완화 */
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(3, 14, 9, 0.02) 0%, rgba(3, 14, 9, 0.10) 38%, rgba(3, 14, 9, 0.44) 100%);
+  }
+  #rank-modal.finish-mode .rkfin-bg { display: block; }
+  .rkfin-confetti {
+    display: none;
+    position: absolute; inset: 0; z-index: 4;
+    overflow: hidden; pointer-events: none;
+  }
+  #rank-modal.finish-mode .rkfin-confetti { display: block; }
+  .rkf-piece {
+    position: absolute; top: -8vh;
+    width: var(--w, 8px); height: var(--h, 12px);
+    border-radius: 1.5px;
+    background: var(--c, #fde047);
+    opacity: 0.95;
+    animation: rkfFall var(--dur, 4s) linear var(--delay, 0s) infinite;
+    will-change: transform, opacity;
+  }
+  .rkf-piece.round { border-radius: 50%; width: var(--w, 8px); height: var(--w, 8px); }
+  @keyframes rkfFall {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translate3d(var(--drift, 0px), 118vh, 0) rotate(var(--rot, 540deg)); opacity: 0.15; }
+  }
+  #rank-modal.finish-mode .rk-shell {
+    position: relative; z-index: 2;
+    height: 86vh !important; max-height: 86vh !important;
+    background: linear-gradient(180deg, rgba(8, 47, 30, 0.26) 0%, rgba(4, 26, 16, 0.38) 100%) !important;
+    border: 1.5px solid rgba(253, 224, 71, 0.78) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 24px rgba(250, 204, 21, 0.22) !important;
+    -webkit-backdrop-filter: blur(4px) saturate(115%);
+    backdrop-filter: blur(4px) saturate(115%);
+  }
+  body.region-tw #rank-modal.finish-mode .rk-shell {
+    background: linear-gradient(180deg, rgba(75, 11, 23, 0.30) 0%, rgba(36, 4, 10, 0.44) 100%) !important;
+    border-color: rgba(251, 191, 36, 0.72) !important;
+  }
+  #rank-modal.finish-mode .rk-head,
+  #rank-modal.finish-mode .rk-tabs,
+  #rank-modal.finish-mode .rk-acct { display: none !important; }
+  .rkfin-head { display: none; flex-direction: column; align-items: center; text-align: center; padding: 14px 16px 10px; flex: 0 0 auto; border-bottom: 1px solid rgba(253, 224, 71, 0.25); }
+  #rank-modal.finish-mode .rkfin-head { display: flex; }
+  .rkfin-brand { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px 3px 8px; border-radius: 999px; background: rgba(4, 20, 13, 0.55); border: 1px solid rgba(253, 224, 71, 0.6); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+  .rkfin-logo { font-size: 13px; line-height: 1; }
+  .rkfin-brand-txt { font-size: 11.5px; font-weight: 900; letter-spacing: 1.5px; color: #fde047; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .rkfin-char { margin-top: 9px; width: 62px; height: 62px; border-radius: 50%; padding: 2px; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); box-shadow: 0 0 0 2px rgba(4, 20, 13, 0.6), 0 5px 16px rgba(0, 0, 0, 0.55); }
+  .rkfin-char img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 16%; display: block; background: #0b3c25; }
+  .rkfin-title { margin-top: 7px; font-size: 14.5px; font-weight: 900; color: #fef08a; letter-spacing: 0.2px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65); }
+  .rkfin-net { margin-top: 1px; font-size: 27px; font-weight: 900; color: #ffffff; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 18px rgba(253, 224, 71, 0.35); line-height: 1.15; }
+  .rkfin-meta { margin-top: 5px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; }
+  .rkfin-meta .rkf-pill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px; background: rgba(4, 20, 13, 0.55); border: 1px solid rgba(253, 224, 71, 0.45); color: #fef9c3; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .rkfin-meta .rkf-pill b { color: #fde047; font-weight: 900; }
+  .rkfin-best { margin-top: 6px; font-size: 12px; font-weight: 900; color: #fde047; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  #rank-modal.finish-mode .rk-my-bar { display: none !important; }
+  #rank-modal.finish-mode .rk-body { padding-top: 10px; }
+  #rank-modal.finish-mode .rk-row { background: rgba(4, 20, 13, 0.34); border-color: rgba(255, 255, 255, 0.2); }
+  #rank-modal.finish-mode .rk-row.me { background: linear-gradient(90deg, rgba(250, 204, 21, 0.34), rgba(245, 158, 11, 0.2)); border-color: rgba(253, 224, 71, 0.8); }
+  .rkfin-foot { display: none; gap: 7px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(253, 224, 71, 0.22); flex: 0 0 auto; }
+  #rank-modal.finish-mode .rkfin-foot { display: flex; }
+  .rkf-btn {
+    flex: 1; min-height: 46px; border-radius: 13px; cursor: pointer;
+    font-size: 13px; font-weight: 900; padding: 10px 4px; white-space: nowrap;
+  }
+  .rkf-close { border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(15, 23, 42, 0.62); color: #f8fafc; }
+  .rkf-home { border: 1px solid rgba(125, 211, 252, 0.65); background: linear-gradient(180deg, rgba(14, 116, 144, 0.92) 0%, rgba(8, 51, 68, 0.95) 100%); color: #e0f2fe; }
+  .rkf-retry { flex: 1.15; border: 1px solid #fef08a; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; box-shadow: 0 3px 0 #92400e; }
 </style>
 </head>
 <body>
@@ -4519,14 +4796,14 @@
   <div class="top-fixed">
   <div class="player-bar">
     <button class="player-pill" id="player-pill" type="button" style="flex:0 0 auto;">
-      <span><span id="player-tier-emoji">🐣</span> <span id="player-id-text">플레이어</span></span>
+      <span style="display:inline-flex;align-items:center;gap:5px;"><img id="player-char-avatar" class="player-char-avatar" src="pawn_kim.png" alt="" aria-hidden="true"><span id="player-id-text">플레이어</span></span>
     </button>
-    <div class="player-rank-mini" id="player-rank-mini" style="cursor:pointer;">주린이</div>
+    <div class="player-rank-mini" id="player-rank-mini" style="cursor:pointer;"></div>
   </div>
   <div class="stats">
     <div class="stat" id="cash-stat-card" role="button" tabindex="0" aria-label="보유 현금 및 대출 상환 창 열기">
       <div class="lbl" id="s-cash-lbl">보유 현금</div>
-      <div class="val" id="s-cash" style="padding-right:34px;">0원</div>
+      <div class="val" id="s-cash" style="padding-right:44px;">0원</div>
       <div class="sub" id="s-debt">대출 0원</div>
       <span class="loan-icon-btn" id="s-loan-chip" aria-hidden="true"><svg width="16" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 4l9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg><span class="btxt">BANK</span></span>
     </div>
@@ -4608,7 +4885,7 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2027 투자마블 · v4.1.21. All rights reserved.<br>
+    © 2027 투자마블 · v4.2.2. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
@@ -4616,6 +4893,7 @@
 <audio id="bgm" src="bgm_lobby.mp3" loop preload="auto"></audio>
 <audio id="bgm-main" src="bgm_main.mp3" loop preload="auto"></audio>
 <audio id="opening-fanfare" src="opening_fanfare.mp3" preload="auto"></audio>
+<audio id="ending-bgm" src="ending_victory.mp3" loop preload="auto"></audio>
 
 <div id="story-crawl-modal" role="dialog" aria-modal="true">
   <div class="sw-stars"></div>
@@ -4688,28 +4966,17 @@
   </div>
 </div>
 
-<div id="challenge-finish-modal" style="position:fixed;inset:0;z-index:2460;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,16,10,0.9);">
-  <div class="tier-card">
-    <div style="font-size:12.5px;font-weight:900;color:#fde047;letter-spacing:0.8px;">🏁 300턴 챌린지 종료!</div>
-    <div class="tier-emoji-big" id="cf-emoji">🏆</div>
-    <div style="font-size:21px;font-weight:900;color:#fff;margin-bottom:4px;" id="cf-net">0원</div>
-    <div id="cf-badge" style="font-size:12px;font-weight:800;color:#86efac;margin-bottom:14px;">최고 기록 달성!</div>
-    <div id="cf-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;"></div>
-    <div style="display:flex;gap:8px;">
-      <button id="cf-endless-btn" type="button" style="flex:1;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.1);color:#fff;border-radius:11px;padding:11px 6px;font-size:13px;font-weight:800;cursor:pointer;">♾️ 무한 모드</button>
-      <button id="cf-retry-btn" type="button" style="flex:1.25;border:1px solid #fef08a;background:linear-gradient(180deg,#fde047 0%,#eab308 100%);color:#422006;border-radius:11px;padding:11px 6px;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #a16207;">🔄 300턴 재도전</button>
-    </div>
-  </div>
-</div>
-
-<div id="tier-modal" style="position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,16,10,0.88);">
-  <div class="tier-card">
-    <div style="font-size:13px;font-weight:900;color:#fde047;letter-spacing:1px;">✨ LEVEL UP · 승급 축하합니다 ✨</div>
-    <div class="tier-emoji-big" id="tier-modal-emoji">🐜</div>
-    <div id="tier-modal-name" style="font-size:24px;font-weight:900;color:#fff;margin-bottom:6px;">개미 달성!</div>
-    <div id="tier-modal-net" style="font-size:14px;font-weight:800;color:#fef08a;margin-bottom:10px;">순자산 1,000만원 돌파</div>
-    <div id="tier-modal-next" style="font-size:12px;color:#bbf7d0;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:7px 10px;margin-bottom:18px;">다음 목표: 📈 전업 도전자 (3,000만원)</div>
-    <button id="tier-modal-close" type="button" style="width:100%;border:1px solid #fef08a;background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);color:#451a03;border-radius:12px;padding:12px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #92400e;">확인</button>
+<div id="milestone-modal" role="dialog" aria-modal="true" aria-label="순자산 마일스톤 달성">
+  <div class="ms-backdrop"></div>
+  <div class="ms-confetti" id="ms-confetti" aria-hidden="true"></div>
+  <div class="ms-card" id="ms-card">
+    <div class="ms-ribbon" id="ms-ribbon">순자산 마일스톤 달성</div>
+    <div class="ms-emoji" id="ms-emoji">🪙</div>
+    <div class="ms-tier-name" id="ms-tier-name">브론즈</div>
+    <div class="ms-net" id="ms-net">순자산 1,000만원 돌파</div>
+    <div class="ms-dsr" id="ms-dsr">최대 대출 한도(DSR 1.5배) 증가! <b>1,500만원</b></div>
+    <div class="ms-next" id="ms-next">다음 목표: 실버 (3,000만원)</div>
+    <button id="ms-close-btn" type="button" class="ms-btn">확인</button>
   </div>
 </div>
 
@@ -4879,9 +5146,18 @@
       </div>
     </div>
     <div id="ipo-actions-pick">
-      <div class="ipo-btns">
-        <button type="button" class="ipo-btn ipo-b50" id="ipo-bet-50">50만 청약</button>
-        <button type="button" class="ipo-btn ipo-b150" id="ipo-bet-150">150만 청약</button>
+      <div class="ipo-picks">
+        <div class="ipo-quick-row">
+          <button type="button" class="ipo-quick" id="ipo-q-25" data-ratio="0.25"><span class="q-pct">25%</span><span class="q-amt" id="ipo-q-25-amt">-</span></button>
+          <button type="button" class="ipo-quick" id="ipo-q-50" data-ratio="0.5"><span class="q-pct">50%</span><span class="q-amt" id="ipo-q-50-amt">-</span></button>
+          <button type="button" class="ipo-quick" id="ipo-q-100" data-ratio="1"><span class="q-pct" id="ipo-q-100-lbl">100% (전액)</span><span class="q-amt" id="ipo-q-100-amt">-</span></button>
+        </div>
+        <div class="ipo-custom-row">
+          <input type="text" id="ipo-custom-input" class="ipo-custom-input" inputmode="numeric" autocomplete="off" placeholder="직접 입력" aria-label="청약 금액 직접 입력">
+          <span class="ipo-custom-unit" id="ipo-custom-unit">원</span>
+        </div>
+        <div class="ipo-preview" id="ipo-preview">청약 금액 0원</div>
+        <button type="button" class="ipo-btn ipo-submit" id="ipo-submit-btn">청약하기</button>
       </div>
       <div class="ipo-sub-row">
         <button type="button" class="ipo-loan" id="ipo-loan-btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M12 3L3 8v1.5h18V8L12 3Z" fill="#fde047"/><rect x="5" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="10.75" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="16.5" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="3" y="18" width="18" height="2.2" rx="0.8" fill="#fde047"/></svg>대출받기</button>
@@ -4999,19 +5275,18 @@
       <button class="mts-k" data-k="1" type="button">1</button>
       <button class="mts-k" data-k="2" type="button">2</button>
       <button class="mts-k" data-k="3" type="button">3</button>
-      <button class="mts-q" data-add="10" type="button">+10</button>
+      <button class="mts-q" data-pct="0.2" type="button">20%</button>
       <button class="mts-k" data-k="4" type="button">4</button>
       <button class="mts-k" data-k="5" type="button">5</button>
       <button class="mts-k" data-k="6" type="button">6</button>
-      <button class="mts-q" data-add="100" type="button">+100</button>
+      <button class="mts-q" data-pct="0.5" type="button">50%</button>
       <button class="mts-k" data-k="7" type="button">7</button>
       <button class="mts-k" data-k="8" type="button">8</button>
       <button class="mts-k" data-k="9" type="button">9</button>
-      <button class="mts-q" data-pct="0.5" type="button">1/2</button>
+      <button class="mts-q" id="qp-max" type="button" style="grid-row: span 2; background:#fef3c7;color:#92400e;border-color:#fcd34d;">최대</button>
       <button class="mts-k" id="qp-dot" data-k="." type="button">.</button>
       <button class="mts-k" data-k="0" type="button">0</button>
       <button class="mts-k" id="qp-bs" type="button">⌫</button>
-      <button class="mts-q" id="qp-max" type="button" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">최대</button>
     </div>
     <div style="display:flex;gap:7px;">
       <button id="qp-reset-btn" type="button" style="flex:0.72;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:12px;padding:13px 0;font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap;">초기화</button>
@@ -5022,7 +5297,17 @@
 </div>
 
 <div id="rank-modal" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:2270;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top, 12px) + 54px) 12px calc(env(safe-area-inset-bottom, 12px) + 68px);background:rgba(4,16,10,0.92);">
+  <div class="rkfin-bg" id="rk-finish-bg" aria-hidden="true"></div>
+  <div class="rkfin-confetti" id="rk-finish-confetti" aria-hidden="true"></div>
   <div class="rk-shell">
+    <div class="rkfin-head" id="rk-finish-head">
+      <div class="rkfin-brand"><span class="rkfin-logo">🎲</span><span class="rkfin-brand-txt">투자마블</span></div>
+      <div class="rkfin-char"><img id="rk-finish-char-img" src="" alt=""></div>
+      <div class="rkfin-title" id="rk-finish-title">🏁 300턴 완주!</div>
+      <div class="rkfin-net" id="rk-finish-net">0원</div>
+      <div class="rkfin-meta" id="rk-finish-meta"></div>
+      <div class="rkfin-best" id="rk-finish-best"></div>
+    </div>
     <div class="rk-head">
       <div class="rk-title" id="rk-title">🏆 실시간 랭킹</div>
       <button type="button" class="rk-close" id="rk-close-btn">✕ 닫기</button>
@@ -5037,6 +5322,11 @@
     <div class="rk-body" id="rk-body"></div>
     <div class="rk-foot" style="display:none;">
       <button type="button" class="rk-close-wide" id="rk-close-btn2">닫기</button>
+    </div>
+    <div class="rkfin-foot" id="rk-finish-foot">
+      <button type="button" class="rkf-btn rkf-close" id="rkf-close-btn">닫기</button>
+      <button type="button" class="rkf-btn rkf-home" id="rkf-home-btn">🏠 처음으로</button>
+      <button type="button" class="rkf-btn rkf-retry" id="rkf-retry-btn">🔄 재도전</button>
     </div>
   </div>
 </div>
@@ -5208,15 +5498,6 @@
   </div>
 </div>
 
-<div id="tier-list-modal" style="position:fixed;inset:0;z-index:2365;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,11,0.86);">
-  <div class="nick-box" style="max-width:340px;width:100%;text-align:center;">
-    <div style="font-size:17px;font-weight:900;color:#fde047;">🏆 전체 등급 현황</div>
-    <div style="font-size:11px;color:#d1fae5;margin:4px 0 10px;">등급별 고정 대출 한도 (최대 20억 · 흙수저 추가 불가)</div>
-    <div id="tier-list-body" style="display:flex;flex-direction:column;gap:6px;text-align:left;max-height:56dvh;overflow-y:auto;"></div>
-    <button class="nick-cancel" id="tier-list-close" type="button" style="margin-top:10px;">닫기</button>
-  </div>
-</div>
-
 <div id="item-info-modal" style="position:fixed;inset:0;z-index:2360;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,18,11,0.84);">
   <div class="nick-box" style="max-width:300px;text-align:center;">
     <div style="font-size:16px;font-weight:900;color:#fde047;" id="ii-title">🛡️ 면제 방패</div>
@@ -5282,29 +5563,123 @@
     }
     return false;
   }
-  function showChallengeFinishModal() {
-    const m = document.getElementById('challenge-finish-modal');
-    if (!m) return;
-    const net = calcNet();
-    const tier = getTier(net);
-    const isBest = saveC100Best(net);
-    const best = getC100Best();
-    document.getElementById('cf-emoji').textContent = tier.emoji;
-    document.getElementById('cf-net').textContent = `${fmtShort(net)}원`;
-    const badge = document.getElementById('cf-badge');
-    if (isBest) {
-      badge.textContent = '🎉 개인 최고 기록 갱신!';
-      badge.style.color = '#fde047';
-    } else {
-      badge.textContent = `내 최고 기록: ${fmtShort(best)}원`;
-      badge.style.color = '#a7f3d0';
+  // ═══════════════════════════════════════════════════════════════════
+  // v4.2.0: 300턴 완주 엔딩 — 별도 종료 팝업(#challenge-finish-modal) 삭제
+  //   완주 즉시 '300턴 챌린지' 랭킹 창(c100)을 엔딩 모드로 직접 오픈
+  //   로비 일러스트(splash_hero.jpg) 풀블리드 + 꽃가루 + 유리 질감 랭킹 카드(완주 1회 한정)
+  // ═══════════════════════════════════════════════════════════════════
+  let rankFinishMode = false;
+  function charPortraitSrc(c) {
+    const ch = c || getChar();
+    if (!ch) return '';
+    // char_*.jpg 원화가 있으면 그것, 없으면(김사원) 2D 말 원화로 폴백
+    if (ch.img && /^char_.*\.(jpg|jpeg|png|webp)$/i.test(ch.img)) return ch.img;
+    return `pawn_${ch.id}.png`;
+  }
+  function charBadgeHtml(charId) {
+    if (!charId) return '';
+    const c = CHARACTERS.find(x => x.id === charId);
+    if (!c) return '';
+    return `<span class="rk-char-badge"><img class="rk-char-av" src="${charPortraitSrc(c)}" alt="">${escHtml(c.name)}</span>`;
+  }
+  function stopRankFinishConfetti() {
+    const box = document.getElementById('rk-finish-confetti');
+    if (box) box.innerHTML = '';
+  }
+  function startRankFinishConfetti() {
+    const box = document.getElementById('rk-finish-confetti');
+    if (!box) return;
+    const colors = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#c084fc', '#f87171', '#fef08a'];
+    let htm = '';
+    for (let i = 0; i < 42; i++) {
+      const left = (i * 37 + 11) % 100;
+      const w = 6 + (i % 4) * 2;
+      const h = 8 + ((i * 3) % 5) * 2;
+      const dur = (3.2 + (i % 7) * 0.45).toFixed(2);
+      const delay = (-(i % 10) * 0.55 - (i % 3) * 0.2).toFixed(2);
+      const drift = ((i % 2 === 0 ? 1 : -1) * (20 + (i % 5) * 22)) + 'px';
+      const rot = (i % 2 === 0 ? 1 : -1) * (360 + (i % 4) * 180) + 'deg';
+      const cls = (i % 5 === 0) ? 'rkf-piece round' : 'rkf-piece';
+      htm += `<span class="${cls}" style="left:${left}%;--w:${w}px;--h:${h}px;--c:${colors[i % colors.length]};--dur:${dur}s;--delay:${delay}s;--drift:${drift};--rot:${rot};"></span>`;
     }
-    document.getElementById('cf-stats').innerHTML = `
-      <div style="background:rgba(0,0,0,0.28);border-radius:10px;padding:9px;"><div style="font-size:10.5px;color:#a7f3d0;">최종 등급</div><div style="font-size:14px;font-weight:900;color:#fff;margin-top:2px;">${tier.emoji} ${tier.name}</div></div>
-      <div style="background:rgba(0,0,0,0.28);border-radius:10px;padding:9px;"><div style="font-size:10.5px;color:#a7f3d0;">총 턴 수</div><div style="font-size:14px;font-weight:900;color:#fff;margin-top:2px;">${CHALLENGE_MAX_TURNS}턴 완주</div></div>
-    `;
-    m.style.display = 'flex';
+    box.innerHTML = htm;
+  }
+  function resetRankFinishUi(resumeMode) {
+    const wasFinish = rankFinishMode;
+    rankFinishMode = false;
+    const modal = document.getElementById('rank-modal');
+    if (modal) modal.classList.remove('finish-mode');
+    stopRankFinishConfetti();
+    if (wasFinish) {
+      stopEndingBgm(); // pause() + currentTime = 0 (iOS WebKit volume 읽기 전용 회피)
+      if (resumeMode !== 'none') {
+        try { if (typeof syncBgmTrack === 'function') syncBgmTrack(true); } catch (e) {}
+      }
+    }
+  }
+  function closeRankFinishModal(resumeMode) {
+    const modal = document.getElementById('rank-modal');
+    if (modal) modal.style.display = 'none';
+    resetRankFinishUi(resumeMode);
+  }
+  function applyRankFinishUi(isBestOverride) {
+    const modal = document.getElementById('rank-modal');
+    if (!modal) return;
+    modal.classList.add('finish-mode');
+    rankFinishMode = true;
+    const tw = isTW();
+    const net = calcNet();
+    const ch = getChar();
+    const board = getModeBoard('c100');
+    let myIdx = board.findIndex(r => r.me);
+    if (myIdx < 0) {
+      const myNick = getNickname() || '플레이어';
+      myIdx = board.findIndex(r => r.name === myNick);
+    }
+    const myRank = myIdx >= 0 ? (myIdx + 1) : null;
+    const isBest = (typeof isBestOverride === 'boolean') ? isBestOverride : saveC100Best(net);
+    const best = getC100Best();
+    const img = document.getElementById('rk-finish-char-img');
+    if (img) { img.setAttribute('src', charPortraitSrc(ch)); img.setAttribute('alt', ch.name); }
+    // v4.2.1: 플레이한 내 캐릭터 원화 풀블리드 배경 (김사원만 로비 일러스트 splash_hero.jpg 폴백)
+    const finBg = document.getElementById('rk-finish-bg');
+    if (finBg) {
+      const bgSrc = (ch.id === 'kim') ? 'splash_hero.jpg' : charPortraitSrc(ch);
+      finBg.style.backgroundImage = `url('${bgSrc}')`;
+    }
+    const titleEl = document.getElementById('rk-finish-title');
+    if (titleEl) titleEl.textContent = tw ? '🏁 300回合完賽！' : '🏁 300턴 완주!';
+    const netEl = document.getElementById('rk-finish-net');
+    if (netEl) {
+      netEl.innerHTML = `<span style="font-size:11px;font-weight:800;color:#fde68a;letter-spacing:0.3px;margin-right:4px;">${tw ? '最終淨資產' : '최종 순자산'}</span>${escHtml(fmt(net))}`;
+    }
+    const metaEl = document.getElementById('rk-finish-meta');
+    if (metaEl) {
+      const rankTxt = myRank !== null
+        ? (tw ? `我的排名 <b>第 ${myRank} 名 / ${board.length} 人</b>` : `내 순위 <b>${myRank}위 / ${board.length}명</b>`)
+        : (tw ? '我的排名 <b>-</b>' : '내 순위 <b>-</b>');
+      // v4.2.2: 상단 원형 프로필·아래 랭킹 행에 캐릭터가 이미 표시되므로 '내 순위' 알약만 단독 표시
+      metaEl.innerHTML = `<span class="rkf-pill">${rankTxt}</span>`;
+    }
+    const bestEl = document.getElementById('rk-finish-best');
+    if (bestEl) {
+      if (isBest) bestEl.textContent = tw ? '🎉 刷新個人最佳紀錄！' : '🎉 개인 최고 기록 갱신!';
+      else bestEl.textContent = tw ? `個人最佳紀錄：${fmtShort(best)}` : `내 최고 기록: ${fmtShort(best)}원`;
+    }
+  }
+  function showChallengeFinishModal() {
+    // v4.2.0: 완주 즉시 300턴 챌린지 랭킹 창을 엔딩 모드로 직접 오픈 (+ 꽃가루 + 팡파레)
+    const modal = document.getElementById('rank-modal');
+    if (!modal) return;
+    rankViewMode = 'c100';
+    const net = calcNet();
+    const isBest = saveC100Best(net);
+    renderRankModal('c100');
+    applyRankFinishUi(isBest);
+    startRankFinishConfetti();
+    modal.style.display = 'flex';
     playSfx('fanfare');
+    startEndingBgm(); // v4.2.1: 완주 랭킹창 전용 축하 BGM (ending_victory.mp3)
   }
   function checkChallengeFinish() {
     if (state.mode === 'c100' && !state.challengeDone && (state.turn - 1) >= CHALLENGE_MAX_TURNS) {
@@ -5520,13 +5895,14 @@
   function getTurnSalary() { return SALARY + (getChar().salaryBonus || 0); }
 
   function freshState() {
-    const prices = {}, prev = {}, base = {}, holdings = {};
+    const prices = {}, prev = {}, base = {}, holdings = {}, priceHistory = {};
     TILES.forEach(t => {
       if (t.type === 'asset') {
         prices[t.aid] = t.price;
         prev[t.aid] = t.price;
         base[t.aid] = t.price;
         holdings[t.aid] = { qty: 0, cost: 0 };
+        priceHistory[t.aid] = [t.price];
       }
     });
     return {
@@ -5539,7 +5915,7 @@
       rollDate: todayStr(),
       rollLimit: DAILY_ROLL_LIMIT,
       rollsLeft: DAILY_ROLL_LIMIT,
-      prices, prev, base, holdings,
+      prices, prev, base, holdings, priceHistory,
       lastLog: '',
       logs: ['[시작] 4대 섹터 배치 완료! 자정(밤 12시) 실세 동기화 + 턴별 변동'],
       tab: 'hold',
@@ -5550,7 +5926,8 @@
       macroTrend: null,
       companyTrend: null,
       mode: 'endless',
-      challengeDone: false
+      challengeDone: false,
+      highestMilestone: 0
     };
   }
 
@@ -5572,10 +5949,12 @@
       parsed.rollsLeft = DAILY_ROLL_LIMIT;
     }
     if (!parsed.history) parsed.history = {};
+    if (!parsed.priceHistory || typeof parsed.priceHistory !== 'object') parsed.priceHistory = {};
     if (!parsed.prev) parsed.prev = {};
     if (!parsed.base) parsed.base = {};
     if (!parsed.holdings) parsed.holdings = {};
     if (!parsed.charId) parsed.charId = 'kim';
+    if (typeof parsed.highestMilestone !== 'number' || !isFinite(parsed.highestMilestone)) parsed.highestMilestone = 0;
     if (!parsed.items || typeof parsed.items !== 'object') {
       parsed.items = { mts: 0, dice: 0, shield: 0 };
     } else {
@@ -5593,6 +5972,13 @@
       if (!Array.isArray(parsed.history[t.aid]) || parsed.history[t.aid].length === 0) {
         const b = parsed.base[t.aid], pr = parsed.prev[t.aid], cu = parsed.prices[t.aid];
         parsed.history[t.aid] = [b, pr, cu];
+      }
+      // v4.2.0: 최근 4턴 가격 보관(급등·급락 3턴 누적 ±10% 트리거) — 기존 세이브는 history에서 안전 복원
+      if (!Array.isArray(parsed.priceHistory[t.aid]) || parsed.priceHistory[t.aid].length === 0) {
+        let ph = Array.isArray(parsed.history[t.aid]) ? parsed.history[t.aid].slice(-4).filter(v => typeof v === 'number' && isFinite(v) && v > 0) : [];
+        if (!ph.length) ph = [parsed.prev[t.aid], parsed.prices[t.aid]];
+        if (ph[ph.length - 1] !== parsed.prices[t.aid]) ph.push(parsed.prices[t.aid]);
+        parsed.priceHistory[t.aid] = ph.slice(-4);
       }
     });
     return parsed;
@@ -5702,6 +6088,42 @@
       }
     });
   }
+  // v4.2.0: 종목별 최근 4턴 가격 보관 — 직전 1턴 ±8% OR 최근 3턴 누적 ±10% 급등·급락 트리거
+  function pushPriceHistory(aid, val) {
+    if (!state.priceHistory) state.priceHistory = {};
+    let arr = Array.isArray(state.priceHistory[aid]) ? state.priceHistory[aid].slice() : [];
+    if (!arr.length) {
+      const prev = state.prev[aid];
+      arr = (prev !== undefined && prev !== val) ? [prev] : [];
+    }
+    arr.push(val);
+    if (arr.length > 4) arr = arr.slice(-4);
+    state.priceHistory[aid] = arr;
+  }
+  function setPriceHistoryLast(aid, val) {
+    if (!state.priceHistory) state.priceHistory = {};
+    let arr = Array.isArray(state.priceHistory[aid]) ? state.priceHistory[aid].slice() : [];
+    if (!arr.length) {
+      const prev = state.prev[aid];
+      arr = (prev !== undefined && prev !== val) ? [prev, val] : [val];
+    } else {
+      arr[arr.length - 1] = val;
+    }
+    if (arr.length > 4) arr = arr.slice(-4);
+    state.priceHistory[aid] = arr;
+  }
+  function getPriceSurge(aid) {
+    const cur = state.prices[aid];
+    const prev = state.prev[aid];
+    const ch1 = pct(cur, prev);
+    const arr = (state.priceHistory && Array.isArray(state.priceHistory[aid])) ? state.priceHistory[aid] : [];
+    // 3턴 누적: 4개 표본(3턴 전 → 현재)이 있으면 그것을, 없으면 현재/prev로 안전 폴백
+    let base3 = null;
+    if (arr.length >= 4) base3 = arr[arr.length - 4];
+    else if (!arr.length) base3 = prev;
+    const ch3 = (base3 !== null && base3 !== undefined && base3 > 0 && cur !== undefined) ? pct(cur, base3) : ch1;
+    return { ch1: ch1, ch3: ch3, up: ch1 >= 8 || ch3 >= 10, down: ch1 <= -8 || ch3 <= -10 };
+  }
   function stepMarket() {
     if (!state.history) state.history = {};
     ensureAssetTrends();
@@ -5751,6 +6173,7 @@
       next = Math.min(maxP, Math.max(minP, next));
       const val = t.price < 100 ? Math.round(next * 10) / 10 : Math.round(next);
       state.prices[t.aid] = val;
+      pushPriceHistory(t.aid, val);
       if (!Array.isArray(state.history[t.aid])) state.history[t.aid] = [state.base[t.aid], state.prev[t.aid]];
       state.history[t.aid].push(val);
       if (state.history[t.aid].length > 30) state.history[t.aid] = state.history[t.aid].slice(-30);
@@ -5765,6 +6188,7 @@
       tqNext = Math.min(state.base[32] * 20, Math.max(100, tqNext));
       const tqVal = Math.round(tqNext);
       state.prices[32] = tqVal;
+      pushPriceHistory(32, tqVal);
       if (!Array.isArray(state.history[32])) state.history[32] = [state.base[32], state.prev[32]];
       state.history[32].push(tqVal);
       if (state.history[32].length > 30) state.history[32] = state.history[32].slice(-30);
@@ -5894,9 +6318,10 @@
       if (typeof opts.turn === 'number' && isFinite(opts.turn)) {
         const curTurn = (typeof state !== 'undefined' && state && typeof state.turn === 'number') ? state.turn : opts.turn;
         const ago = Math.max(0, curTurn - opts.turn);
+        // v4.2.1: 절대 턴 번호('· N턴') 제거 — 방금 전 / N턴 전 상대 표기만 노출 (KR·TW 공통)
         turnBadgeEl.textContent = isTW()
-          ? (ago <= 0 ? `剛剛 · 第 ${opts.turn} 回合` : `${ago} 回合前 · 第 ${opts.turn} 回合`)
-          : (ago <= 0 ? `방금 전 · ${opts.turn}턴` : `${ago}턴 전 · ${opts.turn}턴`);
+          ? (ago <= 0 ? '剛剛' : `${ago} 回合前`)
+          : (ago <= 0 ? '방금 전' : `${ago}턴 전`);
         turnBadgeEl.classList.add('show');
       } else {
         turnBadgeEl.textContent = '';
@@ -6016,6 +6441,7 @@
         const m = 1 + dirSign * pctMag;
         const val = t.price < 100 ? Math.round(state.prices[t.aid] * m * 10) / 10 : Math.round(state.prices[t.aid] * m);
         state.prices[t.aid] = Math.max(1, val);
+        setPriceHistoryLast(t.aid, state.prices[t.aid]);
         if (state.history && Array.isArray(state.history[t.aid]) && state.history[t.aid].length > 0) {
           state.history[t.aid][state.history[t.aid].length - 1] = state.prices[t.aid];
         }
@@ -6122,6 +6548,7 @@
     if (tile && state.prices[pick.aid] !== undefined) {
       const val = tile.price < 100 ? Math.round(state.prices[pick.aid] * m * 10) / 10 : Math.round(state.prices[pick.aid] * m);
       state.prices[pick.aid] = Math.max(1, val);
+      setPriceHistoryLast(pick.aid, state.prices[pick.aid]);
       if (state.history && Array.isArray(state.history[pick.aid]) && state.history[pick.aid].length > 0) {
         state.history[pick.aid][state.history[pick.aid].length - 1] = state.prices[pick.aid];
       }
@@ -6259,6 +6686,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const val = t.price < 100 ? Math.round(next * 10) / 10 : Math.round(next);
     state.prev[aid] = oldP;
     state.prices[aid] = val;
+    setPriceHistoryLast(aid, val);
     if (state.history && Array.isArray(state.history[aid])) {
       state.history[aid].push(val);
       if (state.history[aid].length > 30) state.history[aid] = state.history[aid].slice(-30);
@@ -6598,11 +7026,14 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const limit = getMaxLoan(calcNet());
       bkp.classList.remove('open');
       if (__bkpMode === 'loan') {
+        const bkpRatePct = (getLoanRate() * 100).toFixed(2).replace(/\.?0+$/, '');
         openBankConfirm(
           'loan',
-          '대출 실행 확인',
-          `+${fmtShort(amt)}원`,
-          `실행 후 총 대출 <b>${fmtShort(state.debt + amt)}원</b> (등급 한도 ${fmtShort(limit)}원)<br>턴당 이자 약 <b>${fmt(Math.round((state.debt + amt) * getLoanRate()))}</b> <span style="color:#991b1b;font-weight:800;">(금리 턴당 ${(getLoanRate() * 100).toFixed(2).replace(/\.?0+$/, '')}%)</span>`,
+          isTW() ? '貸款確認' : '대출 실행 확인',
+          isTW() ? `+${fmtShort(amt)}` : `+${fmtShort(amt)}원`,
+          isTW()
+            ? `執行後總貸款 <b>${fmtShort(state.debt + amt)}</b>（DSR 1.5 倍額度 ${fmtShort(limit)}）<br>每回合利息約 <b>${fmt(Math.round((state.debt + amt) * getLoanRate()))}</b> <span style="color:#991b1b;font-weight:800;">（每回合利率 ${bkpRatePct}%）</span>`
+            : `실행 후 총 대출 <b>${fmtShort(state.debt + amt)}원</b> (DSR 1.5배 한도 ${fmtShort(limit)}원)<br>턴당 이자 약 <b>${fmt(Math.round((state.debt + amt) * getLoanRate()))}</b> <span style="color:#991b1b;font-weight:800;">(금리 턴당 ${bkpRatePct}%)</span>`,
           () => {
             takeLoan(amt);
             if (window.__reopenAssetGuideAfterBank) {
@@ -6617,9 +7048,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         const remain = Math.max(0, state.debt - amt);
         openBankConfirm(
           'repay',
-          '대출 상환 확인',
-          `-${fmtShort(amt)}원`,
-          `상환 후 남은 대출 <b>${fmtShort(remain)}원</b><br>남은 보유 현금 <b>${fmtShort(Math.max(0, state.cash - amt))}원</b>`,
+          isTW() ? '還款確認' : '대출 상환 확인',
+          isTW() ? `-${fmtShort(amt)}` : `-${fmtShort(amt)}원`,
+          isTW()
+            ? `還款後剩餘貸款 <b>${fmtShort(remain)}</b><br>剩餘持有現金 <b>${fmtShort(Math.max(0, state.cash - amt))}</b>`
+            : `상환 후 남은 대출 <b>${fmtShort(remain)}원</b><br>남은 보유 현금 <b>${fmtShort(Math.max(0, state.cash - amt))}원</b>`,
           () => repayLoan(amt)
         );
       }
@@ -6639,19 +7072,72 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     { kr: ['프리미엄 F&B 브랜드', '신규 매장 출점 확대 · 공모가 최종 확정'], tw: ['連鎖餐飲品牌', '持續展店布局 · 承銷價格正式敲定'] },
   ];
   let __activeIpo = null;
-  let __activeIpoBets = [500000, 1500000];
-  function getIpoBetAmounts() {
-    const idx = (typeof getTier === 'function' && typeof calcNet === 'function') ? getTier(calcNet()).idx : 1;
-    const table = [
-      [500000,    1500000],     // 0 흙수저
-      [500000,    1500000],     // 1 주린이
-      [1000000,   3000000],     // 2 개미 (1천만↑)
-      [3000000,   8000000],     // 3 전업 도전자 (3천만↑)
-      [10000000,  30000000],    // 4 고래 (1억↑)
-      [50000000,  150000000],   // 5 자산가 (5억↑)
-      [100000000, 300000000],   // 6 재벌 (10억↑)
-    ];
-    return table[Math.min(Math.max(0, idx), table.length - 1)];
+  // ═══════════════════════════════════════════════════════════════════
+  // v4.2.0: 공모주 청약 — 내 보유 현금 한도 내 자유 청약
+  //   퀵버튼 25% / 50% / 100%(전액) (10만 원 단위 내림 · 10만 미만은 1만 원 단위/전액)
+  //   + 직접 입력(보유 현금 초과 불가 클램프) + 청약하기
+  // ═══════════════════════════════════════════════════════════════════
+  let __ipoPickAmount = 0;
+  function ipoCash() { return Math.max(0, Math.floor(Number(state.cash) || 0)); }
+  function ipoQuickAmount(ratio) {
+    const cash = ipoCash();
+    if (cash <= 0) return 0;
+    if (ratio >= 1) {
+      if (cash >= 100000) return Math.floor(cash / 100000) * 100000;
+      // 현금이 10만 원 미만이면 1만 원 단위 내림 전액(최소 1만 원, 현금 한도 내)
+      const t = Math.floor(cash / 10000) * 10000;
+      return Math.min(cash, t > 0 ? t : Math.min(cash, 10000));
+    }
+    let amt = Math.floor((cash * ratio) / 100000) * 100000;
+    if (amt <= 0) {
+      amt = Math.floor((cash * ratio) / 10000) * 10000;
+      if (amt <= 0) amt = Math.min(cash, 10000);
+    }
+    return Math.min(cash, amt);
+  }
+  function ipoToDisplay(v) { return isTW() ? Math.round(v * TW_RATE) : Math.round(v); }
+  function ipoFromDisplay(v) {
+    // v4.2.2: 천단위 콤마·문자 섞임 허용 — 숫자만 파싱 ("1,000,000" → 1000000)
+    const clean = typeof v === 'number' ? String(v) : String(v == null ? '' : v).replace(/[^\d]/g, '');
+    const n = Math.max(0, Number(clean) || 0);
+    return isTW() ? Math.round(n / TW_RATE) : Math.round(n);
+  }
+  function ipoFmtDisplay(v) { return Math.round(Number(v) || 0).toLocaleString('en-US'); }
+  function ipoClampAmount(v) {
+    const cash = ipoCash();
+    const n = Math.round(Number(v) || 0);
+    if (!(n > 0)) return 0;
+    return Math.min(cash, n);
+  }
+  function updateIpoPickUi() {
+    const tw = isTW();
+    const cash = ipoCash();
+    const pick = ipoClampAmount(__ipoPickAmount);
+    __ipoPickAmount = pick;
+    const inp = document.getElementById('ipo-custom-input');
+    if (inp) {
+      const dispVal = pick > 0 ? ipoFmtDisplay(ipoToDisplay(pick)) : '';
+      if (String(inp.value) !== dispVal) inp.value = dispVal;
+      inp.disabled = cash <= 0;
+    }
+    const preview = document.getElementById('ipo-preview');
+    if (preview) {
+      preview.innerHTML = pick > 0
+        ? (tw ? `申購金額 <b>${fmt(pick)}</b>` : `청약 금액 <b>${fmt(pick)}</b>`)
+        : (tw ? `申購金額 <b>${fmt(0)}</b> · 請輸入金額` : `청약 금액 <b>${fmt(0)}</b> · 금액을 입력해 주세요`);
+    }
+    [['ipo-q-25', 0.25], ['ipo-q-50', 0.5], ['ipo-q-100', 1]].forEach(([id, ratio]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const qAmt = ipoQuickAmount(ratio);
+      btn.classList.toggle('active', qAmt > 0 && qAmt === pick);
+      btn.disabled = cash <= 0;
+    });
+    const sub = document.getElementById('ipo-submit-btn');
+    if (sub) {
+      sub.disabled = cash <= 0; // v4.2.0: 보유 현금이 0원 이하일 때만 비활성화
+      sub.textContent = tw ? '申購' : '청약하기';
+    }
   }
   function showIpoModal() {
     const modal = document.getElementById('ipo-modal');
@@ -6697,14 +7183,29 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     document.getElementById('ipo-result-area').style.display = 'none';
     document.getElementById('ipo-actions-pick').style.display = '';
     document.getElementById('ipo-actions-done').style.display = 'none';
-    __activeIpoBets = getIpoBetAmounts();
-    const [betSmall, betBig] = __activeIpoBets;
-    const b50 = document.getElementById('ipo-bet-50');
-    const b150 = document.getElementById('ipo-bet-150');
-    b50.textContent = tw ? `申購 ${fmtShort(betSmall)}` : `${fmtShort(betSmall)} 청약`;
-    b150.textContent = tw ? `申購 ${fmtShort(betBig)}` : `${fmtShort(betBig)} 청약`;
-    b50.disabled = state.cash < betSmall;
-    b150.disabled = state.cash < betBig;
+    // v4.2.1: 청약 선택 화면(#ipo-body-area)에서만 '✕ 잠깐 닫기' 노출
+    const __ipoXShow = document.getElementById('ipo-close-x');
+    if (__ipoXShow) __ipoXShow.style.display = '';
+    // v4.2.0: 보유 현금 한도 내 자유 청약 — 퀵버튼 3개 + 직접 입력 + 청약하기
+    const __q25 = document.getElementById('ipo-q-25-amt');
+    const __q50 = document.getElementById('ipo-q-50-amt');
+    const __q100 = document.getElementById('ipo-q-100-amt');
+    if (__q25) __q25.textContent = fmtShort(ipoQuickAmount(0.25));
+    if (__q50) __q50.textContent = fmtShort(ipoQuickAmount(0.5));
+    if (__q100) __q100.textContent = fmtShort(ipoQuickAmount(1));
+    const __q100Lbl = document.getElementById('ipo-q-100-lbl');
+    if (__q100Lbl) __q100Lbl.textContent = tw ? '100%（全額）' : '100% (전액)';
+    const __ipoInp = document.getElementById('ipo-custom-input');
+    if (__ipoInp) {
+      __ipoInp.placeholder = tw ? '直接輸入' : '직접 입력';
+      __ipoInp.setAttribute('aria-label', tw ? '直接輸入申購金額' : '청약 금액 직접 입력');
+    }
+    const __ipoUnit = document.getElementById('ipo-custom-unit');
+    if (__ipoUnit) __ipoUnit.textContent = tw ? 'NT$' : '원';
+    const __ipoNote = document.getElementById('ipo-auto-note');
+    if (__ipoNote) __ipoNote.textContent = tw ? '※ 申購後將於掛牌日（2回合後）自動賣出結算。' : '※ 청약 후 상장일(2턴 뒤) 자동 매도·정산됩니다.';
+    __ipoPickAmount = ipoQuickAmount(0.25);
+    updateIpoPickUi();
     document.getElementById('ipo-loan-btn').innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M12 3L3 8v1.5h18V8L12 3Z" fill="#fde047"/><rect x="5" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="10.75" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="16.5" y="10.5" width="2.5" height="6.5" rx="0.6" fill="#fef08a"/><rect x="3" y="18" width="18" height="2.2" rx="0.8" fill="#fde047"/></svg>${tw ? '去貸款' : '대출받기'}`;
     document.getElementById('ipo-pass-btn').textContent = tw ? '略過' : '패스하기';
     document.getElementById('ipo-done-btn').textContent = tw ? '確定' : '확인';
@@ -6713,33 +7214,47 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     modal.style.display = 'flex';
   }
   function resolveIpoBet(amount) {
-    if (!__activeIpo || state.cash < amount) return;
     const tw = isTW();
-    const label = tw ? __activeIpo.tw[0] : __activeIpo.kr[0];
+    const amt = Math.round(Number(amount) || 0);
     // v3.2.5: 청약금 즉시 예치(-amount), 2턴 뒤 상장일 발표!
     if (state.lastIpoTurn === state.turn) return;
+    if (!__activeIpo) return;
+    if (ipoCash() <= 0) {
+      showMiniToast(tw ? '持有現金為 NT$0，無法申購' : '보유 현금이 0원이라 청약할 수 없어요', 'info', 2000);
+      return;
+    }
+    if (!(amt > 0)) {
+      showMiniToast(tw ? '請輸入申購金額！' : '청약 금액을 입력해 주세요!', 'info', 1800);
+      return;
+    }
+    if (amt > ipoCash()) { // 보유 현금 초과 청약 차단
+      showMiniToast(tw ? '超過持有現金！' : '보유 현금을 초과했어요', 'info', 1800);
+      return;
+    }
+    const label = tw ? __activeIpo.tw[0] : __activeIpo.kr[0];
     state.lastIpoTurn = state.turn;
-    state.cash -= amount;
+    state.cash -= amt;
     if (!Array.isArray(state.pendingIpos)) state.pendingIpos = [];
     state.pendingIpos.push({
       labelKr: __activeIpo.kr[0],
       labelTw: __activeIpo.tw[0],
       tier: __activeIpo.tier,
-      amount,
+      amount: amt,
       turnsLeft: 2
     });
     playTick(680, 0.08);
-    showCashFloat('-' + fmtShort(amount), 'minus', 0);
-    addLog(tw ? `🎯 [${label}] 申購受理 ${fmtShort(amount)} · 掛牌日(2回合後)自動賣出結算！` : `🎯 [${label}] 청약 접수 (${fmtShort(amount)}원 예치) · 상장일(2턴 후) 자동 매도·정산!`);
+    showCashFloat('-' + fmtShort(amt), 'minus', 0);
+    addLog(tw ? `🎯 [${label}] 申購受理 ${fmtShort(amt)} · 掛牌日(2回合後)自動賣出結算！` : `🎯 [${label}] 청약 접수 (${fmtShort(amt)}원 예치) · 상장일(2턴 후) 자동 매도·정산!`);
     showMiniToast(tw ? `🎯 申購完成！2回合後掛牌` : `🎯 청약 접수! 2턴 뒤 상장!`, 'info', 2300);
     document.getElementById('ipo-body-area').style.display = 'none';
     document.getElementById('ipo-result-area').style.display = '';
+    const __ipoXHide = document.getElementById('ipo-close-x'); if (__ipoXHide) __ipoXHide.style.display = 'none';
     const hero = document.getElementById('ipo-res-hero');
     hero.textContent = tw ? '申購受理完成！' : '청약 접수 완료!';
     hero.style.color = '#6d28d9';
     document.getElementById('ipo-res-desc').textContent = tw
-      ? `${label} · 扣款 ${fmtShort(amount)}（2回合後公布結果）`
-      : `${label} · ${fmtShort(amount)}원 예치됨 (2턴 뒤 상장 결과 발표!)`;
+      ? `${label} · 扣款 ${fmtShort(amt)}（2回合後公布結果）`
+      : `${label} · ${fmtShort(amt)}원 예치됨 (2턴 뒤 상장 결과 발표!)`;
     document.getElementById('ipo-actions-pick').style.display = 'none';
     document.getElementById('ipo-actions-done').style.display = '';
     saveState();
@@ -6831,6 +7346,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           }
           document.getElementById('ipo-actions-pick').style.display = 'none';
           document.getElementById('ipo-actions-done').style.display = '';
+          const __ipoXDone = document.getElementById('ipo-close-x'); if (__ipoXDone) __ipoXDone.style.display = 'none';
           document.getElementById('ipo-done-btn').textContent = tw ? '確定' : '확인';
           modal.style.display = 'flex';
         }, 320);
@@ -6845,8 +7361,46 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const __ipoCloseBtn = document.getElementById('ipo-close-x');
     if (__ipoCloseBtn) __ipoCloseBtn.onclick = closeIpoSoft;
     modal.onclick = (e) => { if (e.target === modal) closeIpoSoft(); };
-    document.getElementById('ipo-bet-50').onclick = () => resolveIpoBet(__activeIpoBets[0]);
-    document.getElementById('ipo-bet-150').onclick = () => resolveIpoBet(__activeIpoBets[1]);
+    document.getElementById('ipo-q-25').onclick = () => { __ipoPickAmount = ipoQuickAmount(0.25); updateIpoPickUi(); playTick(620, 0.05); };
+    document.getElementById('ipo-q-50').onclick = () => { __ipoPickAmount = ipoQuickAmount(0.5); updateIpoPickUi(); playTick(620, 0.05); };
+    document.getElementById('ipo-q-100').onclick = () => { __ipoPickAmount = ipoQuickAmount(1); updateIpoPickUi(); playTick(620, 0.05); };
+    const __ipoInput = document.getElementById('ipo-custom-input');
+    if (__ipoInput) {
+      const onIpoType = () => {
+        // v4.2.2: 표시값은 천단위 콤마("1,000,000") — 숫자만 파싱 후 다시 콤마 포맷으로 되돌린다
+        const prevRaw = String(__ipoInput.value == null ? '' : __ipoInput.value);
+        const caretPos = (typeof __ipoInput.selectionStart === 'number') ? __ipoInput.selectionStart : prevRaw.length;
+        const digitsBeforeCaret = prevRaw.slice(0, caretPos).replace(/[^\d]/g, '').length;
+        let amt = ipoFromDisplay(prevRaw);
+        const cash = ipoCash();
+        if (!isFinite(amt) || amt < 0) amt = 0;
+        if (amt > cash) amt = cash; // 보유 현금 초과 불가 클램프
+        __ipoPickAmount = amt;
+        updateIpoPickUi();
+        // 콤마가 새로 들어가도 캐럿은 입력하던 숫자 바로 뒤에 유지
+        try {
+          if (document.activeElement === __ipoInput) {
+            const nowRaw = String(__ipoInput.value || '');
+            let newPos = nowRaw.length;
+            if (digitsBeforeCaret === 0) newPos = 0;
+            else {
+              let d = 0;
+              for (let i = 0; i < nowRaw.length; i++) {
+                if (nowRaw[i] >= '0' && nowRaw[i] <= '9') {
+                  d++;
+                  if (d === digitsBeforeCaret) { newPos = i + 1; break; }
+                }
+              }
+            }
+            if (typeof __ipoInput.setSelectionRange === 'function') __ipoInput.setSelectionRange(newPos, newPos);
+          }
+        } catch (e) {}
+      };
+      __ipoInput.oninput = onIpoType;
+      __ipoInput.onchange = onIpoType;
+    }
+    const __ipoSubmitBtn = document.getElementById('ipo-submit-btn');
+    if (__ipoSubmitBtn) __ipoSubmitBtn.onclick = () => resolveIpoBet(__ipoPickAmount);
     document.getElementById('ipo-pass-btn').onclick = () => {
       modal.style.display = 'none';
       playTick(440, 0.04);
@@ -6889,6 +7443,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (ribEl) ribEl.innerHTML = '<svg width="14" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><path d="M3 10L12 4l9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg>' + (tw ? '投資大富翁銀行' : '투자마블 은행');
     const ttlEl = document.getElementById('blm-title');
     if (ttlEl) ttlEl.textContent = tw ? '貸款 · 還款' : '대출 · 상환';
+    const blmTipEl = document.getElementById('blm-tip');
+    if (blmTipEl) blmTipEl.textContent = tw ? '每回合會從現金自動扣利息，請謹慎借款！' : '매 턴 이자가 현금에서 자동 차감돼요. 신중하게 빌리세요!';
     const outer = document.getElementById('blm-outer');
     if (outer) { outer.style.animation = 'none'; void outer.offsetWidth; outer.style.animation = ''; }
     const hero = document.getElementById('blm-hero');
@@ -6911,9 +7467,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (sub) {
       sub.innerHTML = tw
         ? `<div style="margin-bottom:4px;font-size:12.5px;color:#991b1b;font-weight:900;">利率：每回合 <b>${ratePct}%</b> · 本回合利息 <b>${fmt(turnInt)}</b></div>` +
-          `等級上限 <b style="color:#0f172a;">${fmtShort(limit)}</b> · <span style="color:#475569;">${atMax ? '已達上限' : `可再貸 ${fmtShort(Math.max(0, limit - state.debt))}`}</span>`
+          `DSR 1.5 倍額度 <b style="color:#0f172a;">${fmtShort(limit)}</b> · <span style="color:#475569;">${atMax ? '已達上限' : `可再貸 ${fmtShort(Math.max(0, limit - state.debt))}`}</span>`
         : `<div style="margin-bottom:4px;font-size:12.5px;color:#991b1b;font-weight:900;">대출 금리 턴당 <b>${ratePct}%</b> · 턴당 이자 <b>${fmt(turnInt)}</b></div>` +
-          `등급 한도 <b style="color:#0f172a;">${fmtShort(limit)}원</b> · <span style="color:#475569;">${atMax ? '한도 도달' : `추가 가능 ${fmtShort(Math.max(0, limit - state.debt))}원`}</span>`;
+          `DSR 1.5배 한도 <b style="color:#0f172a;">${fmtShort(limit)}원</b> · <span style="color:#475569;">${atMax ? '한도 도달' : `추가 가능 ${fmtShort(Math.max(0, limit - state.debt))}원`}</span>`;
     }
     const loanBtn = document.getElementById('blm-loan-btn');
     const repayBtn = document.getElementById('blm-repay-btn');
@@ -6927,6 +7483,56 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     passBtn.onclick = () => { modal.style.display = 'none'; };
     modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
     modal.style.display = 'flex';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // v4.2.0: 보너스·생돈나감 이벤트 풀 — 정액 카드 + 순자산 ±% 카드
+  //   보너스 8장(로또 3등 1.5% + 4장 정액 + 순자산 +1/+2/+3% 3장)
+  //   생돈나감 8장(5장 정액 + 순자산 -1.5/-3/-5% 3장 · 최소 금액 보장, 상한 캡 없음)
+  // ═══════════════════════════════════════════════════════════════════
+  function fmtEventPct(p) { return String(Math.round(p * 1000) / 10); }
+  function getBonusEventPool() {
+    return [
+      { label: '🎟️ 로또 3등 당첨', bonus: 1500000, weight: 1.5, tip: '150만 원 대박! 바로 우량주 추매 각!', twLabel: '🎟️ 大樂透參獎中獎', twTip: 'NT$37,500 大獎！馬上加碼績優股！' },
+      { label: '🏦 파킹통장·예금 이자 입금', bonus: 100000, weight: 14.0714, tip: '놀리는 현금은 최소화!', twLabel: '🏦 高利活存・定存利息入帳', twTip: '別讓現金閒著！' },
+      { label: '🏆 야근수당·사내 포상', bonus: 140000, weight: 14.0714, tip: '오늘 저녁은 맛있는 거 각!', twLabel: '🏆 加班費・公司獎勵', twTip: '今晚吃頓好的！' },
+      { label: '🧾 연말정산 환급', bonus: 160000, weight: 14.0714, tip: '13월의 월급 소소한 기쁨!', twLabel: '🧾 綜合所得稅退稅', twTip: '退稅的小確幸！' },
+      { label: '🎁 명절 떡값·상여금', bonus: 200000, weight: 14.0714, tip: '바로 우량주 추매 고고!', twLabel: '🎁 年節紅包・年終獎金', twTip: '馬上加碼績優股 GO！' },
+      { label: '🏛️ ISA·연금저축 세액공제 환급', pct: 0.01, minAmount: 100000, weight: 14.0714, tip: '절세계좌 챙긴 보람 있네!', twLabel: '🏛️ ISA・勞退自提節稅退稅', twTip: '認真節稅真值得！' },
+      { label: '🧾 건보료·세금 과오납 환급금 입금', pct: 0.02, minAmount: 200000, weight: 14.0714, tip: '나라가 잊지 않고 돌려줬네!', twLabel: '🧾 健保費・稅金溢繳退還入帳', twTip: '政府沒忘記還給你！' },
+      { pct: 0.03, minAmount: 300000, weight: 14.0716, variants: {
+          office:  { label: '🏆 경영 특별성과급(PS) 입금!', tip: '올해 진짜 잘 버텼다! 추매 각!', twLabel: '🏆 經營特別績效獎金(PS)入帳！', twTip: '今年真的撐過來了！加碼買進！' },
+          self:    { label: '🏆 연말 매출 대박·결산 잉여금!', tip: '가게 문 잘 열었네! 추매 각!', twLabel: '🏆 年底營收大爆發・結算盈餘！', twTip: '店門開得真好！加碼買進！' },
+          retired: { label: '🏆 특별 배당·우대 지원금 입금!', tip: '노후에도 보너스가 오네!', twLabel: '🏆 特別股利・長者優惠補助入帳！', twTip: '退休了還有獎金進來！' }
+        } }
+    ];
+  }
+  function getExpEventPool() {
+    return [
+      { label: '🎂 가족 외식·기념일', cost: 200000, tip: '가족 사랑은 비용이 아니라 투자!', twLabel: '🎂 家庭聚餐・紀念日', twTip: '愛家人不是花費而是投資！' },
+      { label: '⚡ 계절 관리비 폭탄', cost: 250000, tip: '에어컨·보일러는 적당히!', twLabel: '⚡ 季節電費瓦斯費炸彈', twTip: '冷氣・暖氣適度就好！' },
+      { label: '📱 폰 액정 수리비', cost: 320000, tip: '강화유리 필름 아끼지 마라!', twLabel: '📱 手機螢幕維修費', twTip: '保護貼的錢別省！' },
+      { label: '🧺 세탁기·에어컨 가전 고장', cost: 480000, tip: '가전은 꼭 동시에 고장난다!', twLabel: '🧺 洗衣機・冷氣家電故障', twTip: '家電總是一次全部壞掉！' },
+      { label: '🚑 갑작스러운 병원비·치료비', cost: 660000, tip: '비상금과 건강이 최고의 자산!', twLabel: '🚑 突發醫療費・治療費', twTip: '緊急預備金和健康就是最大的資產！' },
+      { label: '🧾 연말정산 토해내기 당첨', pct: 0.015, minAmount: 150000, tip: '13월의 월급? 13월의 세금이었다…', twLabel: '🧾 綜合所得稅補稅中獎', twTip: '第13個月的薪水？原來是第13個月的稅金…' },
+      { label: '🏥 건보료 폭탄·재산세 고지서', pct: 0.03, minAmount: 300000, tip: '재산 늘어난 건 어떻게 귀신같이 알지!', twLabel: '🏥 健保費炸彈・房屋稅稅單', twTip: '財產一變多怎麼就馬上知道！' },
+      { label: '⚖️ 금투세 전격 도입·추징금', pct: 0.05, minAmount: 500000, tip: '방패야 지금이야… 제발!!', twLabel: '⚖️ 證所稅閃電復徵・追繳金', twTip: '護盾啊就是現在…拜託!!' }
+    ];
+  }
+  function resolveEventText(ev, tw, charId) {
+    const cid = charId || ((typeof state !== 'undefined' && state && state.charId) || 'kim');
+    if (ev.variants) {
+      const grp = (cid === 'jung') ? 'self' : (cid === 'jo' ? 'retired' : 'office');
+      const v = ev.variants[grp] || ev.variants.office;
+      return { label: tw ? v.twLabel : v.label, tip: tw ? v.twTip : v.tip };
+    }
+    return { label: (tw && ev.twLabel) ? ev.twLabel : ev.label, tip: (tw && ev.twTip) ? ev.twTip : ev.tip };
+  }
+  function calcPctEventAmount(ev, net) {
+    // 음수/0 이하 순자산에서도 최소 금액(minAmount) 보장
+    const base = Math.max(0, Number(net) || 0);
+    const pctAmt = Math.round(base * ev.pct);
+    return Math.max(ev.minAmount || 0, pctAmt);
   }
 
   function handleLanding(tile, turnInterest = 0) {
@@ -7027,47 +7633,50 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       addLog(res.log);
       openEventCard(res.card);
     } else if (tile.code === 'EXP') {
-      const expEvents = [
-        { label: '📩 친구 결혼식 축의금', cost: 100000, tip: '밥값은 본전 뽑고 오자!', twLabel: '📩 朋友婚禮紅包', twTip: '去吃喜酒要把紅包吃回來！' },
-        { label: '👮 신호위반·주정차 과태료', cost: 120000, tip: '안전운전이 최고 절약이다!', twLabel: '👮 交通違規・違停罰單', twTip: '安全駕駛最省錢！' },
-        { label: '🏥 치과 스케일링·레진', cost: 150000, tip: '미루면 임플란트 각이다!', twLabel: '🏥 牙科洗牙・樹脂補牙', twTip: '拖著不處理小心變植牙！' },
-        { label: '🎂 가족 외식·기념일', cost: 200000, tip: '가족 사랑은 비용이 아니라 투자!', twLabel: '🎂 家庭聚餐・紀念日', twTip: '愛家人不是花費而是投資！' },
-        { label: '⚡ 계절 관리비 폭탄', cost: 250000, tip: '에어컨·보일러는 적당히!', twLabel: '⚡ 季節電費瓦斯費炸彈', twTip: '冷氣・暖氣適度就好！' },
-        { label: '📱 폰 액정 수리비', cost: 320000, tip: '강화유리 필름 아끼지 마라!', twLabel: '📱 手機螢幕維修費', twTip: '保護貼的錢別省！' },
-        { label: '🧺 세탁기·에어컨 가전 고장', cost: 480000, tip: '가전은 꼭 동시에 고장난다!', twLabel: '🧺 洗衣機・冷氣家電故障', twTip: '家電總是一次全部壞掉！' },
-        { label: '🚑 갑작스러운 병원비·치료비', cost: 660000, tip: '비상금과 건강이 최고의 자산!', twLabel: '🚑 突發醫療費・治療費', twTip: '緊急預備金和健康就是最大的資產！' }
-      ];
+      // v4.2.0: 정액 5장 + 순자산 -1.5% / -3% / -5% 카드 3장 (최소 금액 보장 · 상한 캡 없음)
+      const tw = isTW();
+      const expEvents = getExpEventPool();
       const idx = Math.floor(Math.random() * expEvents.length);
       const ev = expEvents[idx];
-      const evLabel = (isTW() && ev.twLabel) ? ev.twLabel : ev.label;
-      const evTip = (isTW() && ev.twTip) ? ev.twTip : ev.tip;
+      const evText = resolveEventText(ev, tw);
+      const evLabel = evText.label;
+      const evTip = evText.tip;
       const evTitle = evLabel.replace(/^\S+\s+/, '');
       const expMult = getChar().expMult || 1;
-      const finalCost = Math.round(ev.cost * expMult);
-      const expNote = expMult < 1 ? ` (${getChar().name} 할인 -${Math.round((1 - expMult) * 100)}%)` : '';
+      const isPct = typeof ev.pct === 'number';
+      const rawCost = isPct ? calcPctEventAmount(ev, calcNet()) : ev.cost;
+      const finalCost = Math.round(rawCost * expMult);
+      const amtTxt = tw ? fmtShort(finalCost) : `${fmtShort(finalCost)}원`;
+      const pctNum = isPct ? fmtEventPct(ev.pct) : '';
+      const expNote = expMult < 1 ? (tw ? `（${getChar().name} 折扣 -${Math.round((1 - expMult) * 100)}%）` : ` (${getChar().name} 할인 -${Math.round((1 - expMult) * 100)}%)`) : '';
+      const pctTag = isPct ? (tw ? `淨資產 -${pctNum}%` : `순자산 -${pctNum}%`) : '';
       const payExpNow = () => {
         state.cash -= finalCost;
         showCashFloat(`-${fmtShort(finalCost)}`, 'minus', 0);
-        addLog(`${evLabel} -${fmtShort(finalCost)}원${expNote}`);
+        addLog(isPct
+          ? (tw ? `${evLabel} ${pctTag} -${amtTxt}${expNote}` : `${evLabel} ${pctTag} -${amtTxt}${expNote}`)
+          : (tw ? `${evLabel} -${amtTxt}${expNote}` : `${evLabel} -${amtTxt}${expNote}`));
         openEventCard({
           theme: 'theme-exp',
           num: String(idx + 1).padStart(2, '0'),
-          ribbon: '돌발 청구서 · 생돈나감',
+          ribbon: tw ? '突發帳單・意外支出' : '돌발 청구서 · 생돈나감',
           emoji: '💸',
           title: evTitle,
-          hero: `-${fmtShort(finalCost)}원`,
-          desc: `예상치 못한 생활 지출이 발생했어요.${expNote}`,
+          hero: isPct ? `${pctTag} · -${amtTxt}` : `-${amtTxt}`,
+          desc: isPct
+            ? (tw ? `依目前淨資產的 ${pctNum}% 計費，實際支出 -${amtTxt}！${expNote}` : `현재 순자산의 ${pctNum}%가 청구되었어요. 실제 지출 -${amtTxt}!${expNote}`)
+            : (tw ? `發生了預料之外的生活開銷。${expNote}` : `예상치 못한 생활 지출이 발생했어요.${expNote}`),
           tip: evTip
         });
         saveState(); render();
       };
       if (state.items && state.items.shield > 0) {
         openShieldChoice({
-          ribbon: '돌발 청구서 · 생돈나감',
-          reason: `${evTitle}(${fmtShort(finalCost)}원)`,
+          ribbon: tw ? '突發帳單・意外支出' : '돌발 청구서 · 생돈나감',
+          reason: `${evTitle}(${amtTxt})`,
           title: evTitle,
           amount: finalCost,
-          desc: `지금 면제 방패를 써서 막을까요? 적은 금액이면 아껴두는 것도 전략!${expNote}`,
+          desc: (tw ? '要現在用豁免護盾擋下嗎？金額小的話省著用也是策略！' : '지금 면제 방패를 써서 막을까요? 적은 금액이면 아껴두는 것도 전략!') + expNote,
           onPay: payExpNow
         });
         return;
@@ -7075,17 +7684,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       payExpNow();
       return;
     } else if (tile.code === 'BONUS') {
-      // v4.1.8: 가중치 추첨 — 로또 3등 당첨은 1.5% 희귀 잭팟, 나머지 소소 보너스 7종이 98.5% 를 나눠 가진다.
-      const bonusEvents = [
-        { label: '🎟️ 로또 3등 당첨', bonus: 1500000, weight: 1.5, tip: '150만 원 대박! 바로 우량주 추매 각!', twLabel: '🎟️ 大樂透參獎中獎', twTip: 'NT$37,500 大獎！馬上加碼績優股！' },
-        { label: '💳 카드 포인트·캐시백', bonus: 50000, weight: 14.0714, tip: '티끌 모아 시드머니!', twLabel: '💳 信用卡點數・現金回饋', twTip: '積少成多變本金！' },
-        { label: '🛍️ 중고 거래 절약 성공', bonus: 60000, weight: 14.0714, tip: '아낀 돈이 곧 번 돈!', twLabel: '🛍️ 二手交易省錢成功', twTip: '省下的錢就是賺到的錢！' },
-        { label: '📦 당근마켓 안 쓰는 물건 처분', bonus: 80000, weight: 14.0714, tip: '집도 넓어지고 통장도 두둑!', twLabel: '📦 網拍出清閒置物', twTip: '家裡變寬敞、存摺也變厚！' },
-        { label: '🏦 파킹통장·예금 이자 입금', bonus: 100000, weight: 14.0714, tip: '놀리는 현금은 최소화!', twLabel: '🏦 高利活存・定存利息入帳', twTip: '別讓現金閒著！' },
-        { label: '🏆 야근수당·사내 포상', bonus: 140000, weight: 14.0714, tip: '오늘 저녁은 맛있는 거 각!', twLabel: '🏆 加班費・公司獎勵', twTip: '今晚吃頓好的！' },
-        { label: '🧾 연말정산 환급', bonus: 160000, weight: 14.0714, tip: '13월의 월급 소소한 기쁨!', twLabel: '🧾 綜合所得稅退稅', twTip: '退稅的小確幸！' },
-        { label: '🎁 명절 떡값·상여금', bonus: 200000, weight: 14.0716, tip: '바로 우량주 추매 고고!', twLabel: '🎁 年節紅包・年終獎金', twTip: '馬上加碼績優股 GO！' }
-      ];
+      // v4.2.0: 가중치 추첨 — 로또 3등 1.5% + 정액 4장 + 순자산 +1% / +2% / +3% 카드 3장이 98.5%
+      const tw = isTW();
+      const bonusEvents = getBonusEventPool();
       const __bonusTotalW = bonusEvents.reduce((sum, e) => sum + (e.weight || 1), 0);
       let __bonusR = Math.random() * __bonusTotalW;
       let idx = bonusEvents.length - 1;
@@ -7094,38 +7695,49 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         if (__bonusR < 0) { idx = __bi; break; }
       }
       const ev = bonusEvents[idx];
-      const evLabel = (isTW() && ev.twLabel) ? ev.twLabel : ev.label;
-      const evTip = (isTW() && ev.twTip) ? ev.twTip : ev.tip;
+      const evText = resolveEventText(ev, tw);
+      const evLabel = evText.label;
+      const evTip = evText.tip;
       const evTitle = evLabel.replace(/^\S+\s+/, '');
       const bMult = getChar().bonusMult || 1;
-      const finalBonus = Math.round(ev.bonus * bMult);
-      const bNote = bMult > 1 ? ` (${getChar().name} +${Math.round((bMult - 1) * 100)}%)` : '';
+      const isPct = typeof ev.pct === 'number';
+      const rawBonus = isPct ? calcPctEventAmount(ev, calcNet()) : ev.bonus;
+      const finalBonus = Math.round(rawBonus * bMult);
+      const amtTxt = tw ? fmtShort(finalBonus) : `${fmtShort(finalBonus)}원`;
+      const pctNum = isPct ? fmtEventPct(ev.pct) : '';
+      const pctTag = isPct ? (tw ? `淨資產 +${pctNum}%` : `순자산 +${pctNum}%`) : '';
+      const bNote = bMult > 1 ? (tw ? `（${getChar().name} 增益 +${Math.round((bMult - 1) * 100)}%）` : ` (${getChar().name} +${Math.round((bMult - 1) * 100)}%)`) : '';
       state.cash += finalBonus;
       let itemNote = '';
       let itemExtra = '';
       if (Math.random() < 0.35) {
         const dropPool = [
-          { key: 'mts', label: '📱 원격매매권' },
-          { key: 'dice', label: '🎲 주사위 지정권' },
-          { key: 'shield', label: '🛡️ 면제 방패' }
+          { key: 'mts', label: '📱 원격매매권', twLabel: '📱 遠端下單券' },
+          { key: 'dice', label: '🎲 주사위 지정권', twLabel: '🎲 指定骰子券' },
+          { key: 'shield', label: '🛡️ 면제 방패', twLabel: '🛡️ 豁免護盾' }
         ];
         const d = dropPool[Math.floor(Math.random() * dropPool.length)];
         if (!state.items) state.items = { mts: 0, dice: 0, shield: 0 };
         const qty = (d.key === 'mts' && getChar().bonusMtsDouble) ? 2 : 1;
         state.items[d.key] = (state.items[d.key] || 0) + qty;
-        const extraTag = qty > 1 ? ` (${getChar().name} 버프 2배!)` : '';
-        itemNote = ` · 🎁 ${d.label} +${qty} 획득!${extraTag}`;
-        itemExtra = `🎁 보너스 아이템: ${d.label} +${qty}장 획득!${extraTag}`;
+        const dName = tw ? d.twLabel : d.label;
+        const extraTag = qty > 1 ? (tw ? `（${getChar().name} 增益 2 倍！）` : ` (${getChar().name} 버프 2배!)`) : '';
+        itemNote = tw ? ` · 🎁 獲得 ${dName} +${qty}！${extraTag}` : ` · 🎁 ${dName} +${qty} 획득!${extraTag}`;
+        itemExtra = tw ? `🎁 獎勵道具：獲得 ${dName} +${qty}張！${extraTag}` : `🎁 보너스 아이템: ${dName} +${qty}장 획득!${extraTag}`;
       }
-      addLog(`${evLabel} +${fmtShort(finalBonus)}원${bNote}${itemNote}`);
+      addLog(isPct
+        ? `${evLabel} ${pctTag} +${amtTxt}${bNote}${itemNote}`
+        : `${evLabel} +${amtTxt}${bNote}${itemNote}`);
       openEventCard({
         theme: 'theme-bonus',
         num: String(idx + 1).padStart(2, '0'),
-        ribbon: '보너스 카드',
+        ribbon: tw ? '獎金卡' : '보너스 카드',
         emoji: '🎁',
         title: evTitle,
-        hero: `+${fmtShort(finalBonus)}원`,
-        desc: `달달한 보너스 현금이 입금되었어요!${bNote}`,
+        hero: isPct ? `${pctTag} · +${amtTxt}` : `+${amtTxt}`,
+        desc: isPct
+          ? (tw ? `依目前淨資產的 ${pctNum}% 計算，+${amtTxt} 已入帳現金！${bNote}` : `현재 순자산의 ${pctNum}%가 반영되어 +${amtTxt}이 입금되었어요!${bNote}`)
+          : (tw ? `甜滋滋的獎金現金入帳了！${bNote}` : `달달한 보너스 현금이 입금되었어요!${bNote}`),
         extra: itemExtra,
         tip: evTip
       });
@@ -7143,6 +7755,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   // 🔊 실제 WAV 오디오 파일 기반 효과음 풀 (iOS WKWebView 100% 호환 — bgm.mp3와 동일 재생 경로!)
   const SFX_FILES = {
     tick: 'sfx_tick.mp3',
+    calc: 'sfx_calc.mp3',
     ui_tap: 'sfx_ui_tap.mp3',
     roll: 'sfx_roll.mp3',
     step: 'sfx_step.mp3',
@@ -7757,6 +8370,21 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     }
     const tagEl = document.getElementById('tt-tag');
     if (tagEl) tagEl.textContent = isRemote ? '📱 원격매매' : '';
+    // v4.2.1: ROLL 버튼을 가리지 않도록 주사위(ROLL) 영역 바로 위쪽에 배치 (pointer-events: none 유지)
+    try {
+      const da = document.querySelector('.dice-area') || document.getElementById('roll-btn');
+      if (da && da.getBoundingClientRect) {
+        const r = da.getBoundingClientRect();
+        const vw = window.innerWidth || 390;
+        const twPx = Math.min(340, vw - 40);
+        let cx = r.left + r.width / 2;
+        cx = Math.max(twPx / 2 + 10, Math.min(vw - twPx / 2 - 10, cx));
+        let topY = r.top - 8;
+        if (topY < 110) topY = 110;
+        el.style.left = cx + 'px';
+        el.style.top = topY + 'px';
+      }
+    } catch (e) {}
     el.classList.remove('show');
     void el.offsetWidth;
     el.classList.add('show');
@@ -7955,23 +8583,19 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     saveState(); render();
   }
 
-  const TIER_LOAN_LIMITS = [
-    0,          // 흙수저: 추가 불가
-    10000000,   // 주린이: 1,000만
-    20000000,   // 개미: 2,000만
-    60000000,   // 전업 도전자: 6,000만
-    200000000,  // 고래: 2억
-    1000000000, // 자산가: 10억
-    2000000000  // 재벌: 20억
-  ];
+  // v4.2.1: 등급별 고정 대출표 제거 — 대출 한도 = DSR '내 순자산 × 1.5배' (순자산 <= 0이면 추가 대출 0원)
   function getMaxLoan(net) {
-    return Math.round((TIER_LOAN_LIMITS[getTier(net).idx] || 0) * (getChar().limitMult || 1));
+    const n = (typeof net === 'number' && isFinite(net)) ? net : calcNet();
+    if (n <= 0) return 0;
+    return Math.floor(n * 1.5 * (getChar().limitMult || 1));
   }
 
   function takeLoan(requested) {
     const limit = getMaxLoan(calcNet());
     if (state.debt >= limit) {
-      addLog(`🏦 현재 등급 대출 한도(${fmtShort(limit)}원)에 도달했어요!`);
+      addLog(limit <= 0
+        ? (isTW() ? '🏦 淨資產為 0 以下，無法再貸款。' : '🏦 순자산이 0원 이하라 추가 대출이 불가능해요!')
+        : (isTW() ? `🏦 已達 DSR 1.5 倍貸款額度（${fmtShort(limit)}）！` : `🏦 DSR 1.5배 대출 한도(${fmtShort(limit)}원)에 도달했어요!`));
       saveState(); render(); return;
     }
     const raw = (requested === undefined || requested === null) ? LOAN_STEP : requested;
@@ -8040,8 +8664,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const board = [
       ...RIVALS.map(r => ({ name: r.name, tag: r.tag, net: r.net, me: false })),
       isTW()
-        ? { name: `${myNick}（我）`, tag: `歷史最高 ${fmtShort(state.bestNet)}`, net: myNet, me: true }
-        : { name: `${myNick} (나)`, tag: `역대 최고 ${fmtShort(state.bestNet)}원`, net: myNet, me: true }
+        ? { name: `${myNick}（我）`, tag: `歷史最高 ${fmtShort(state.bestNet)}`, net: myNet, me: true, charId: state.charId || 'kim' }
+        : { name: `${myNick} (나)`, tag: `역대 최고 ${fmtShort(state.bestNet)}원`, net: myNet, me: true, charId: state.charId || 'kim' }
     ];
     board.sort((a, b) => b.net - a.net);
     return board;
@@ -8067,28 +8691,32 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       : best;
     const board = C100_RIVALS.map(r => ({ name: r.name, tag: r.tag, net: r.net, me: false }));
     if (myScore !== null && Number.isFinite(myScore)) {
-      board.push({ name: myNick, tag: isTW() ? (state.mode === 'c100' ? '進行中/最佳紀錄' : '我的最佳紀錄') : (state.mode === 'c100' ? '진행/최고 기록' : '내 최고 기록'), net: myScore, me: true });
+      board.push({ name: myNick, tag: isTW() ? (state.mode === 'c100' ? '進行中/最佳紀錄' : '我的最佳紀錄') : (state.mode === 'c100' ? '진행/최고 기록' : '내 최고 기록'), net: myScore, me: true, charId: state.charId || 'kim' });
     }
     board.sort((a, b) => b.net - a.net);
     return board;
   }
 
-  const TIERS = [
-    { idx: 0, min: -Infinity, emoji: '🥄', name: '흙수저' },
-    { idx: 1, min: 0,         emoji: '🐣', name: '주린이' },
-    { idx: 2, min: 10000000,  emoji: '🐜', name: '개미' },
-    { idx: 3, min: 30000000,  emoji: '📈', name: '전업 도전자' },
-    { idx: 4, min: 100000000, emoji: '🐋', name: '고래' },
-    { idx: 5, min: 500000000, emoji: '👑', name: '자산가' },
-    { idx: 6, min: 1000000000,emoji: '🏰', name: '재벌' }
+  // ═══════════════════════════════════════════════════════════════════
+  // v4.2.2: 7단계 순자산 마일스톤 — 국룰 티어 (1회성 플렉스 모달)
+  //   1,000만 브론즈 · 3,000만 실버 · 5,000만 골드 · 1억 로얄 골드
+  //   5억 마스터 · 10억 챔피언 · 50억 다이아(정점)
+  // ═══════════════════════════════════════════════════════════════════
+  const MILESTONES = [
+    { idx: 0, min: 10000000,   key: 'bronze',   emoji: '🪙', name: '브론즈',     twName: '青銅',     confetti: 0 },
+    { idx: 1, min: 30000000,   key: 'silver',   emoji: '🛡️', name: '실버',       twName: '白銀',     confetti: 0 },
+    { idx: 2, min: 50000000,   key: 'gold',     emoji: '⭐', name: '골드',       twName: '黃金',     confetti: 0 },
+    { idx: 3, min: 100000000,  key: 'royal',    emoji: '💰', name: '로얄 골드',  twName: '皇家黃金', confetti: 18 },
+    { idx: 4, min: 500000000,  key: 'master',   emoji: '👑', name: '마스터',     twName: '大師',     confetti: 24 },
+    { idx: 5, min: 1000000000, key: 'champion', emoji: '🏆', name: '챔피언',     twName: '冠軍',     confetti: 40 },
+    { idx: 6, min: 5000000000, key: 'diamond',  emoji: '💎', name: '다이아',     twName: '鑽石',     confetti: 64 }
   ];
-  function getTier(net) {
-    let cur = TIERS[0];
-    for (const t of TIERS) { if (net >= t.min) cur = t; }
+  function getMilestone(net) {
+    let cur = null;
+    for (const m of MILESTONES) { if (net >= m.min) cur = m; }
     return cur;
   }
-  // ===== v3.1 TW: 등급 7단계·라이벌 이름 (韭菜 제외 대만 현지 등급명) =====
-  const TW_TIER_NAMES = ['吃土族', '股市新手', '散戶', '專職投資人', '大戶', '富豪', '首富'];
+  // ===== v3.1 TW: 라이벌 이름 =====
   const TW_RIVALS = {
     '워런할배': ['巴菲特爺爺', 'ETF・股息達人'],
     '반도체대장': ['半導體大哥', '台積電・聯發科・輝達'],
@@ -8106,7 +8734,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '주린이버디': ['新手小夥伴', '300回合紀錄']
   };
   if (isTW()) {
-    TIERS.forEach(t => { if (TW_TIER_NAMES[t.idx]) t.name = TW_TIER_NAMES[t.idx]; });
     RIVALS.forEach(r => { const p = TW_RIVALS[r.name]; if (p) { r.name = p[0]; r.tag = p[1]; } });
     C100_RIVALS.forEach(r => { const p = TW_C100_RIVALS[r.name]; if (p) { r.name = p[0]; r.tag = p[1]; } });
   }
@@ -8264,6 +8891,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const inv = calcInvest();
     const pnl = inv.val - inv.cost;
     const net = state.cash + inv.val - state.debt;
+    const __isFirstStats = (__prevStats === null);
     if (__prevStats !== null) {
       showStatDelta('s-cash', state.cash - __prevStats.cash);
       showStatDelta('s-invest', inv.val - __prevStats.invest);
@@ -8280,25 +8908,23 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         if (state.netHistory.length > 60) state.netHistory = state.netHistory.slice(-60);
       }
     }
-    const myTier = getTier(net);
-    const nextTier = TIERS[myTier.idx + 1] || null;
-    if (state.turn > 1 && __lastTierIdx !== null && myTier.idx > __lastTierIdx) {
-      playTick(523, 0.08);
-      setTimeout(() => playTick(659, 0.08), 80);
-      setTimeout(() => playTick(784, 0.08), 160);
-      setTimeout(() => playTick(1046, 0.22), 240);
-      addLog(`🎉 등급 상승! [${myTier.emoji} ${myTier.name}] 달성!`);
-      if (state.highestTier === undefined || myTier.idx > state.highestTier) {
-        state.highestTier = myTier.idx;
-        saveState();
-        openTierModal(myTier, net, nextTier);
-      }
+    // v4.2.1: 등급 시스템 제거 → 7단계 순자산 마일스톤 (역대 최고 달성액 state.highestMilestone 기준 1회만 노출)
+    const msNow = getMilestone(net);
+    if (typeof state.highestMilestone !== 'number' || !isFinite(state.highestMilestone)) {
+      state.highestMilestone = msNow ? msNow.min : 0; // 기존 세이브는 현재 단계부터 조용히 시작
+    } else if (msNow && msNow.min > state.highestMilestone && !__isFirstStats && state.turn > 1) {
+      state.highestMilestone = msNow.min;
+      addLog(isTW() ? `🎉 淨資產里程碑達成！[${msNow.emoji} ${msNow.twName}]` : `🎉 순자산 마일스톤 달성! [${msNow.emoji} ${msNow.name}]`);
+      saveState();
+      openMilestoneModal(msNow, net);
     }
-    if (state.highestTier === undefined) state.highestTier = myTier.idx;
-    __lastTierIdx = myTier.idx;
 
-    const emojiEl = document.getElementById('player-tier-emoji');
-    if (emojiEl) emojiEl.textContent = myTier.emoji;
+    // v4.2.0: 상단 좌측 아이디 옆 — 작은 캐릭터 원화 원형 프로필
+    const avEl = document.getElementById('player-char-avatar');
+    if (avEl) {
+      const avSrc = charPortraitSrc(getChar());
+      if (avEl.getAttribute('src') !== avSrc) avEl.setAttribute('src', avSrc);
+    }
     const rankMiniEl = document.getElementById('player-rank-mini');
     if (rankMiniEl) {
       const topBoard = getModeBoard(state.mode === 'c100' ? 'c100' : 'endless').slice(0, 3);
@@ -8727,9 +9353,12 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
 
       if (t.type === 'asset') {
         const ch = pct(state.prices[t.aid], state.prev[t.aid]);
-        // v3.1: 이번 턴 ±8% 이상 급등·급락 반짝임 (찌라시 보라·골드 타깃과는 겹치지 않게 양보)
-        el.classList.toggle('surge-up', !isRumorTile && ch >= 8);
-        el.classList.toggle('surge-down', !isRumorTile && ch <= -8);
+        // v4.2.0: 직전 1턴 ±8% OR 최근 3턴 누적 ±10% 급등·급락 강조 (찌라시와 동시에 걸려도 둘 다 표시!)
+        const __sg = getPriceSurge(t.aid);
+        el.classList.toggle('surge-up', __sg.up);
+        el.classList.toggle('surge-down', __sg.down);
+        el.dataset.surge1 = __sg.ch1.toFixed(1);
+        el.dataset.surge3 = __sg.ch3.toFixed(1);
         const hObj = state.holdings[t.aid];
         const qty = hObj ? hObj.qty : 0;
         const cEl = el.querySelector('.tchg');
@@ -8778,7 +9407,16 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           }
         }
         const rb = el.querySelector('.rumor-badge');
-        if (rb) rb.style.display = 'none';
+        if (rb) {
+          if (isRumorTile) {
+            const rTxt = '🤫';
+            if (rb.textContent !== rTxt) rb.textContent = rTxt;
+            rb.setAttribute('aria-label', isTW() ? '傳聞' : '찌라시');
+            rb.style.display = '';
+          } else {
+            rb.style.display = 'none';
+          }
+        }
       }
 
       if (state.pos === t.pos && __tokenEl) {
@@ -9001,12 +9639,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         </div>
         ${isC100 && getC100Best() === null && state.mode !== 'c100' ? `<div class="muted" style="text-align:center;font-size:11.5px;margin-bottom:8px;">아직 300턴 챌린지 기록이 없어요! 🏠 홈 → 🔥 300턴 챌린지로 도전해 보세요.</div>` : ''}
         <div class="list">${board.map((r, i) => {
-        const rt = getTier(r.net);
         return `
         <div class="row" style="${r.me ? 'border:1.5px solid var(--accent);background:var(--accent-soft);' : ''}">
           <div class="left">
-            <b>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}위`} ${rt.emoji} ${r.name}</b>
-            <span class="muted">${rt.name} · ${r.tag}</span>
+            <b>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}위`} ${r.name}</b>${charBadgeHtml(r.charId)}
+            <span class="muted">${r.tag}</span>
           </div>
           <div class="right">
             <b class="${r.net >= 0 ? 'up' : 'down'}">${fmtShort(r.net)}원</b>
@@ -9141,6 +9778,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         state.base[id] = val;
         state.prices[id] = val;
         state.history[id] = [val];
+        if (!state.priceHistory) state.priceHistory = {};
+        state.priceHistory[id] = [val];
         updated++;
       }
     });
@@ -9273,6 +9912,25 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   let adMode = 'bonus';
   let adNeedsOptIn = false;
   let adNativeSession = null; // 진행 중인 네이티브 AdMob 광고 세션(중복 요청 방지·늦게 오는 이벤트 무시용)
+  // v4.2.1: 네이티브 보상형 광고 preload 상태 — 준비 완료면 초록 로딩 게이지 창을 건너뛰고 즉시 광고 실행
+  let adRewardPreloaded = false;
+  let adPreloadPromise = null;
+  function preloadNativeRewardedAd() {
+    const adMob = getNativeAdMob();
+    if (!adMob) return Promise.resolve(false);
+    if (adRewardPreloaded) return Promise.resolve(true);
+    if (adPreloadPromise) return adPreloadPromise;
+    adPreloadPromise = Promise.resolve()
+      .then(() => initAdMobOnce(adMob))
+      .then(() => adMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_AD_ID, isTesting: ADMOB_TEST_MODE }))
+      .then(() => { adRewardPreloaded = true; return true; })
+      .catch((err) => { adRewardPreloaded = false; console.warn('[AdMob] preload failed', err); return false; })
+      .then((r) => { adPreloadPromise = null; return r; });
+    return adPreloadPromise;
+  }
+  function scheduleAdPreload() {
+    try { setTimeout(() => { try { preloadNativeRewardedAd(); } catch (e) {} }, 400); } catch (e) {}
+  }
   function startAdCountdown() {
     // ① Capacitor 네이티브(Android) + AdMob 플러그인 → 실제 보상형 광고 재생 (5초 미리보기 카운트다운 대신)
     if (getNativeAdMob()) { adNeedsOptIn = false; showNativeRewardedAd(adMode); return; }
@@ -9386,6 +10044,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (mode === 'bonus' && getBonusAdLeft() <= 0) {
       addLog(`⏳ 오늘 긴급 지원금 한도(${BONUS_AD_DAILY_LIMIT}/${BONUS_AD_DAILY_LIMIT}회)를 모두 사용했어요! 내일 자정에 다시 열려요.`);
       updateBonusAdBtn();
+      return;
+    }
+    // v4.2.1: 네이티브 AdMob 보상형 광고가 이미 preload 완료 → 초록 로딩 게이지 창 스킵하고 즉시 광고 실행
+    //   (웹 테스트 · 미로드 상태에서만 로딩 창을 표시)
+    if (getNativeAdMob() && adRewardPreloaded && !adPreloadPromise) {
+      adMode = mode;
+      adNeedsOptIn = false;
+      if (adTimer) { clearInterval(adTimer); adTimer = null; }
+      showNativeRewardedAd(mode, { skipModal: true });
       return;
     }
     adMode = mode;
@@ -9568,6 +10235,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function cancelNativeAdSession() {
     if (!adNativeSession) return;
     endAdNativeSession(adNativeSession);
+    adRewardPreloaded = false;
+    scheduleAdPreload();
     if (adTimer) { clearInterval(adTimer); adTimer = null; }
     const claim = document.getElementById('ad-claim-btn');
     if (claim) { claim.style.display = ''; claim.disabled = true; claim.textContent = '시청 완료 후 받기'; }
@@ -9586,10 +10255,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const pp = document.getElementById('ad-payday-pick');
     if (pp) pp.classList.add('open');
   }
-  async function showNativeRewardedAd(mode) {
+  async function showNativeRewardedAd(mode, opts) {
     const adMob = getNativeAdMob();
     if (!adMob) { startAdCountdown(); return false; }
     if (adNativeSession) return true; // 이미 광고 로딩/재생 중 → 중복 요청 무시
+    const skipModal = !!(opts && opts.skipModal);
+    const usePreloaded = skipModal && adRewardPreloaded;
+    adRewardPreloaded = false;
 
     const session = { done: false, rewarded: false, handles: [] };
     adNativeSession = session;
@@ -9597,9 +10269,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const status = document.getElementById('ad-status');
     const bar = document.getElementById('ad-bar');
     const claim = document.getElementById('ad-claim-btn');
-    if (claim) { claim.style.display = 'none'; claim.disabled = true; }
-    if (status) status.textContent = '광고를 불러오는 중...';
-    if (bar) bar.style.width = '0%';
+    if (!skipModal) {
+      if (claim) { claim.style.display = 'none'; claim.disabled = true; }
+      if (status) status.textContent = '광고를 불러오는 중...';
+      if (bar) bar.style.width = '0%';
+    }
 
     const restoreClaim = () => {
       if (claim) { claim.style.display = ''; claim.disabled = true; claim.textContent = '시청 완료 후 받기'; }
@@ -9610,8 +10284,18 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       session.rewarded = true;
       console.log('[AdMob] reward earned', rewardItem || {});
       endAdNativeSession(session);
+      scheduleAdPreload();
       if (mode === 'payday') {
         // 네이티브 보상 = 전략 아이템 2장 선택(1+1) → 모달을 유지하고 선택 패널 표시
+        // (로딩 창을 스킵한 경로에서는 이 시점에 선택 패널용 모달을 연다)
+        const am = document.getElementById('ad-modal');
+        if (am && !am.classList.contains('open')) {
+          const tEl = document.getElementById('ad-title');
+          const sEl = document.getElementById('ad-sub');
+          if (tEl) tEl.textContent = isTW() ? '🎁 起點加碼！策略道具 2 張 (1+1)' : '🎁 출발지 보너스! 아이템 2장 (1+1)';
+          if (sEl) sEl.textContent = isTW() ? '看完廣告後可任選 2 張策略道具！（可重複）' : '광고 완료 후 원하는 전략 아이템 2장을 직접 고르세요! (중복 가능)';
+          am.classList.add('open');
+        }
         openPaydayPickPanel();
         return;
       }
@@ -9622,6 +10306,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       console.warn('[AdMob] ad error:', reason);
       addLog(isTW() ? '⚠️ 無法載入廣告，請稍後再試。' : '⚠️ 광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
       endAdNativeSession(session);
+      scheduleAdPreload();
       restoreClaim();
       closeAdModal();
     };
@@ -9632,6 +10317,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         addLog(isTW() ? '🎬 未完整觀看廣告，未發放獎勵。' : '🎬 광고를 끝까지 시청하지 않아 보상이 지급되지 않았어요.');
       }
       endAdNativeSession(session);
+      scheduleAdPreload();
       restoreClaim();
       closeAdModal();
     };
@@ -9653,13 +10339,19 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     try {
       await initAdMobOnce(adMob);
       if (session.done || adNativeSession !== session) return true;
-      if (status) status.textContent = '광고를 불러오는 중...';
-      if (bar) bar.style.width = '25%';
-      // prepareRewardVideoAd: 광고 로드 완료 시 resolve, 실패 시 reject
-      await adMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_AD_ID, isTesting: ADMOB_TEST_MODE });
-      if (session.done || adNativeSession !== session) return true;
-      if (status) status.textContent = '곧 광고가 재생됩니다...';
-      if (bar) bar.style.width = '100%';
+      if (!usePreloaded) {
+        if (!skipModal) {
+          if (status) status.textContent = '광고를 불러오는 중...';
+          if (bar) bar.style.width = '25%';
+        }
+        // prepareRewardVideoAd: 광고 로드 완료 시 resolve, 실패 시 reject
+        await adMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_AD_ID, isTesting: ADMOB_TEST_MODE });
+        if (session.done || adNativeSession !== session) return true;
+      }
+      if (!skipModal) {
+        if (status) status.textContent = '곧 광고가 재생됩니다...';
+        if (bar) bar.style.width = '100%';
+      }
       // showRewardVideoAd(): 사용자가 보상을 획득하면 { type, amount }로 resolve된다.
       // (보상 없이 닫으면 resolve 되지 않고 onRewardedVideoAdDismissed 이벤트만 온다)
       const rewardItem = await adMob.showRewardVideoAd();
@@ -9858,7 +10550,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const score = myScoreForBoard(mode);
     const rawNet = Number.isFinite(score) ? Math.round(score) : 0;
     const net = Math.max(-100000000, Math.min(1000000000000, rawNet));
-    const tier = getTier(rawNet);
     let nick = String(getNickname() || (user && user.displayName) || '플레이어').trim();
     nick = nick.slice(0, 20);
     if (!nick) nick = '플레이어';
@@ -9866,13 +10557,12 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     return {
       uid: user.uid,
       nickname: nick,
-      tier: tier.name,
-      tierEmoji: tier.emoji,
       net: net,
       turn: turn,
       board: boardId,
       region: currentRegionCode(),
       mode: normMode(mode),
+      charId: state.charId || 'kim', // v4.2.0: 랭킹 행 캐릭터 배지용
       platform: isNativeApp() ? 'android' : 'web',
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -9951,6 +10641,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           turn: typeof d.turn === 'number' ? d.turn : 0,
           tier: typeof d.tier === 'string' ? d.tier : '',
           tierEmoji: typeof d.tierEmoji === 'string' ? d.tierEmoji : '',
+          charId: typeof d.charId === 'string' ? d.charId : '', // v4.2.0: 옛 기록은 ''로 안전 폴백
           platform: typeof d.platform === 'string' ? d.platform : ''
         });
       });
@@ -9995,6 +10686,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       tag: (isTW() ? '全球 · ' : '글로벌 · ') + (r.turn || 1) + (isTW() ? '回合' : '턴'),
       net: Number(r.net) || 0,
       me: r.uid === me.uid,
+      charId: r.charId || '', // v4.2.0: 옛 기록(charId 없음)은 빈 문자열 → 배지 미표시
       global: true
     }));
     // 내 줄은 저장된 값 대신 지금 점수로 보여 주고, 그 값 기준으로 다시 정렬한다.
@@ -10004,13 +10696,14 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const mine = board.find(x => x.me);
     if (mine) {
       if (hasScore) mine.net = myScore;
+      if (state.charId) mine.charId = state.charId; // 내 행은 현재 플레이 캐릭터로 표시
     } else if (hasScore) {
       board.push({
         name: escHtml(myNick) + (isTW() ? '（我）' : ' (나)'),
         tag: isTW()
           ? (normMode(mode) === 'c100' ? '我的 300 回合紀錄' : `歷史最高 ${fmtShort(state.bestNet || myScore)}`)
           : (normMode(mode) === 'c100' ? '내 300턴 기록' : `역대 최고 ${fmtShort(state.bestNet || myScore)}원`),
-        net: myScore, me: true, global: true, mineOutOfTop: true
+        net: myScore, me: true, global: true, mineOutOfTop: true, charId: state.charId || ''
       });
     }
     board.sort((a, b) => b.net - a.net);
@@ -10400,52 +11093,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       rollDice(val);
     };
   });
-  const __tierListModal = document.getElementById('tier-list-modal');
-  const __tierListBody = document.getElementById('tier-list-body');
   const __tierRankBtn = document.getElementById('player-rank-mini');
-  const __cMonthBtn = document.getElementById('c-month');
-  function openTierListModal() {
-    const net = calcNet();
-    const myTier = getTier(net);
-    const myLimit = getMaxLoan(net);
-    const loanDesc = isTW()
-      ? ['無法追加', 'NT$25萬', 'NT$50萬', 'NT$150萬', 'NT$500萬', 'NT$2,500萬', 'NT$5,000萬']
-      : [
-        '추가 불가',
-        '1,000만 원',
-        '2,000만 원',
-        '6,000만 원',
-        '2억 원',
-        '10억 원',
-        '20억 원'
-      ];
-    const condDesc = isTW()
-      ? ['淨資產未滿 NT$0', 'NT$0 以上', 'NT$25萬 以上', 'NT$75萬 以上', 'NT$250萬 以上', 'NT$1,250萬 以上', 'NT$2,500萬 以上']
-      : [
-        '순자산 0원 미만',
-        '0원 이상',
-        '1,000만 원 이상',
-        '3,000만 원 이상',
-        '1억 원 이상',
-        '5억 원 이상',
-        '10억 원 이상'
-      ];
-    __tierListBody.innerHTML = TIERS.map((t, i) => {
-      const cur = t.idx === myTier.idx;
-      const done = myTier.idx > t.idx;
-      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:11px;border:1.5px solid ${cur ? '#facc15' : 'rgba(255,255,255,0.12)'};background:${cur ? 'rgba(250,204,21,0.16)' : (done ? 'rgba(16,185,129,0.1)' : 'rgba(0,0,0,0.22)')};">
-        <div>
-          <div style="font-size:13px;font-weight:900;color:${cur ? '#fde047' : '#f8fafc'};">${t.emoji} ${t.name}${cur ? ' <span style="font-size:10px;color:#fde047;">(현재)</span>' : ''}</div>
-          <div style="font-size:10.5px;color:#cbd5e1;margin-top:1px;">${condDesc[i]}</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:10px;color:#94a3b8;">대출 한도</div>
-          <div style="font-size:11.5px;font-weight:800;color:${cur ? '#7dd3fc' : '#e2e8f0'};">${cur ? fmtShort(myLimit) + '원' : loanDesc[i]}</div>
-        </div>
-      </div>`;
-    }).join('');
-    __tierListModal.style.display = 'flex';
-  }
   function renderRankModal(mode) {
     const bodyEl = document.getElementById('rk-body');
     const titleEl = document.getElementById('rk-title');
@@ -10486,11 +11134,12 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const cls = r.me ? 'rk-row me' : 'rk-row';
       const nm = r.name;
       const netStr = (tw ? fmtShort(r.net) : `${fmtShort(r.net)}원`);
+      const chBadge = charBadgeHtml(r.charId); // v4.2.0: 플레이 캐릭터 배지(옛 기록 charId 없으면 미표시)
       return `<div class="${cls}"${r.me ? ' id="rk-my-row"' : ''}>
         <div class="rk-rank">${rk}</div>
         <div class="rk-info">
           <div class="rk-name">${nm}</div>
-          <div class="rk-tag">${r.tag || ''}</div>
+          <div class="rk-tag">${chBadge}${r.tag || ''}</div>
         </div>
         <div class="rk-net">${netStr}</div>
       </div>`;
@@ -10505,9 +11154,10 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function openRankModal() {
     const modal = document.getElementById('rank-modal');
     if (!modal) return;
+    resetRankFinishUi(); // v4.2.0: 일반 랭킹 열기 — 완주 엔딩 모드/꽃가루 정리
     rankViewMode = (state.mode === 'c100') ? 'c100' : 'endless';
     renderRankModal(rankViewMode);
-    const closeRk = () => { modal.style.display = 'none'; };
+    const closeRk = () => { modal.style.display = 'none'; if (rankFinishMode) resetRankFinishUi(); };
     const bEnd = document.getElementById('rk-tab-endless');
     const bC = document.getElementById('rk-tab-c100');
     if (bEnd) bEnd.onclick = () => { rankViewMode = 'endless'; renderRankModal('endless'); ensureGlobalBoardLoaded('endless'); };
@@ -10522,9 +11172,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ensureGlobalBoardLoaded(rankViewMode);
   }
   if (__tierRankBtn) __tierRankBtn.onclick = openRankModal;
-  if (__cMonthBtn) __cMonthBtn.onclick = openTierListModal;
-  const __tierListClose = document.getElementById('tier-list-close');
-  if (__tierListClose) __tierListClose.onclick = () => { __tierListModal.style.display = 'none'; };
 
   document.getElementById('item-shield-btn').onclick = () => {
     if (!state.items) state.items = { mts: 0, dice: 0, shield: 0 };
@@ -10746,11 +11393,32 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     bgmBtn.style.color = bgmMuted ? '#94a3b8' : '#fde047';
   }
   const bgmMainEl = document.getElementById('bgm-main');
+  const endingBgmEl = document.getElementById('ending-bgm');
   let __bgmMode = 'lobby';
   function getActiveBgmEl() { return __bgmMode === 'main' ? bgmMainEl : bgmEl; }
+  // v4.2.1: 300턴 완주 랭킹창 전용 축하 BGM — 음소거 가드 준수, 로비/보드 BGM 일시정지
+  function startEndingBgm() {
+    try {
+      if (!endingBgmEl) return;
+      if (bgmMuted || window.__androidRingerMuted === true) return;
+      try { if (bgmEl && !bgmEl.paused) bgmEl.pause(); } catch (e) {}
+      try { if (bgmMainEl && !bgmMainEl.paused) bgmMainEl.pause(); } catch (e) {}
+      try { endingBgmEl.pause(); endingBgmEl.currentTime = 0; } catch (e) {}
+      endingBgmEl.muted = false;
+      const p = endingBgmEl.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+  function stopEndingBgm() {
+    // iOS WebKit은 volume 이 읽기 전용 → 즉시 pause() + currentTime = 0
+    try { if (!endingBgmEl) return; endingBgmEl.pause(); endingBgmEl.currentTime = 0; } catch (e) {}
+  }
+  window.__startEndingBgm = startEndingBgm;
+  window.__stopEndingBgm = stopEndingBgm;
   function pauseAllBgm() {
     try { if (bgmEl) { bgmEl.muted = true; bgmEl.pause(); } } catch (e) {}
     try { if (bgmMainEl) { bgmMainEl.muted = true; bgmMainEl.pause(); } } catch (e) {}
+    try { if (endingBgmEl && !endingBgmEl.paused) endingBgmEl.pause(); } catch (e) {}
     try { const of = document.getElementById('opening-fanfare'); if (of && !of.paused) { of.pause(); of.currentTime = 0; } } catch (e) {}
   }
   function isElVisible(el) {
@@ -10760,6 +11428,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.01;
   }
   function setBgmMode(mode, forcePlay) {
+    if (rankFinishMode) return; // 엔딩 BGM 재생 중에는 일반 BGM 전환 금지
     const nextEl = mode === 'main' ? bgmMainEl : bgmEl;
     const prevEl = mode === 'main' ? bgmEl : bgmMainEl;
     __bgmMode = mode;
@@ -10778,6 +11447,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     return 'main';
   }
   function syncBgmTrack(forcePlay) {
+    if (rankFinishMode) return; // v4.2.1: 완주 엔딩 중엔 전용 BGM만 재생
     const targetMode = getDesiredBgmMode();
     const nextEl = targetMode === 'main' ? bgmMainEl : bgmEl;
     const prevEl = targetMode === 'main' ? bgmEl : bgmMainEl;
@@ -10816,6 +11486,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   } catch (e) {}
   function tryPlayBgm() {
     if (bgmMuted || window.__androidRingerMuted === true) return;
+    if (rankFinishMode) { startEndingBgm(); return; }
     syncBgmTrack(true);
     const active = getActiveBgmEl();
     if (!active) return;
@@ -10876,7 +11547,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function resumeBgmIfAllowed() {
     try {
       if (document.hidden) return;
-      if (!bgmMuted && bgmEl) tryPlayBgm();
+      if (!bgmMuted && rankFinishMode) startEndingBgm();
+      else if (!bgmMuted && bgmEl) tryPlayBgm();
       if (!sfxMuted && typeof __ac !== 'undefined' && __ac && __ac.state === 'suspended' && __ac.resume) __ac.resume();
     } catch (e) {}
   }
@@ -11062,8 +11734,32 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   if (qpTabSell) qpTabSell.onclick = () => { if (!__qpCtx) return; __qpCtx.side = 'sell'; __qpBuf = ''; refreshQtyPad(); };
   const qpMinus = document.getElementById('qp-minus');
   const qpPlus = document.getElementById('qp-plus');
+  // v4.2.1: 계산기 탭 소리 — 0ms Web Audio 즉시 합성 (iOS <audio> 디코딩 딜레이·버튼 겹침 완전 제거, 초기화 무음 유지)
+  const qpCalcTap = () => {
+    if (sfxMuted || window.__androidRingerMuted === true) return;
+    const ctx = ensureSfxCtx();
+    if (ctx && ctx.state === 'running') {
+      try {
+        const t0 = ctx.currentTime;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(1150, t0);
+        o.frequency.exponentialRampToValueAtTime(620, t0 + 0.028);
+        g.gain.setValueAtTime(0.085, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.032);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t0);
+        o.stop(t0 + 0.035);
+        return;
+      } catch (e) {}
+    }
+    try { playSfx('calc'); } catch (e) {}
+  };
   if (qpMinus) qpMinus.onclick = () => {
     if (!__qpCtx) return;
+    qpCalcTap();
     const cur = parseFloat(__qpBuf) || 0;
     const nxt = Math.max(0, __qpCtx.tile.frac ? Math.round((cur - 1) * 1000) / 1000 : Math.floor(cur - 1));
     __qpBuf = nxt > 0 ? String(nxt) : '';
@@ -11071,6 +11767,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   };
   if (qpPlus) qpPlus.onclick = () => {
     if (!__qpCtx) return;
+    qpCalcTap();
     const cur = parseFloat(__qpBuf) || 0;
     const nxt = __qpCtx.tile.frac ? Math.round((cur + 1) * 1000) / 1000 : Math.floor(cur + 1);
     __qpBuf = String(nxt);
@@ -11081,24 +11778,17 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       if (!__qpCtx) return;
       const k = btn.dataset.k;
       if (k === '.' && (!__qpCtx.tile.frac || __qpBuf.includes('.'))) return;
+      qpCalcTap();
       if (__qpBuf === '0' && k !== '.') __qpBuf = k;
       else if (__qpBuf.length < 10) __qpBuf += k;
       refreshQtyPad();
     };
   });
-  document.querySelectorAll('#qty-pad-modal [data-add]').forEach(btn => {
-    btn.onclick = () => {
-      if (!__qpCtx) return;
-      const add = Number(btn.dataset.add);
-      const cur = parseFloat(__qpBuf) || 0;
-      const nxt = __qpCtx.tile.frac ? Math.round((cur + add) * 1000) / 1000 : Math.floor(cur + add);
-      __qpBuf = String(nxt);
-      refreshQtyPad();
-    };
-  });
+  // v4.2.1: 우측 퀵 버튼 = 비율(20% · 50% · 최대). 매수=보유 현금 기준 / 매도=보유 수량 기준, frac 소수점 정밀도 반영
   document.querySelectorAll('#qty-pad-modal [data-pct]').forEach(btn => {
     btn.onclick = () => {
       if (!__qpCtx) return;
+      qpCalcTap();
       const f = Number(btn.dataset.pct);
       const cap = __qpCtx.side === 'buy' ? __qpCtx.maxBuy : __qpCtx.held;
       const q = __qpCtx.tile.frac ? Math.floor(cap * f * 1000) / 1000 : Math.floor(cap * f);
@@ -11108,18 +11798,21 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   });
   document.getElementById('qp-max').onclick = () => {
     if (!__qpCtx) return;
+    qpCalcTap();
     const cap = __qpCtx.side === 'buy' ? __qpCtx.maxBuy : __qpCtx.held;
     __qpBuf = cap > 0 ? String(cap) : '';
     refreshQtyPad();
   };
   const __qpResetBtn = document.getElementById('qp-reset-btn');
   if (__qpResetBtn) __qpResetBtn.onclick = () => {
+    // 초기화 버튼은 무음 유지 (기존 합의)
     try { const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); } catch (e) {}
     __qpBuf = '';
     refreshQtyPad();
   };
   document.getElementById('qp-bs').onclick = () => {
     try { const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); } catch (e) {}
+    qpCalcTap();
     __qpBuf = __qpBuf.slice(0, -1);
     refreshQtyPad();
   };
@@ -11226,7 +11919,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     }
     if (tcTaxBadge) {
       tcTaxBadge.style.display = '';
-      tcTaxBadge.textContent = isTW() ? `交易稅 ${tcRateTxt}%` : `거래세 ${tcRateTxt}%`;
+      tcTaxBadge.textContent = isBuy
+        ? (isTW() ? `手續費 ${tcRateTxt}%` : `수수료 ${tcRateTxt}%`)
+        : (isTW() ? `交易稅 ${tcRateTxt}%` : `거래세 ${tcRateTxt}%`);
     }
     document.getElementById('tc-body').innerHTML =
       (isTW() ? `數量 <b style="color:#0f172a;">${qtyTxt}</b><br>` : `수량 <b style="color:#0f172a;">${qtyTxt}</b><br>`) +
@@ -11251,20 +11946,65 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   };
   if (__tcModal) __tcModal.onclick = (e) => { if (e.target === __tcModal) { __tcModal.style.display = 'none'; __tcCallback = null; } };
 
-  const __tierModal = document.getElementById('tier-modal');
-  const __tierClose = document.getElementById('tier-modal-close');
-  function openTierModal(tier, net, nextTier) {
-    if (!__tierModal) return;
-    document.getElementById('tier-modal-emoji').textContent = tier.emoji;
-    document.getElementById('tier-modal-name').textContent = `${tier.name} 달성!`;
-    document.getElementById('tier-modal-net').textContent = `순자산 ${fmtShort(net)}원 돌파 🎉`;
-    document.getElementById('tier-modal-next').textContent = nextTier
-      ? `다음 목표: ${nextTier.emoji} ${nextTier.name} (${fmtShort(nextTier.min)}원)`
-      : '👑 최고 등급 재벌 정복 완료!';
-    __tierModal.style.display = 'flex';
+  // ═══════════════════════════════════════════════════════════════════
+  // v4.2.1: 7단계 순자산 마일스톤 플렉스 모달 (역대 최고 달성액 기준 1회만 노출)
+  // ═══════════════════════════════════════════════════════════════════
+  const __msModal = document.getElementById('milestone-modal');
+  function clearMilestoneConfetti() {
+    const box = document.getElementById('ms-confetti');
+    if (box) box.innerHTML = '';
   }
-  if (__tierClose) __tierClose.onclick = () => { __tierModal.style.display = 'none'; };
-  if (__tierModal) __tierModal.onclick = (e) => { if (e.target === __tierModal) __tierModal.style.display = 'none'; };
+  function renderMilestoneConfetti(count) {
+    const box = document.getElementById('ms-confetti');
+    if (!box) return;
+    if (!count || count <= 0) { box.innerHTML = ''; return; }
+    const colors = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#c084fc', '#f87171', '#fef08a', '#ffffff'];
+    let htm = '';
+    for (let i = 0; i < count; i++) {
+      const left = (i * 37 + 7) % 100;
+      const w = 6 + (i % 4) * 2;
+      const h = 8 + ((i * 3) % 5) * 2;
+      const dur = (2.8 + (i % 7) * 0.4).toFixed(2);
+      const delay = (-(i % 10) * 0.45 - (i % 3) * 0.15).toFixed(2);
+      const drift = ((i % 2 === 0 ? 1 : -1) * (20 + (i % 5) * 22)) + 'px';
+      const rot = (i % 2 === 0 ? 1 : -1) * (360 + (i % 4) * 180) + 'deg';
+      const cls = (i % 5 === 0) ? 'ms-piece round' : 'ms-piece';
+      htm += `<span class="${cls}" style="left:${left}%;--w:${w}px;--h:${h}px;--c:${colors[i % colors.length]};--dur:${dur}s;--delay:${delay}s;--drift:${drift};--rot:${rot};"></span>`;
+    }
+    box.innerHTML = htm;
+  }
+  function openMilestoneModal(ms, net) {
+    if (!__msModal || !ms) return;
+    const tw = isTW();
+    const limitNow = getMaxLoan(net);
+    const next = MILESTONES[ms.idx + 1] || null;
+    __msModal.className = 'ms-' + ms.key;
+    const setTx = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTx('ms-ribbon', tw ? '✨ 淨資產里程碑達成 ✨' : '✨ 순자산 마일스톤 달성 ✨');
+    setTx('ms-emoji', ms.emoji);
+    setTx('ms-tier-name', tw ? `${ms.twName} 達成！` : `${ms.name} 달성!`);
+    setTx('ms-net', tw ? `淨資產突破 ${fmtShort(net)} 🎉` : `순자산 ${fmtShort(net)}원 돌파 🎉`);
+    const dsrEl = document.getElementById('ms-dsr');
+    if (dsrEl) dsrEl.innerHTML = tw
+      ? `最大貸款額度（DSR 1.5 倍）提升！ <b>${fmtShort(limitNow)}</b>`
+      : `최대 대출 한도(DSR 1.5배) 증가! <b>${fmtShort(limitNow)}원</b>`;
+    setTx('ms-next', next
+      ? (tw ? `下一目標：${next.emoji} ${next.twName}（${fmtShort(next.min)}）` : `다음 목표: ${next.emoji} ${next.name} (${fmtShort(next.min)}원)`)
+      : (tw ? '💎 已達成最高里程碑！' : '💎 최고 단계 마일스톤 달성!'));
+    setTx('ms-close-btn', tw ? '確認' : '확인');
+    renderMilestoneConfetti(ms.confetti || 0);
+    // 단계가 올라갈수록 화려하게 — 골드(1억)부터 팡파르
+    if (ms.idx >= 3) { try { playSfx('fanfare'); } catch (e) {} }
+    else { try { playTick(523, 0.08); setTimeout(() => playTick(659, 0.08), 80); setTimeout(() => playTick(784, 0.08), 160); } catch (e) {} }
+    __msModal.style.display = 'flex';
+  }
+  function closeMilestoneModal() {
+    if (__msModal) __msModal.style.display = 'none';
+    clearMilestoneConfetti();
+  }
+  const __msCloseBtn = document.getElementById('ms-close-btn');
+  if (__msCloseBtn) __msCloseBtn.onclick = () => { try { playSfx('tick'); } catch (e) {} closeMilestoneModal(); };
+  if (__msModal) __msModal.onclick = (e) => { if (e.target === __msModal || (e.target && e.target.classList && e.target.classList.contains('ms-backdrop'))) closeMilestoneModal(); };
 
   const __netCard = document.getElementById('net-stat-card');
   const __netModal = document.getElementById('net-modal');
@@ -11277,11 +12017,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const pnl = inv.val - inv.cost;
     const net = state.cash + inv.val - state.debt;
     const pnlPct = inv.cost > 0 ? (pnl / inv.cost) * 100 : 0;
-    const myTier = getTier(net);
+    const chNow = getChar();
     const board = getRanking(net);
     const myRank = board.findIndex(x => x.me) + 1;
     document.getElementById('nw-net').textContent = fmt(net);
-    document.getElementById('nw-net-sub').textContent = `${myTier.emoji} ${myTier.name} · 🏆 ${myRank}위 / ${board.length}명`;
+    document.getElementById('nw-net-sub').textContent = isTW()
+      ? `${chNow.emoji} ${chNow.name} · 🏆 第 ${myRank} 名 / ${board.length} 人`
+      : `${chNow.emoji} ${chNow.name} · 🏆 ${myRank}위 / ${board.length}명`;
     document.getElementById('nw-cash').textContent = fmt(state.cash);
     document.getElementById('nw-debt').textContent = fmt(state.debt);
     document.getElementById('nw-invest').textContent = fmt(inv.val);
@@ -11939,10 +12681,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       : '';
     saveState();
     if (__tokenEl) { __tokenEl.innerHTML = getCharSvg(ch); __tokenEl.dataset.cid = ch.id; }
-    const cf = document.getElementById('challenge-finish-modal');
-    if (cf) cf.style.display = 'none';
-    const tm = document.getElementById('tier-modal');
-    if (tm) tm.style.display = 'none';
+    try { resetRankFinishUi(); } catch (e) {}
+    try { closeMilestoneModal(); } catch (e) {}
     const spReset = document.querySelector('.scroll-panel');
     if (spReset) spReset.scrollTop = 0;
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -11950,10 +12690,23 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   }
   if (modeBtnEndless) modeBtnEndless.onclick = () => { splashMode = 'endless'; syncSplashModeUI(); if (typeof renderCharSelector === 'function' && charModal && charModal.style.display === 'flex') renderCharSelector(); };
   if (modeBtnC100) modeBtnC100.onclick = () => { splashMode = 'c100'; syncSplashModeUI(); if (typeof renderCharSelector === 'function' && charModal && charModal.style.display === 'flex') renderCharSelector(); };
-  const cfRetry = document.getElementById('cf-retry-btn');
-  const cfEndless = document.getElementById('cf-endless-btn');
-  if (cfRetry) cfRetry.onclick = () => launchNewMode('c100');
-  if (cfEndless) cfEndless.onclick = () => launchNewMode('endless');
+  const rkfClose = document.getElementById('rkf-close-btn');
+  const rkfHome = document.getElementById('rkf-home-btn');
+  const rkfRetry = document.getElementById('rkf-retry-btn');
+  if (rkfClose) rkfClose.onclick = () => { try { playTick(520, 0.05); } catch (e) {} closeRankFinishModal(); };
+  if (rkfHome) rkfHome.onclick = () => {
+    // 🏠 처음으로 — 로비(캐릭터 선택 화면)로 복귀 (엔딩 BGM 정지 후 title-btn 이 로비 BGM 전환)
+    closeRankFinishModal('none');
+    const tb = document.getElementById('title-btn');
+    if (tb && tb.onclick) tb.onclick();
+  };
+  if (rkfRetry) rkfRetry.onclick = () => {
+    // 🔄 재도전 — 같은 캐릭터로 300턴 챌린지 1턴부터 재시작
+    const cid = (typeof state !== 'undefined' && state && state.charId) ? state.charId : 'kim';
+    closeRankFinishModal();
+    splashCharId = cid;
+    launchNewMode('c100');
+  };
   if (footerTitleBtn) {
     footerTitleBtn.onclick = () => {
       const fader = document.getElementById('screen-fader');
@@ -12044,7 +12797,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2027 투자마블 · v4.1.21. All rights reserved.': '© 2027 投資大富翁 · v4.1.21. All rights reserved.',
+    '© 2027 투자마블 · v4.2.2. All rights reserved.': '© 2027 投資大富翁 · v4.2.2. All rights reserved.',
     '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
     '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
@@ -12096,8 +12849,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '최고 기록 달성!': '創下個人最佳紀錄！',
     '🎉 개인 최고 기록 갱신!': '🎉 刷新個人最佳紀錄！',
     '🔄 300턴 재도전': '🔄 再戰 300 回合',
-    '✨ LEVEL UP · 승급 축하합니다 ✨': '✨ LEVEL UP · 恭喜晉級 ✨',
-    '개미 달성!': '散戶 達成！',
     '확인': '確認',
     // ---- 이벤트 카드 기본값 ----
     '황금 보너스': '黃金獎勵',
@@ -12163,7 +12914,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '대출 상환 확인': '還款確認',
     '한도 도달': '已達額度',
     '상환 불가': '無法還款',
-    '등급 대출 한도에 도달했어요!': '已達等級貸款額度！',
     '현재 대출': '目前貸款',
     '🏦 은행 · 대출': '🏦 銀行 · 貸款',
     '🏦 은행 도착! 자유롭게 대출·상환 가능': '🏦 抵達銀行！可自由貸款・還款',
@@ -12210,8 +12960,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎲 주사위 지정권': '🎲 指定骰子',
     '주사위 지정권': '指定骰子',
     '원하는 눈금(1~6)을 고르면 즉시 이동해요! (1장 차감)': '選擇想要的點數(1~6) 立即前進！（扣 1 張）',
-    '🏆 전체 등급 현황': '🏆 全部等級一覽',
-    '등급별 고정 대출 한도 (최대 20억 · 흙수저 추가 불가)': '各等級固定貸款額度（最高 NT$5,000萬 · 吃土族不可加借）',
     '🛡️ 면제 방패': '🛡️ 豁免護盾',
     '생돈나감·세금정산 칸에 도착하면 자동으로 1장 사용해 지출을 0원으로 막아 줘요!': '走到意外支出・稅金結算格時會自動使用 1 張，把支出擋成 NT$0！',
     '🎬 광고 보고 +1장 받기': '🎬 看廣告領 +1張',
@@ -12269,7 +13017,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '매도 예상 금액': '賣出預估金額',
     '좋은 타이밍이길 응원해요!': '祝你有個好時機！',
     '수익 확정, 깔끔한 매도!': '獲利入袋，漂亮賣出！',
-    '👑 최고 등급 재벌 정복 완료!': '👑 最高等級「首富」制霸完成！',
     '역대 최고': '歷史最高',
     '최저 기록': '最低紀錄',
     '현재 손익': '目前損益',
@@ -12347,7 +13094,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '아직 보유 없음': '尚無持股',
     '보유 없음': '無持股',
     '현금 없음': '無現金',
-    '최종 등급': '最終等級',
     '총 턴 수': '總回合數',
     '여비 10만 + 이자 · 자정 실세 동기화': '旅費 NT$2,500 + 利息 · 午夜即時同步',
     '🎬 지원금 +50만': '🎬 補助金 +NT$12,500',
@@ -12356,8 +13102,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎲 주사위 지정권': '🎲 指定骰子',
     '🛡️ 면제 방패': '🛡️ 豁免護盾',
     '+20만원': '+NT$5,000',
-    '순자산 1,000만원 돌파': '淨資產突破 NT$25萬',
-    '다음 목표: 📈 전업 도전자 (3,000만원)': '下一目標：📈 專職投資人 (NT$75萬)',
     '특별 해외출장 발령': '特別海外出差派令',
     '거래세 0.05%': '手續費 0.05%',
     '거래세 0.05% 별도': '手續費 0.05% 另計',
@@ -12414,7 +13158,31 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '📜 기록': '📜 紀錄',
     '✕ 닫기': '✕ 關閉',
     '🏆 랭킹': '🏆 排行',
-    '기록': '紀錄'
+    '기록': '紀錄',
+    // ---- v4.2.0: 300턴 완주 엔딩 · 공모주 자유 청약 · 찌라시 배지 ----
+    '🏁 300턴 완주!': '🏁 300回合完賽！',
+    '🏠 처음으로': '🏠 回到大廳',
+    '🔄 재도전': '🔄 再挑戰',
+    '최종 순자산': '最終淨資產',
+    '내 순위': '我的排名',
+    '100% (전액)': '100%（全額）',
+    '직접 입력': '直接輸入',
+    '청약하기': '申購',
+    '청약 금액': '申購金額',
+    '찌라시': '傳聞',
+    '※ 청약 후 상장일(2턴 뒤) 자동 매도·정산됩니다.': '※ 申購後將於掛牌日（2回合後）自動賣出結算。',
+    // ---- v4.2.1: 마일스톤 · DSR 1.5배 · 뉴스 상대 배지 · BANK 쉬머 ----
+    '✨ 순자산 마일스톤 달성 ✨': '✨ 淨資產里程碑達成 ✨',
+    '최대 대출 한도(DSR 1.5배) 증가!': '最大貸款額度（DSR 1.5 倍）提升！',
+    '방금 전': '剛剛',
+    '순자산 마일스톤 달성': '淨資產里程碑達成',
+    '브론즈': '青銅',
+    '실버': '白銀',
+    '골드': '黃金',
+    '로얄 골드': '皇家黃金',
+    '마스터': '大師',
+    '챔피언': '冠軍',
+    '다이아': '鑽石'
   };
 
   // 보간 템플릿: {0},{1}... 자리표시자. 완성된 문자열 전체와 일치할 때만 치환.
@@ -12474,7 +13242,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['1{0} 이상 입력해 주세요 ({1})', '請輸入 1{0} 以上（{1}）'],
     ['현금이 부족해요 (필요 {0}원 / 보유 {1}원)', '現金不足（需 {0} / 持有 {1}）'],
     ['현금 부족! (필요 {0}원 / 보유 {1}원)', '現金不足！（需 {0} / 持有 {1}）'],
-    ['🏦 현재 등급 대출 한도({0}원)에 도달했어요!', '🏦 已達目前等級貸款額度（{0}）！'],
     ['🏦 대출 실행 +{0}원 (총 대출 {1} / 내 한도 {2})', '🏦 貸款執行 +{0}（總貸款 {1} / 我的額度 {2}）'],
     ['🏦 대출 상환 -{0}원 (남은 대출 {1}원)', '🏦 償還貸款 -{0}（剩餘貸款 {1}）'],
     ['{0} (나)', '{0}（我）'],
@@ -12483,7 +13250,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['{0}원 · 위기 탈출 성공!', '{0} · 成功脫離危機！'],
     ['🚨 [긴급 매각] {0} {1} → +{2}원 확보!', '🚨 [緊急變現] {0} {1} → 取得 +{2}！'],
     ['🎉 파산 위기 탈출! 현재 현금 {0}원으로 계속 진행!', '🎉 脫離破產危機！以目前現金 {0} 繼續遊戲！'],
-    ['🎉 등급 상승! [{0}] 달성!', '🎉 等級提升！達成 [{0}]！'],
     ['대출 {0}원', '貸款 {0}'],
     ['수익 {0}{1} ({2}{3}%)', '損益 {0}{1} ({2}{3}%)'],
     ['수익 {0}{1}원', '損益 {0}{1}'],
@@ -12514,9 +13280,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['출발·투자금 도착! 투자금 +{0} 지원!', '起點·投資金抵達！投資金 +{0} 入帳！'],
     ['매수 가능 {0}원 · 최대 {1}{2}', '可買 {0} · 最多 {1}{2}'],
     ['{0} {1} 최종 확인', '{0} {1}最後確認'],
-    ['{0} 달성!', '{0} 達成！'],
-    ['순자산 {0}원 돌파 🎉', '淨資產突破 {0} 🎉'],
-    ['다음 목표: {0} ({1}원)', '下一目標：{0} ({1})'],
     ['최근 {0}기록 · 점선=0원', '最近 {0} 筆 · 虛線=NT$0'],
     ['▶ {0} · {1}턴 이어하기!', '▶ {0} · 第 {1} 回合 繼續遊玩！'],
     ['{0} · {1} 투자 시작! 🚀', '{0} · {1} 開始投資！🚀'],
@@ -12547,7 +13310,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['[📱원격매매]', '[📱遠端下單]'],
     ['단위(0.001)', '單位(0.001)'],
     ['실행 후 총 대출 ', '執行後總貸款 '],
-    [' (등급 한도 ', '（等級額度 '],
     ['턴당 이자 약 ', '每回合利息約 '],
     ['상환 후 남은 대출 ', '還款後剩餘貸款 '],
     ['남은 보유 현금 ', '剩餘持有現金 '],
@@ -12561,7 +13323,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['주황=평단가', '橘色=均價'],
     ['점선=시작가', '虛線=起點價'],
     ['현재 대출 ', '目前貸款 '],
-    [' / 등급 한도 ', ' / 等級額度 '],
     [' (턴당 이자 ', '（每回合利息 '],
     ['보유 현금 ', '持有現金 '],
     ['현재 현금 ', '目前現金 '],
@@ -12819,6 +13580,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   };
 
   render();
+  // v4.2.1: 네이티브 AdMob 보상형 광고 선(preload) 로드 — 웹/미네이티브면 즉시 no-op
+  try { preloadNativeRewardedAd(); } catch (e) {}
   // Firebase(구글 로그인·4보드 글로벌 랭킹) 부트 — defer 스크립트가 준비되면 자동 연결, 실패해도 게임은 그대로 동작
   initFirebaseRanking();
   updateNickGoogleUi();
