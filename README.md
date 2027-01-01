@@ -1,8 +1,8 @@
-# 투자마블 v3.0.4 — 김사원 스튜디오
+# 투자마블 v4.1.6 — 김사원 스튜디오
 
 28칸 주식·코인 주사위 보드게임 **투자마블**(`com.investmarble.app`)의 Android 릴리스 빌드 소스와 공개 문서 저장소입니다.
 
-- 앱 버전: **v3.0.4** (`www/index.html`)
+- 앱 버전: **v4.1.6** (`www/index.html`)
 - 패키지명: `com.investmarble.app`
 - 개발자: **김사원 스튜디오**
 - 문의: [fousin1986@gmail.com](mailto:fousin1986@gmail.com)
