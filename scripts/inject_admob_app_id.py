@@ -11,9 +11,9 @@
   3. 결과를 xml.etree.ElementTree 로 파싱·검증한 뒤에만 파일에 쓴다 (XML 안전).
      검증에 실패하면 파일을 건드리지 않고 0 이 아닌 코드로 종료한다.
   4. android/app/src/main/AndroidManifest.xml 경로로 실행되면 이어서
-     scripts/patch_android_build.py 를 호출해 Google Play 요건 + v4.1.7 실기기 패치를 적용한다
+     scripts/patch_android_build.py 를 호출해 Google Play 요건 + 실기기 패치를 적용한다
      (minSdkVersion 24 · compileSdkVersion 36 · targetSdkVersion 36 ·
-     versionCode 4 · versionName 4.1.7 · screenOrientation portrait ·
+     versionCode 7 · versionName 4.1.21 · screenOrientation portrait ·
      MainActivity 인셋 패딩 + AndroidAudio(벨소리 모드) 브리지 · 커스텀 런처 아이콘, 멱등).
      GitHub Actions 워크플로가 이 스크립트를 호출하므로, 별도 워크플로 수정 없이도
      `npx cap add android` 직후 생성된 variables.gradle 에 이 값들이 적용된다.
@@ -128,7 +128,7 @@ def main(argv: list[str]) -> int:
     print(f"[AdMob] OK · {META_NAME} = {ADMOB_APP_ID}")
 
     # Android 빌드 설정 패치 (minSdkVersion 24 · compileSdkVersion/targetSdkVersion 36 ·
-    # versionCode 4 · versionName 4.1.7 · portrait 고정 · MainActivity 인셋/오디오 브리지 · 커스텀 아이콘).
+    # versionCode 7 · versionName 4.1.21 · portrait 고정 · MainActivity 인셋/오디오 브리지 · 커스텀 아이콘).
     # 워크플로는 이 스크립트 실행 직후 `npx cap sync android` → `./gradlew bundleRelease` 로 이어진다.
     resolved = manifest.resolve()
     if resolved.parts[-4:] == ("app", "src", "main", "AndroidManifest.xml"):

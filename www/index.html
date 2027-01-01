@@ -746,10 +746,11 @@
     100% { transform: scale(1.0, 1.0) translateY(0px); }
   }
   .token {
-    position: absolute;
-    bottom: -6px; right: -8px;
-    width: 30px; height: 37px;
-    z-index: 30; /* v4.1.9: 종목 라벨(z 26)보다 항상 앞 — 캐릭터 말이 가려지지 않게 전면 복구 */
+    /* v4.1.21: 폰 35×44 · right -13 · bottom -10 · z 32 — 활성 칸에서 말이 글씨 앞에 오도록 (IMG_6966·6967) */
+    position: absolute; /* v4.1.20: v4.1.9 폰 수정 때 누락된 absolute 복구 — 일반 플로우로 들어가 종목명·등락률을 위로 밀어내던 문제 해소 */
+    bottom: -10px; right: -13px;
+    width: 35px; height: 44px;
+    z-index: 32; /* v4.1.21: 활성 칸 라벨(z 31) 위로 — 말 왼쪽 절반이 흰 칩에 가리던 문제 해소 */
     pointer-events: none;
     animation: none;
   }
@@ -1339,41 +1340,57 @@
     inset: 0;
     display: flex;
     justify-content: center;
-    perspective: 360px;
+    perspective: 520px;
     overflow: hidden;
+    /* v4.1.20: iOS WebView 3D 크롤에서 상단 오버레이가 글자를 까맣게 덮던 문제 → 마스크로 맨 위 16%만 자연스럽게 페이드 */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
+  }
+  /* 발열·배터리 최적화: 백그라운드 전환 시 모든 애니메이션 일시정지, 오프닝 중엔 뒤 화면 애니메이션 정지 */
+  body.tab-hidden *,
+  body.tab-hidden *::before,
+  body.tab-hidden *::after {
+    animation-play-state: paused !important;
+  }
+  body.crawl-open #game-root *,
+  body.crawl-open .board *,
+  body.crawl-open #splash * {
+    animation-play-state: paused !important;
   }
   #story-crawl-modal .sw-fade-top {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 28%;
-    background: linear-gradient(180deg, #020617 0%, rgba(2, 6, 23, 0.8) 55%, transparent 100%);
-    z-index: 3;
-    pointer-events: none;
+    /* v4.1.20: z-index 3 오버레이가 perspective/rotateX 3D 크롤과 간섭해 글자가 어두워 보여 제거 (마스크로 대체) */
+    display: none;
   }
   #story-crawl-modal .sw-crawl {
-    width: 92%;
-    max-width: 400px;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 12px;
+    box-sizing: border-box;
+    /* v4.1.21: 9명 격언으로 내용이 길어져 flex stretch(844px)면 내용이 원근 카메라 뒤로 넘침 → 내용 높이 그대로 3D 크롤되게 flex-start */
+    align-self: flex-start;
     color: #fde047;
     font-weight: 800;
     text-align: center;
-    letter-spacing: 0.4px;
-    line-height: 1.6;
-    font-size: 19px;
+    letter-spacing: 0.2px;
+    line-height: 1.55;
+    font-size: 23px;
     transform-origin: 50% 100%;
-    transform: rotateX(24deg) translateY(100vh);
-    animation: swCrawl 36s linear forwards;
+    transform: rotateX(16deg) translateY(100vh);
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    animation: swCrawl 45s linear forwards;
   }
   #story-crawl-modal .sw-crawl .sw-ep {
-    font-size: 17px;
+    font-size: 20px;
     letter-spacing: 4px;
     color: #38bdf8;
     margin-bottom: 12px;
   }
   #story-crawl-modal .sw-crawl h2 {
-    font-size: 46px;
+    font-size: 56px;
     margin: 0 0 26px;
     color: #facc15;
-    text-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
   }
   #story-crawl-modal .sw-crawl p {
     margin: 0 0 22px;
@@ -1390,7 +1407,6 @@
     color: #ffffff;
     font-weight: 800;
     line-height: 1.5;
-    text-shadow: 0 0 14px rgba(255, 255, 255, 0.3);
   }
   #story-crawl-modal .sw-crawl .sw-q { display: block; }
   #story-crawl-modal .sw-crawl .sw-q::before { content: '“'; }
@@ -1408,10 +1424,10 @@
     letter-spacing: 0.2px;
   }
   @keyframes swCrawl {
-    0%   { transform: rotateX(24deg) translateY(100vh); opacity: 0; }
-    6%   { opacity: 1; }
-    90%  { opacity: 1; }
-    100% { transform: rotateX(24deg) translateY(-100%); opacity: 0; }
+    /* v4.1.20: 시작 직후 opacity 0→1 페이드로 어둡게 보이던 문제 제거 (처음부터 1, 끝에서만 페이드아웃) */
+    0%   { transform: rotateX(16deg) translateY(100vh); opacity: 1; }
+    96%  { opacity: 1; }
+    100% { transform: rotateX(16deg) translateY(-100%); opacity: 0; }
   }
   #story-crawl-modal .sw-skip {
     position: absolute;
@@ -1485,7 +1501,8 @@
   }
   .csm-info { flex: 1; min-width: 0; color: #f8fafc; }
   .csm-info .ci-name { font-size: 16px; font-weight: 900; color: #fff; }
-  .csm-info .ci-buff { font-size: 12px; line-height: 1.45; margin-top: 4px; }
+  .csm-info .ci-buff { font-size: 12px; line-height: 1.45; margin-top: 4px; word-break: keep-all; overflow-wrap: break-word; }
+  .csm-info .ci-buff .ci-buff-lbl { display: inline-block; white-space: nowrap; font-size: 9.5px; font-weight: 900; letter-spacing: 0.2px; color: #052e16; background: #fde047; border-radius: 5px; padding: 1px 5px; margin-right: 3px; vertical-align: 1px; line-height: 1.35; }
   .csm-info .ci-buff b { color: #fde047; }
   .csm-info .ci-sub { font-size: 10.5px; color: #a7f3d0; margin-top: 3px; }
   .csm-grid {
@@ -4243,8 +4260,8 @@
   #qty-pad-modal > div { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important; }
   #char-select-modal { padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
 
-  /* ③-c 공모주청약 코너 타일 라벨 살짝 확대 (폰: 8.5px → 9.5px, 테블릿은 아래 @media 에서 14.5px) */
-  .tile.ipo-corner .tname { font-size: 9.5px !important; letter-spacing: -0.15px; }
+  /* ③-c 공모주청약 코너 타일 라벨 (v4.1.9 폰 4종 시각 수정: 9.5px/−0.15px → 8px/−0.4px, 폰 타일 폭 안에 좌우 여유 1.7px 확보 · 테블릿은 아래 @media 에서 14.5px 유지) */
+  .tile.ipo-corner .tname { font-size: 8px !important; letter-spacing: -0.4px; }
 
   /* ⑭ 종목 도착 팝업 하단 [뉴스] 티커 — 글자·패딩살짝 확대해 읽기 편하게 */
   #asset-land-modal #alm-tip { font-size: 13.5px !important; }
@@ -4403,7 +4420,7 @@
     .tile .tchg { font-size: 14.5px; }
     .tile .tbadge { font-size: 12px; }
     .tile.has-art .tname { font-size: 14.5px; padding: 12px 1px 3px; }
-    .tile.ipo-corner .tname { font-size: 14.5px !important; }
+    .tile.ipo-corner .tname { font-size: 14.5px !important; letter-spacing: -0.15px; }
     .tile.ipo-corner .ipo-emoji { font-size: 24px; }
     .tstack { width: 46px; height: 50px; }
     .tstack img { width: 46px; }
@@ -4426,7 +4443,7 @@
 
     /* v4.1.9: 오프닝 스타워즈 크롤 — 태블릿에서도 웅장하게 (폰 19px · 36s → 30px · 46s) */
     #story-crawl-modal .sw-stage { perspective: 620px; }
-    #story-crawl-modal .sw-crawl { max-width: 720px; font-size: 30px; line-height: 1.6; animation-duration: 46s; }
+    #story-crawl-modal .sw-crawl { max-width: 720px; font-size: 30px; line-height: 1.6; animation-duration: 48s; }
     #story-crawl-modal .sw-crawl .sw-ep { font-size: 24px; letter-spacing: 6px; margin-bottom: 16px; }
     #story-crawl-modal .sw-crawl h2 { font-size: 76px; margin-bottom: 36px; }
     #story-crawl-modal .sw-crawl p { margin-bottom: 30px; }
@@ -4460,6 +4477,40 @@
     #bank-keypad-modal .bkp-sheet.is-repay { border-color: #10b981; }
     /* 하단 푸터가 Samsung One UI 태스크바 위에 여유 있게 보이도록 안전 여백 보강 */
     .scroll-panel { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v4.1.9 폰 4종 시각 수정 (390×844 전용 · 600px+ 태블릿 규칙 불변)
+     ① 4단 풀스택(두산에너빌·SCHD) 종목명 상단 잘림 해소 → stack-4 패딩/마진 복구
+     ② 1~3단(현대차·리플 등) 등락률과 스택 윗면 겹침 해소 → 폰 스택 20px·겹침 2px
+     ═══════════════════════════════════════════════════════════════════ */
+  @media (max-width: 599px) {
+    .tstack { width: 20px; height: 20px; }
+    .tile.has-holding .tstack img { width: 20px; }
+    .tstack img:nth-child(2) { bottom: 2px; }
+    .tstack img:nth-child(3) { bottom: 4px; }
+    .tstack img:nth-child(4) { bottom: 6px; }
+    .tile.has-holding.stack-4 { padding-top: 2px; }
+    .tile.has-holding.stack-4 .tname { margin-top: 0; }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v4.1.20 폰 전용 (390×844 · max-width 599px) — 태블릿(600px+) 규칙 불변
+     ① 캐릭터 말 37×46 · 빨간 위치 핀을 오른쪽 위 모서리로 → 등락률(-8.5%)과 겹침 해소
+     ② 두산에너빌 등 5글자 종목명: fitTileNames() 자동 축소 + 좌우 여백, 급등·급락 화살표는 우하단으로
+     v4.1.21 폰 전용 — 활성 칸 말(z 32)이 라벨 위로, 라벨은 좌상단 정렬 + 말은 35×44·right -13·bottom -10
+     ═══════════════════════════════════════════════════════════════════ */
+  @media (max-width: 599px) {
+    .token { width: 35px; height: 44px; right: -13px; bottom: -10px; z-index: 32; }
+    .token::after { left: auto; right: 8px; margin-left: 0; top: -9px; width: 14px; height: 14px; }
+    /* v4.1.21: 활성 칸은 말(z 32)을 앞에 두고, 종목명·등락률(z 31)은 좌상단 정렬로 말을 최대한 피한다 (IMG_6966·6967) */
+    .tile.has-token .tname, .tile.has-token .tchg { z-index: 31; }
+    .tile.has-token:not(.has-art) { justify-content: flex-start; padding-top: 1px; }
+    .tile.has-token:not(.has-art) .tname, .tile.has-token:not(.has-art) .tchg { align-self: flex-start; margin-left: 1px; text-align: left; }
+    .tile.has-holding.stack-4 { padding-left: 1px; padding-right: 1px; }
+    /* v4.1.20: 4단 품스택 종목명 윗획이 상단 색바(.bar 4px)에 가려 잘리던 문제 → 1.4px 내리고 바 위로 */
+    .tile.has-holding.stack-4 .tname { margin-top: 1.4px; position: relative; z-index: 6; }
+    .tile.surge-up::before, .tile.surge-down::before { top: auto; bottom: 1px; right: 1px; font-size: 8px; }
   }
 </style>
 </head>
@@ -4557,13 +4608,14 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2027 투자마블 · v4.1.9. All rights reserved.<br>
+    © 2027 투자마블 · v4.1.21. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
 </div>
 <audio id="bgm" src="bgm_lobby.mp3" loop preload="auto"></audio>
 <audio id="bgm-main" src="bgm_main.mp3" loop preload="auto"></audio>
+<audio id="opening-fanfare" src="opening_fanfare.mp3" preload="auto"></audio>
 
 <div id="story-crawl-modal" role="dialog" aria-modal="true">
   <div class="sw-stars"></div>
@@ -4578,11 +4630,15 @@
       <p>숨만 쉬어도 빠져나가는 물가.<br>월급만 모아선 절대 못 산다!<br>오늘, 인생 역전 주사위를 던진다!</p>
       <p style="color:#fff;margin-top:14px;">소문에 사고, 뉴스에 팔아라.</p>
       <div class="sw-quotes">
-        <p class="sw-quote"><span class="sw-q">주식시장은 저울이 아니라 투표기계다.</span><span class="sw-by">— 벤저민 그레이엄 (Benjamin Graham)</span></p>
+        <p class="sw-quote"><span class="sw-q">단기적으로 주식시장은 투표기계지만, 장기적으로는 저울이다.</span><span class="sw-by">— 벤저민 그레이엄 (Benjamin Graham)</span></p>
         <p class="sw-quote"><span class="sw-q">남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워라.</span><span class="sw-by">— 워런 버핏 (Warren Buffett)</span></p>
         <p class="sw-quote"><span class="sw-q">큰돈은 사고파는 데서 나오지 않는다. 기다리는 데서 나온다.</span><span class="sw-by">— 제시 리버모어 (Jesse Livermore)</span></p>
         <p class="sw-quote"><span class="sw-q">모든 주식 뒤에는 회사가 있다. 그 회사가 무슨 일을 하는지 알아내라.</span><span class="sw-by">— 피터 린치 (Peter Lynch)</span></p>
         <p class="sw-quote"><span class="sw-q">주식시장에서 2+2는 4가 아니라 5−1이다. 그 '−1'을 버텨내는 사람이 이긴다.</span><span class="sw-by">— 앙드레 코스톨라니 (André Kostolany)</span></p>
+        <p class="sw-quote"><span class="sw-q">좋은 기업을 적당한 가격에 사는 것이, 평범한 기업을 싼 가격에 사는 것보다 훨씬 낫다.</span><span class="sw-by">— 찰리 멍거 (Charlie Munger)</span></p>
+        <p class="sw-quote"><span class="sw-q">투자에서 가장 위험한 네 단어는 '이번엔 다르다'이다.</span><span class="sw-by">— 존 템플턴 (John Templeton)</span></p>
+        <p class="sw-quote"><span class="sw-q">건초 더미에서 바늘을 찾으려 하지 말고, 그냥 건초 더미를 통째로 사라.</span><span class="sw-by">— 존 보글 (John C. Bogle)</span></p>
+        <p class="sw-quote"><span class="sw-q">우리는 어디로 가는지 결코 알 수 없지만, 지금 우리가 어디에 있는지는 반드시 알아야 한다.</span><span class="sw-by">— 하워드 막스 (Howard Marks)</span></p>
       </div>
     </div>
   </div>
@@ -4910,7 +4966,7 @@
 
 <div id="qty-pad-modal" style="position:fixed;inset:0;z-index:2450;display:none;align-items:flex-end;justify-content:center;padding:0;background:rgba(4,16,10,0.68);">
   <div style="width:100%;max-width:440px;background:#ffffff;color:#0f172a;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,0.35);">
-    <div style="text-align:right;font-size:10.5px;font-weight:800;color:#64748b;margin-bottom:2px;">거래세 0.05%</div>
+    <div id="qp-tax-rate" style="text-align:right;font-size:10.5px;font-weight:800;color:#64748b;margin-bottom:2px;">수수료 0.05%</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
       <div>
         <div id="qp-title" style="font-size:16px;font-weight:900;color:#0f172a;">주문수량</div>
@@ -5260,7 +5316,20 @@
     return false;
   }
   const SALARY = 750000;
-  const TRADE_TAX_RATE = 0.0005; // 매수·매도 거래세 0.05%        // 한 바퀴 출발 투자금 75만 원 (8턴 여비 80만 대비 바퀴당 -5만 적자 — 초반 이탈 방지)
+  const TRADE_TAX_RATE = 0.0005; // 매수 거래세 0.05% (v4.1.20부터 매도는 별도 SELL_TAX_RATE)        // 한 바퀴 출발 투자금 75만 원 (8턴 여비 80만 대비 바퀴당 -5만 적자 — 초반 이탈 방지)
+  // v4.1.20: 매도 거래세 0.30% + 7인 캐릭터 주력 섹터 할인 (KR·TW 공통 · 수익·손실 무관 매도 금액 기준)
+  const SELL_TAX_RATE = 0.003;
+  function getSellTaxRate(tileOrSector) {
+    const sec = (typeof tileOrSector === 'string') ? tileOrSector : ((tileOrSector && tileOrSector.sector) || '');
+    const cid = getChar().id;
+    if (cid === 'park') return 0.002;                 // 박차장: 전 종목 0.20%
+    if (cid === 'han') return 0.0025;                 // 한신입: 전 종목 0.25%
+    if (cid === 'jo' && sec === 'ETF') return 0.002;  // 조은퇴: ETF 0.20%
+    if (cid === 'kim' && sec === '미국주식') return 0.002;  // 김사원: 미국주식 0.20%
+    if (cid === 'lee' && sec === '국내주식') return 0.002;  // 이대리: 국내주식 0.20%
+    if (cid === 'choi' && sec === '가상자산') return 0.002; // 최팀장: 가상자산 0.20%
+    return SELL_TAX_RATE;                             // 정사장 등 기본 0.30%
+  }
   const LIVING_COST = 100000;   // 매턴 교통·여비 10만 원 (연차 내고 본사 방문 비용!)
   const LOAN_STEP = 5000000;
   const MAX_LOAN = 2000000000;  // 최대 대출 한도 20억 원
@@ -5367,49 +5436,49 @@
   const CHARACTERS = [
     {
       id: 'kim', name: '김사원', age: '28세 · 남', emoji: '👨‍💼', tag: '청년 레버리지', img: 'splash_hero.jpg',
-      buffText: '<b>청년 대출 이자 -25%</b> 할인!',
+      buffText: '<b>청년 대출 이자 -25%</b> 할인!<br><b>미국주식 거래세 0.2%</b>',
       sub: '공격형 스타트 · 시드 불리기 특화',
       loanMult: 0.75, divMult: 1, taxMult: 1, expMult: 1, bonusMult: 1, livingMult: 1, tripMult: 1, salaryBonus: 0, limitMult: 1, rumorBonus: 0, startItems: {},
       hair: '#1e293b', body: '#2563eb', bodyDk: '#1d4ed8', shirt: '#f8fafc', tie: '#ef4444'
     },
     {
       id: 'lee', name: '이대리', age: '30세 · 여', emoji: '👩‍💼', tag: '배당 밸런스', img: 'char_lee.jpg',
-      buffText: '<b>청년 대출 이자 -10%</b> + <b>배당금 +20%</b>!',
+      buffText: '<b>청년 대출 이자 -10%</b> + <b>배당금 +20%</b>!<br><b>국내주식 거래세 0.2%</b>',
       sub: '직장 5년 차 · 알짜 현금흐름형',
       loanMult: 0.90, divMult: 1.20, taxMult: 1, expMult: 1, bonusMult: 1, livingMult: 1, tripMult: 1, salaryBonus: 0, limitMult: 1, rumorBonus: 0, startItems: {},
       hair: '#451a03', body: '#be185d', bodyDk: '#9d174d', shirt: '#fdf2f8', tie: '#fbbf24'
     },
     {
       id: 'park', name: '박차장', age: '48세 · 남', emoji: '🧑‍🦳', tag: '가족공제 방어', img: 'char_park.jpg',
-      buffText: '<b>세금 가족공제 -35%</b> + <b>생돈나감 -15%</b>!',
+      buffText: '<b>세금 가족공제 -35%</b> + <b>생돈나감 -15%</b>!<br><b>전 종목 거래세 0.2%</b>',
       sub: '든든한 가장 · 후반 절세 왕귀형',
       loanMult: 1, divMult: 1, taxMult: 0.65, expMult: 0.85, bonusMult: 1, livingMult: 1, tripMult: 1, salaryBonus: 0, limitMult: 1, rumorBonus: 0, startItems: {},
       hair: '#64748b', body: '#334155', bodyDk: '#1e293b', shirt: '#f1f5f9', tie: '#0ea5e9'
     },
     {
       id: 'choi', name: '최팀장', age: '39세 · 여', emoji: '👩‍💻', tag: '여의도 정보통', img: 'char_choi.jpg',
-      buffText: '<b>찌라시 적중 +10%p</b> · 시작 <b>원격매매권 1장</b> · 보너스 드랍 <b>2배!</b>',
+      buffText: '<b>찌라시 적중 +10%p</b> · 시작 <b>원격매매권 1장</b> · 보너스 드랍 <b>2배!</b><br><b>가상자산 거래세 0.2%</b>',
       sub: '날카로운 타이밍 · 정보 매매 특화',
       loanMult: 1, divMult: 1, taxMult: 1, expMult: 1, bonusMult: 1, livingMult: 1, tripMult: 1, salaryBonus: 0, limitMult: 1, rumorBonus: 0.10, startItems: { mts: 1 }, bonusMtsDouble: true,
       hair: '#1e1b4b', body: '#059669', bodyDk: '#047857', shirt: '#ecfdf5', tie: '#a78bfa'
     },
     {
       id: 'jung', name: '정사장', age: '55세 · 남', emoji: '👨‍🍳', tag: '자영업 대박형', img: 'char_jung.jpg',
-      buffText: '<b>보너스 +35%</b> · <b>출발금 +15만</b> <span style="color:#fda4af;">(세금 +10%)</span>',
+      buffText: '<b>보너스 +35%</b> · <b>출발금 +15만</b> <span style="color:#fda4af;">(세금 +10%)</span><br><span style="color:#fda4af;">(거래세 0.3%)</span>',
       sub: '하이리스크 하이리턴 사업가!',
       loanMult: 1, divMult: 1, taxMult: 1.10, expMult: 1, bonusMult: 1.35, livingMult: 1, tripMult: 1, salaryBonus: 150000, limitMult: 1, rumorBonus: 0, startItems: {},
       hair: '#3f3f46', body: '#d97706', bodyDk: '#b45309', shirt: '#fef3c7', tie: '#dc2626'
     },
     {
       id: 'han', name: '한신입', age: '23세 · 남', emoji: '🧑‍🎓', tag: 'MZ 기동력', img: 'char_han.jpg',
-      buffText: '<b>매 턴 여비 -15%</b> (8.5만) + <b>해외출장 반값</b> (10만)!',
+      buffText: '<b>매 턴 여비 -15%</b> (8.5만) + <b>해외출장 반값</b><span style="white-space:nowrap">(10만)!</span><br><b>전 종목 거래세 0.25%</b>',
       sub: '가벼운 발품 · 초저비용 생존형',
       loanMult: 1, divMult: 1, taxMult: 1, expMult: 1, bonusMult: 1, livingMult: 0.85, tripMult: 0.50, salaryBonus: 0, limitMult: 1, rumorBonus: 0, startItems: {},
       hair: '#111827', body: '#0284c7', bodyDk: '#0369a1', shirt: '#e0f2fe', tie: '#fde047'
     },
     {
       id: 'jo', name: '조은퇴', age: '62세 · 남', emoji: '👴', tag: '연금 마스터', img: 'char_jo.jpg',
-      buffText: '<b>배당금 +25%</b> · <b>출발 연금 +10만</b> <span style="color:#fda4af;">(한도 -30%)</span>',
+      buffText: '<b>배당금 +25%</b> · <b>출발 연금 +10만</b> <span style="color:#fda4af;">(한도 -30%)</span><br><b>ETF 거래세 0.2%</b>',
       sub: '느긋한 복리 · 배당·연금 라이프',
       loanMult: 1, divMult: 1.25, taxMult: 1, expMult: 1, bonusMult: 1, livingMult: 1, tripMult: 1, salaryBonus: 100000, limitMult: 0.70, rumorBonus: 0, startItems: {},
       hair: '#e2e8f0', body: '#7c2d12', bodyDk: '#431407', shirt: '#ffedd5', tie: '#16a34a'
@@ -5417,13 +5486,13 @@
   ];
   // ===== v3.1 TW: 7인 캐릭터 대만 이름·설명 (확정안) =====
   const TW_CHAR_PATCH = {
-    kim:  { name:'小陳', age:'28歲 · 男', tag:'青年槓桿', buffText:'<b>青年貸款利息 -25%</b> 優惠！', sub:'爆發型起手 · 專攻本金翻倍' },
-    lee:  { name:'林專員', age:'30歲 · 女', tag:'股息平衡', buffText:'<b>青年貸款利息 -10%</b> + <b>股息 +20%</b>！', sub:'職場五年 · 穩健現金流型' },
-    park: { name:'張經理', age:'48歲 · 男', tag:'家庭節稅防禦', buffText:'<b>稅金家庭扣除 -35%</b> + <b>意外支出 -15%</b>！', sub:'可靠的一家之主 · 後期節稅稱王型' },
-    choi: { name:'王副理', age:'39歲 · 女', tag:'內湖情報通', buffText:'<b>小道消息命中 +10%p</b> · 開局 <b>遠端下單券 1 張</b> · 獎金掉落 <b>2 倍！</b>', sub:'嗅覺敏銳的時機派 · 專攻消息面交易' },
-    jung: { name:'鄭董', age:'55歲 · 男', tag:'自營商爆賺型', buffText:'<b>獎金 +35%</b> · <b>起點投資金 +NT$3,750</b> <span style="color:#fda4af;">(稅金 +10%)</span>', sub:'高風險高報酬的生意人！' },
-    han:  { name:'菜鳥阿傑', age:'23歲 · 男', tag:'Z世代機動派', buffText:'<b>每回合旅費 -15%</b> (NT$2,125) + <b>海外出差半價</b> (NT$2,500)！', sub:'輕裝跑透透 · 超低成本生存型' },
-    jo:   { name:'退休周伯', age:'62歲 · 男', tag:'退休金大師', buffText:'<b>股息 +25%</b> · <b>起點退休金 +NT$2,500</b> <span style="color:#fda4af;">(額度 -30%)</span>', sub:'慢活複利 · 股息與退休金人生' }
+    kim:  { name:'小陳', age:'28歲 · 男', tag:'青年槓桿', buffText:'<b>青年貸款利息 -25%</b> 優惠！<br><b>美股交易稅 0.2%</b>', sub:'爆發型起手 · 專攻本金翻倍' },
+    lee:  { name:'林專員', age:'30歲 · 女', tag:'股息平衡', buffText:'<b>青年貸款利息 -10%</b> + <b>股息 +20%</b>！<br><b>台股交易稅 0.2%</b>', sub:'職場五年 · 穩健現金流型' },
+    park: { name:'張經理', age:'48歲 · 男', tag:'家庭節稅防禦', buffText:'<b>稅金家庭扣除 -35%</b> + <b>意外支出 -15%</b>！<br><b>全標的交易稅 0.2%</b>', sub:'可靠的一家之主 · 後期節稅稱王型' },
+    choi: { name:'王副理', age:'39歲 · 女', tag:'內湖情報通', buffText:'<b>小道消息命中 +10%p</b> · 開局 <b>遠端下單券 1 張</b> · 獎金掉落 <b>2 倍！</b><br><b>加密貨幣交易稅 0.2%</b>', sub:'嗅覺敏銳的時機派 · 專攻消息面交易' },
+    jung: { name:'鄭董', age:'55歲 · 男', tag:'自營商爆賺型', buffText:'<b>獎金 +35%</b> · <b>起點投資金 +NT$3,750</b> <span style="color:#fda4af;">(稅金 +10%)</span><br><span style="color:#fda4af;">(交易稅 0.3%)</span>', sub:'高風險高報酬的生意人！' },
+    han:  { name:'菜鳥阿傑', age:'23歲 · 男', tag:'Z世代機動派', buffText:'<b>每回合旅費 -15%</b> (NT$2,125) + <b>海外出差半價</b><span style="white-space:nowrap">(NT$2,500)！</span><br><b>全標的交易稅 0.25%</b>', sub:'輕裝跑透透 · 超低成本生存型' },
+    jo:   { name:'退休周伯', age:'62歲 · 男', tag:'退休金大師', buffText:'<b>股息 +25%</b> · <b>起點退休金 +NT$2,500</b> <span style="color:#fda4af;">(額度 -30%)</span><br><b>ETF 交易稅 0.2%</b>', sub:'慢活複利 · 股息與退休金人生' }
   };
   if (isTW()) CHARACTERS.forEach(c => { const p = TW_CHAR_PATCH[c.id]; if (p) Object.assign(c, p); });
   function getChar(id) {
@@ -6346,8 +6415,10 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const chartEl = document.getElementById('alm-chart');
     if (chartEl) chartEl.innerHTML = renderSparkline(tile.aid, state.base[tile.aid], p);
     const pnlPct = (h.qty > 0 && h.cost > 0) ? (pnl / h.cost) * 100 : 0;
+    // v4.1.21: 보유 수량 천 단위 콤마 (172038주 → 172,038주 · IMG_6972)
+    const qtyTxt = tile.frac ? h.qty.toLocaleString('ko-KR', { maximumFractionDigits: 4 }) : Math.round(h.qty).toLocaleString('ko-KR');
     document.getElementById('alm-hold').innerHTML = h.qty > 0
-      ? `보유 <b>${h.qty}${unit}</b> · 평단 ${fmtPrice(avg)} · 평가손익 <b style="color:${pnl >= 0 ? '#dc2626' : '#2563eb'};">${pnl >= 0 ? '+' : ''}${fmtShort(pnl)}원 (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)</b><br><span style="color:#065f46;font-weight:800;">내 현금 ${fmtShort(Math.max(0, state.cash))}원</span>`
+      ? `보유 <b>${qtyTxt}${unit}</b> · 평단 ${fmtPrice(avg)} · 평가손익 <b style="color:${pnl >= 0 ? '#dc2626' : '#2563eb'};">${pnl >= 0 ? '+' : ''}${fmtShort(pnl)}원 (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)</b><br><span style="color:#065f46;font-weight:800;">내 현금 ${fmtShort(Math.max(0, state.cash))}원</span>`
       : `아직 보유 없음 · 매수 가능 현금 <b>${fmtShort(Math.max(0, state.cash))}원</b>`;
     const tipEl = document.getElementById('alm-tip');
     if (tipEl) {
@@ -7595,7 +7666,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function __showMiniToastNow(text, kind = 'info', ms = 2300) {
     const wrap = document.getElementById('mini-toast-wrap');
     if (!wrap) return;
-    while (wrap.children.length >= 2) wrap.removeChild(wrap.firstChild);
+    // v4.1.21: 새 토스트를 띄우기 전에 기존 토스트를 즉시 제거(교체) — 연타해도 항상 1줄만 (IMG_6967)
+    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
     const el = document.createElement('div');
     el.className = `mini-toast ${kind}`;
     el.style.setProperty('--mt-ms', `${ms}ms`);
@@ -7656,11 +7728,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   }
 
   let __ttTimer = null;
-  function showTradeTicker(side, tile, qty, unitPrice, totalAmt, isRemote) {
+  function showTradeTicker(side, tile, qty, unitPrice, totalAmt, isRemote, taxInfo) {
     const el = document.getElementById('trade-ticker');
     if (!el) return;
     // v4.1.8: 찌라시/이벤트 모달을 가리지 않도록 모달이 열려 있으면 닫힌 뒤 표시
-    if (isEventCardModalOpen()) { __tradeTickerQueue = [side, tile, qty, unitPrice, totalAmt, isRemote]; return; }
+    if (isEventCardModalOpen()) { __tradeTickerQueue = [side, tile, qty, unitPrice, totalAmt, isRemote, taxInfo]; return; }
     if (__ttTimer) { clearTimeout(__ttTimer); __ttTimer = null; }
     const isBuy = side === 'buy';
     el.classList.toggle('sell', !isBuy);
@@ -7672,7 +7744,17 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (totalEl) totalEl.textContent = `${isBuy ? '-' : '+'}${fmtPrice(totalAmt)}`;
     const unit = tile.frac ? '' : '주';
     const detailEl = document.getElementById('tt-detail');
-    if (detailEl) detailEl.textContent = `${qty}${unit} · 단가 ${fmtPrice(unitPrice)}`;
+    if (detailEl) {
+      if (!isBuy && taxInfo) {
+        // v4.1.20: 매도 체결 토스트에 거래세율·세액 표시
+        const rateTxt = (taxInfo.rate * 100).toFixed(2);
+        detailEl.textContent = isTW()
+          ? `${qty}${tile.frac ? '' : '股'} · 交易稅 ${rateTxt}% -${fmtPrice(taxInfo.tax)}`
+          : `${qty}${unit} · 거래세 ${rateTxt}% -${fmtPrice(taxInfo.tax)}`;
+      } else {
+        detailEl.textContent = `${qty}${unit} · 단가 ${fmtPrice(unitPrice)}`;
+      }
+    }
     const tagEl = document.getElementById('tt-tag');
     if (tagEl) tagEl.textContent = isRemote ? '📱 원격매매' : '';
     el.classList.remove('show');
@@ -7821,7 +7903,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     h.cost -= costBasis;
     h.qty -= actualQty;
     if (h.qty < 0.0005) { h.qty = 0; h.cost = 0; }
-    const tax = Math.round(revenue * TRADE_TAX_RATE);
+    // v4.1.20: 매도 거래세 0.30% (캐릭터별 할인) — 수익·손실 무관 매도 금액 기준
+    const sellTaxRate = getSellTaxRate(t);
+    const tax = Math.round(revenue * sellTaxRate);
     const netRev = Math.max(0, revenue - tax);
     const realizedProfit = netRev - costBasis;
     state.cash += netRev;
@@ -7833,8 +7917,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     } else {
       playSfx('order');
     }
-    showTradeTicker('sell', t, actualQty, p, netRev, isRemote);
-    addLog(`매도${remoteTag}: ${t.name} ${actualQty}${t.frac ? '' : '주'} (+${fmtPrice(netRev)})`);
+    showTradeTicker('sell', t, actualQty, p, netRev, isRemote, { rate: sellTaxRate, tax });
+    addLog(`매도${remoteTag}: ${t.name} ${actualQty}${t.frac ? '' : '주'} (+${fmtPrice(netRev)} · 거래세 ${(sellTaxRate * 100).toFixed(2)}% -${fmtPrice(tax)})`);
     saveState(); render();
   }
 
@@ -7852,7 +7936,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     h.cost -= costBasis;
     h.qty -= actualQty;
     if (h.qty < 0.0005) { h.qty = 0; h.cost = 0; }
-    const tax = Math.round(revenue * TRADE_TAX_RATE);
+    // v4.1.20: 매도 거래세 0.30% (캐릭터별 할인) — 수익·손실 무관 매도 금액 기준
+    const sellTaxRate = getSellTaxRate(t);
+    const tax = Math.round(revenue * sellTaxRate);
     const netRev = Math.max(0, revenue - tax);
     const realizedProfit = netRev - costBasis;
     state.cash += netRev;
@@ -7864,8 +7950,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     } else {
       playSfx('order');
     }
-    showTradeTicker('sell', t, actualQty, p, netRev, isRemote);
-    addLog(`매도${remoteTag}: ${t.name} ${actualQty}${t.frac ? '' : '주'} (+${fmtPrice(netRev)})`);
+    showTradeTicker('sell', t, actualQty, p, netRev, isRemote, { rate: sellTaxRate, tax });
+    addLog(`매도${remoteTag}: ${t.name} ${actualQty}${t.frac ? '' : '주'} (+${fmtPrice(netRev)} · 거래세 ${(sellTaxRate * 100).toFixed(2)}% -${fmtPrice(tax)})`);
     saveState(); render();
   }
 
@@ -8462,6 +8548,42 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   let __tileEls = null;
   let __tokenEl = null;
 
+  // v4.1.20: 폰(≤599px) 좁은 타일에서 5글자 종목명(두산에너빌·코스피200 등)이 좌우로 잘리지 않도록 자동 축소 + 좌우 여백 확보
+  function fitTileNames() {
+    if (!__tileEls) return;
+    const phone = (typeof window.matchMedia === 'function') ? window.matchMedia('(max-width: 599px)').matches : (window.innerWidth < 600);
+    TILES.forEach(t => {
+      if (t.type !== 'asset') return;
+      const el = __tileEls[t.pos];
+      const nm = el && el.querySelector('.tname');
+      if (!nm) return;
+      nm.style.fontSize = '';
+      nm.style.letterSpacing = '';
+      nm.classList.remove('tname-fit');
+      if (!phone) return;
+      if (String(t.name || '').length < 5) return;
+      const ecs = getComputedStyle(el);
+      const avail = el.clientWidth - parseFloat(ecs.paddingLeft) - parseFloat(ecs.paddingRight);
+      if (!(avail > 0)) return;
+      let fs = parseFloat(getComputedStyle(nm).fontSize) || 9;
+      let guard = 0;
+      // 타일 안 좌우 여백을 남기고 들어갈 때까지 0.2px씩 미세 축소 (최소 6.2px)
+      while (nm.scrollWidth > avail - 1.2 && fs > 6.2 && guard < 30) {
+        fs -= 0.2; guard++;
+        nm.style.fontSize = fs.toFixed(2) + 'px';
+      }
+      if (guard > 0) {
+        nm.style.letterSpacing = '-0.15px';
+        nm.classList.add('tname-fit');
+      }
+    });
+  }
+  let __fitNameRaf = null;
+  window.addEventListener('resize', () => {
+    if (__fitNameRaf) cancelAnimationFrame(__fitNameRaf);
+    __fitNameRaf = requestAnimationFrame(() => { try { fitTileNames(); } catch (e) {} });
+  });
+
   function buildBoardOnce() {
     const board = document.getElementById('board');
     if (!board) return;
@@ -8563,6 +8685,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     __tokenEl = document.createElement('div');
     __tokenEl.className = 'token';
     __tokenEl.innerHTML = getCharSvg(getChar());
+    try { fitTileNames(); } catch (e) {}
   }
 
   // v4.1.8: 📜 주식·ETF=2D 증서 PNG(icon_bond.png) / 🪙 코인=2D 금화 PNG(icon_coin.png) — 보유 평가액 1~4단 CSS 수직 스택
@@ -8983,6 +9106,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const id = Number(k);
       const val = Number(payload.prices[k]);
       const tile = TILES.find(t => t.aid === id);
+      // v4.1.21: 비정상 시세 sanity guard — 기본가(tile.price)의 1/10 미만 또는 10배 초과는 무시
+      //  (예: aid 22 두산에너빌 55,800원 자리에 옛 도지코인 55원이 덮이던 사고 방지 · IMG_6972)
+      const refPrice = tile && Number(tile.price) > 0 ? Number(tile.price) : 0;
+      if (val > 0 && refPrice > 0 && (val < refPrice / 10 || val > refPrice * 10)) {
+        try { console.warn('[applyLivePrices] 비정상 시세 무시 aid=' + id + ' val=' + val + ' ref=' + refPrice); } catch (e) {}
+        return;
+      }
       if (val > 0 && state.prices[id] !== undefined && !(isTW() && TW_LOCAL_AIDS.indexOf(id) >= 0)) {
         const oldPrice = state.prices[id];
         const h = state.holdings[id];
@@ -10621,6 +10751,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function pauseAllBgm() {
     try { if (bgmEl) { bgmEl.muted = true; bgmEl.pause(); } } catch (e) {}
     try { if (bgmMainEl) { bgmMainEl.muted = true; bgmMainEl.pause(); } } catch (e) {}
+    try { const of = document.getElementById('opening-fanfare'); if (of && !of.paused) { of.pause(); of.currentTime = 0; } } catch (e) {}
   }
   function isElVisible(el) {
     if (!el) return false;
@@ -10706,6 +10837,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       pauseAllBgm();
     } else {
       tryPlayBgm();
+      try { const sm = document.getElementById('story-crawl-modal'); if (sm && sm.style.display === 'block') startOpeningFanfare(); } catch (e) {}
     }
     if (bgmEl) bgmEl.muted = bgmMuted;
   if (bgmMainEl) bgmMainEl.muted = bgmMuted;
@@ -10890,9 +11022,17 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     __qpDisplay.textContent = `${__qpBuf || '0'}${unit}`;
     const v = parseFloat(__qpBuf) || 0;
     const est = v * __qpCtx.price;
-    const estTax = Math.round(est * TRADE_TAX_RATE);
+    // v4.1.20: 매수 0.05% 고정 · 매도는 캐릭터별 거래세율(기본 0.30% / 할인 0.20~0.25%)
+    const padRate = isBuy ? TRADE_TAX_RATE : getSellTaxRate(__qpCtx.tile);
+    const padRateTxt = (padRate * 100).toFixed(2);
+    const estTax = Math.round(est * padRate);
+    const qpRateEl = document.getElementById('qp-tax-rate');
+    if (qpRateEl) qpRateEl.textContent = isBuy
+      ? (isTW() ? `手續費 ${padRateTxt}%` : `수수료 ${padRateTxt}%`)
+      : (isTW() ? `交易稅 ${padRateTxt}%` : `거래세 ${padRateTxt}%`);
+    const padTaxLbl = isBuy ? (isTW() ? '手續費' : '수수료') : (isTW() ? '交易稅' : '거래세');
     __qpEst.innerHTML = v > 0
-      ? `${fmt(Math.round(est))} <span style="display:block;font-size:10.5px;font-weight:700;color:#64748b;">${isTW() ? '交易稅' : '거래세'} 0.05% ${isBuy ? '+' : '-'}${fmt(estTax)}</span>`
+      ? `${fmt(Math.round(est))} <span style="display:block;font-size:10.5px;font-weight:700;color:#64748b;">${padTaxLbl} ${padRateTxt}% ${isBuy ? '+' : '-'}${fmt(estTax)}</span>`
       : `${fmt(0)}`;
     __qpEst.style.color = isBuy ? '#e11d48' : '#2563eb';
     let warn = '';
@@ -10976,7 +11116,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   if (__qpResetBtn) __qpResetBtn.onclick = () => {
     try { const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); } catch (e) {}
     __qpBuf = '';
-    playTick(440, 0.04);
     refreshQtyPad();
   };
   document.getElementById('qp-bs').onclick = () => {
@@ -11049,10 +11188,19 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const ribbon = document.getElementById('tc-ribbon');
     if (ribbon) ribbon.textContent = `${isBuy ? '🔴' : '🔵'} ${label} 최종 확인`;
     document.getElementById('tc-title').textContent = dName;
-    const tcTax = Math.round(amt * TRADE_TAX_RATE);
+    // v4.1.20: 매도는 캐릭터별 거래세율(기본 0.30% · 할인 0.20~0.25%) 적용 — 확인창에 세율·세액·실입금 명시
+    const tcRate = isBuy ? TRADE_TAX_RATE : getSellTaxRate(tile);
+    const tcRateTxt = (tcRate * 100).toFixed(2);
+    const tcTax = Math.round(amt * tcRate);
     const tcTotal = isBuy ? (amt + tcTax) : Math.max(0, amt - tcTax);
     const hero = document.getElementById('tc-hero');
     if (hero) hero.textContent = fmtPrice(tcTotal);
+    let sellTaxHtml = '';
+    if (!isBuy) {
+      sellTaxHtml = isTW()
+        ? `<div style="margin:4px 0 2px;font-size:12.5px;font-weight:800;color:#475569;line-height:1.45;">賣出金額 <b style="color:#0f172a;">${fmtPrice(amt)}</b> · 交易稅 <b style="color:#0f172a;">${tcRateTxt}%</b> <b style="color:#dc2626;">-${fmtPrice(tcTax)}</b> → 入帳 <b style="color:#0f172a;">${fmtPrice(tcTotal)}</b></div>`
+        : `<div style="margin:4px 0 2px;font-size:12.5px;font-weight:800;color:#475569;line-height:1.45;">매도 금액 <b style="color:#0f172a;">${fmtPrice(amt)}</b> · 거래세 <b style="color:#0f172a;">${tcRateTxt}%</b> <b style="color:#dc2626;">-${fmtPrice(tcTax)}</b> → 입금 <b style="color:#0f172a;">${fmtPrice(tcTotal)}</b></div>`;
+    }
     let sellPnlHtml = '';
     if (!isBuy && state.holdings && tile && state.holdings[tile.aid] && state.holdings[tile.aid].qty > 0) {
       const hObj = state.holdings[tile.aid];
@@ -11078,10 +11226,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     }
     if (tcTaxBadge) {
       tcTaxBadge.style.display = '';
-      tcTaxBadge.textContent = isTW() ? '交易稅 0.05%' : '거래세 0.05%';
+      tcTaxBadge.textContent = isTW() ? `交易稅 ${tcRateTxt}%` : `거래세 ${tcRateTxt}%`;
     }
     document.getElementById('tc-body').innerHTML =
       (isTW() ? `數量 <b style="color:#0f172a;">${qtyTxt}</b><br>` : `수량 <b style="color:#0f172a;">${qtyTxt}</b><br>`) +
+      sellTaxHtml +
       sellPnlHtml +
       `<span style="font-size:12px;color:#64748b;">${isBuy ? '이대로 매수할까요?' : '이대로 매도할까요?'}</span>`;
     const tip = document.getElementById('tc-tip');
@@ -11273,9 +11422,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     {
       sel: '#action-card',
       title: '📋 현재 칸 안내 & 거래',
-      desc: '지금 서 있는 칸의 핵심 정보와 이벤트가 여기에 떠요! 종목 칸에 도착하면 매수·매도 팝업이 열리며(거래세 0.05%), 실수로 닫았으면 내 캐릭터 칸을 다시 눌러 열 수 있어요.',
+      desc: '지금 서 있는 칸의 핵심 정보와 이벤트가 여기에 떠요! 종목 칸에 도착하면 매수·매도 팝업이 열리며(매수 수수료 0.05% · 매도 거래세 0.30%, 캐릭터별 할인), 실수로 닫았으면 내 캐릭터 칸을 다시 눌러 열 수 있어요.',
       twTitle: '📋 目前格子說明 & 交易',
-      twDesc: '目前所在格子的重點資訊與活動都會顯示在這裡！走到個股格會跳出買賣視窗（交易稅 0.05%），不小心關掉的話再點一次自己的棋子格就能重新開啟。'
+      twDesc: '目前所在格子的重點資訊與活動都會顯示在這裡！走到個股格會跳出買賣視窗（買進交易稅 0.05% · 賣出交易稅 0.30%，角色各有優惠），不小心關掉的話再點一次自己的棋子格就能重新開啟。'
     },
     {
       sel: '.player-bar',
@@ -11423,18 +11572,83 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   }
   let __storyTimer = null;
 
-  function closeStoryCrawl() {
+  // v4.1.20: 오프닝 스타워즈 크롤 전용 오리지널 오케스트라 팡파르 BGM (음소거/무음 모드면 미재생 · SKIP/종료 시 페이드아웃 정지)
+  // v4.1.21: 45초 팡파르로 교체 · 재생 중에는 로비 BGM을 잠시 멈추고, SKIP/종료 직후 로비 BGM을 즉시 재생
+  const __fanfareEl = document.getElementById('opening-fanfare');
+  let __fanfareFadeTimer = null;
+  function startOpeningFanfare() {
+    try {
+      if (!__fanfareEl) return;
+      if (bgmMuted || window.__androidRingerMuted === true) return;
+      if (__fanfareFadeTimer) { clearInterval(__fanfareFadeTimer); __fanfareFadeTimer = null; }
+      __fanfareEl.pause();
+      try { __fanfareEl.currentTime = 0; } catch (e) {}
+      __fanfareEl.volume = 1;
+      __fanfareEl.muted = false;
+      const p = __fanfareEl.play();
+      if (p && p.then) {
+        // 팡파르가 실제 재생되면 로비 BGM은 멈춰 겹침 방지 (재생 거부 시 로비 BGM은 그대로)
+        p.then(() => { try { if (bgmEl && !bgmEl.paused) bgmEl.pause(); } catch (e) {} }).catch(() => {});
+      } else {
+        try { if (bgmEl && !bgmEl.paused) bgmEl.pause(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  function stopOpeningFanfare() {
+    try {
+      if (!__fanfareEl) return;
+      if (__fanfareFadeTimer) { clearInterval(__fanfareFadeTimer); __fanfareFadeTimer = null; }
+      // iOS WebKit은 audio.volume이 읽기 전용이라 페이드아웃이 0.32초 지연으로만 들림 → 즉시 정지
+      __fanfareEl.pause();
+      try { __fanfareEl.currentTime = 0; } catch (e) {}
+      try { __fanfareEl.volume = 1; } catch (e) {}
+    } catch (e) {}
+  }
+  window.__startOpeningFanfare = startOpeningFanfare;
+  window.__stopOpeningFanfare = stopOpeningFanfare;
+
+  function closeStoryCrawl(skipLobbyBgm) {
     if (__storyTimer) { clearTimeout(__storyTimer); __storyTimer = null; }
+    try { document.body.classList.remove('crawl-open'); } catch (e) {}
+    stopOpeningFanfare();
     if (storyModal) storyModal.style.display = 'none';
+    if (skipLobbyBgm === true) return;
+    // v4.1.21: SKIP 버튼/크롤 종료 직후 바로 로비 BGM 재생 (로비 화면일 때 · 음소거/bgmMuted/무음 모드가 아닐 때만)
+    try {
+      const spEl = document.getElementById('splash');
+      const csmEl = document.getElementById('char-select-modal');
+      const inLobby = (typeof isElVisible === 'function')
+        ? (isElVisible(spEl) || isElVisible(csmEl))
+        : !!(spEl && !spEl.classList.contains('hidden'));
+      if (inLobby && !bgmMuted && window.__androidRingerMuted !== true && bgmEl) {
+        if (__bgmMode !== 'lobby') {
+          __bgmMode = 'lobby';
+          try { if (bgmMainEl && !bgmMainEl.paused) bgmMainEl.pause(); } catch (e) {}
+        }
+        bgmEl.muted = false;
+        if (bgmEl.paused) {
+          const p2 = bgmEl.play();
+          if (p2 && p2.catch) p2.catch(() => {}); // 자동재생 정책으로 거부되면 조용히 무시
+        }
+      }
+    } catch (e) {}
   }
   function openStoryCrawl() {
     if (!storyModal) return;
-    closeStoryCrawl();
+    closeStoryCrawl(true);
+    try { document.body.classList.add('crawl-open'); } catch (e) {}
+    if (!window.__imVisBound) {
+      window.__imVisBound = true;
+      document.addEventListener('visibilitychange', () => {
+        try { document.body.classList.toggle('tab-hidden', document.hidden); } catch (e) {}
+      });
+    }
     const crawl = document.getElementById('sw-crawl-text');
     if (crawl) { crawl.style.animation = 'none'; void crawl.offsetWidth; crawl.style.animation = ''; }
     storyModal.style.display = 'block';
-    // v4.1.9: 느려진 스크롤(폰 36s · 태블릿 46s)에 맞춰 자동 닫힘 시간을 CSS animation-duration 에서 읽어 온다
-    let __crawlMs = 47000;
+    startOpeningFanfare();
+    // v4.1.9: 느려진 스크롤에 맞춰 자동 닫힘 시간을 CSS animation-duration 에서 읽어 온다 (v4.1.21: 폰 45s · 태블릿 48s)
+    let __crawlMs = 48800;
     try {
       if (crawl) {
         const ds = getComputedStyle(crawl).animationDuration || '';
@@ -11570,10 +11784,16 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       }
     }
     if (infoEl) {
+      // v4.1.21: TW 세이브 줄 한글 누수 제거(순자산→淨資產 · 무한 모드→無限模式 · 턴→回合) — TW는 직접 번역 문자열로 출력
+      const __csmTW = (typeof isTW === 'function' && isTW());
+      const __saveModeTxt = __csmTW ? ((selSlot && selSlot.mode === 'c100') ? '300回合挑戰' : '無限模式') : ((selSlot && selSlot.mode === 'c100') ? '300턴 챌린지' : '무한 모드');
+      const __saveLine = !selHasSave ? '' : (__csmTW
+        ? `💾 已存檔：第 ${selSlot.turn} 回合 · ${__saveModeTxt} · <span style="color:#fde047;font-weight:900;">淨資產 ${fmtShort(calcSlotNet(selSlot))}</span>`
+        : `💾 저장됨: ${selSlot.turn}턴 · ${__saveModeTxt} · <span style="color:#fde047;font-weight:900;">순자산 ${fmtShort(calcSlotNet(selSlot))}</span>`);
       infoEl.innerHTML = `
         <div class="ci-name">${sel.emoji} ${sel.name} <span style="font-size:11.5px;color:#a7f3d0;font-weight:700;">(${sel.age})</span></div>
-        <div class="ci-buff">${sel.buffText}</div>
-        <div class="ci-sub">${selHasSave ? `💾 저장됨: ${selSlot.turn}턴 · ${selSlot.mode === 'c100' ? '300턴 챌린지' : '무한 모드'} · <span style="color:#fde047;font-weight:900;">순자산 ${fmtShort(calcSlotNet(selSlot))}</span>` : sel.sub}</div>
+        <div class="ci-buff"><span class="ci-buff-lbl">${__csmTW ? '加成效果' : '버프 효과'}</span>${sel.buffText}</div>
+        <div class="ci-sub">${selHasSave ? __saveLine : sel.sub}</div>
       `;
     }
     const csmNewBtn = document.getElementById('csm-new-btn');
@@ -11824,7 +12044,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2027 투자마블 · v4.1.9. All rights reserved.': '© 2027 投資大富翁 · v4.1.9. All rights reserved.',
+    '© 2027 투자마블 · v4.1.21. All rights reserved.': '© 2027 投資大富翁 · v4.1.21. All rights reserved.',
     '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
     '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
@@ -11840,8 +12060,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '월급만 모아선 절대 못 산다!': '只靠死薪水絕對買不起房！',
     '오늘, 인생 역전 주사위를 던진다!': '今天，就擲出逆轉人生的骰子！',
     '소문에 사고, 뉴스에 팔아라.': '傳聞時買進，新聞時賣出。',
-    // v4.1.9: 오프닝 크롤 흰색 투자 대가 격언 (KR · TW)
-    '주식시장은 저울이 아니라 투표기계다.': '股票市場是投票機，而不是秤重機。',
+    // v4.1.21: 오프닝 크롤 흰색 투자 대가 격언 9명 (KR · TW) — 그레이엄 원문 정정 + 멍거·템플턴·보글·막스 추가
+    '단기적으로 주식시장은 투표기계지만, 장기적으로는 저울이다.': '短期而言，股市是投票機；但長期而言，股市是體重計。',
     '— 벤저민 그레이엄 (Benjamin Graham)': '— 班傑明·葛拉漢 (Benjamin Graham)',
     '남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워라.': '別人貪婪時你要恐懼，別人恐懼時你要貪婪。',
     '— 워런 버핏 (Warren Buffett)': '— 華倫·巴菲特 (Warren Buffett)',
@@ -11851,6 +12071,14 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '— 피터 린치 (Peter Lynch)': '— 彼得·林奇 (Peter Lynch)',
     '주식시장에서 2+2는 4가 아니라 5−1이다. 그 \'−1\'을 버텨내는 사람이 이긴다.': '股市裡 2+2 從不是 4，而是 5−1。撐得過那個『−1』的人才是贏家。',
     '— 앙드레 코스톨라니 (André Kostolany)': '— 安德烈·科斯托蘭尼 (André Kostolany)',
+    '좋은 기업을 적당한 가격에 사는 것이, 평범한 기업을 싼 가격에 사는 것보다 훨씬 낫다.': '用合理的價格買下偉大的公司，遠勝過用便宜的價格買下平庸的公司。',
+    '— 찰리 멍거 (Charlie Munger)': '— 查理·蒙格 (Charlie Munger)',
+    '투자에서 가장 위험한 네 단어는 \'이번엔 다르다\'이다.': '投資中最危險的四個字，就是『這次不一樣』。',
+    '— 존 템플턴 (John Templeton)': '— 約翰·坦伯頓 (John Templeton)',
+    '건초 더미에서 바늘을 찾으려 하지 말고, 그냥 건초 더미를 통째로 사라.': '不要試圖在乾草堆裡找針，直接買下整個乾草堆就好。',
+    '— 존 보글 (John C. Bogle)': '— 約翰·伯格 (John C. Bogle)',
+    '우리는 어디로 가는지 결코 알 수 없지만, 지금 우리가 어디에 있는지는 반드시 알아야 한다.': '我們永遠無法預知未來去向，但必須清楚知道自己身在何處。',
+    '— 하워드 막스 (Howard Marks)': '— 霍華·馬克斯 (Howard Marks)',
     // ---- 스플래시·캐릭터 선택 ----
     '💼 플레이어 선택': '💼 選擇玩家',
     '← 뒤로': '← 返回',
@@ -12131,8 +12359,10 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '순자산 1,000만원 돌파': '淨資產突破 NT$25萬',
     '다음 목표: 📈 전업 도전자 (3,000만원)': '下一目標：📈 專職投資人 (NT$75萬)',
     '특별 해외출장 발령': '特別海外出差派令',
-    '거래세 0.05%': '交易稅 0.05%',
-    '거래세 0.05% 별도': '交易稅 0.05% 另計',
+    '거래세 0.05%': '手續費 0.05%',
+    '거래세 0.05% 별도': '手續費 0.05% 另計',
+    '수수료 0.05%': '手續費 0.05%',
+    '수수료 0.05% 별도': '手續費 0.05% 另計',
     '초기화': '清除',
     '출발지 통과': '經過起點',
     '입금된 투자금': '已入帳投資金',
@@ -12237,6 +12467,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['현금이 부족해요 ({0})', '現金不足（{0}）'],
     ['매수{0}: {1} {2} (-{3}원)', '買進{0}：{1} {2} (-{3})'],
     ['매도{0}: {1} {2} (+{3}원)', '賣出{0}：{1} {2} (+{3})'],
+    ['매도{0}: {1} {2} (+{3}원 · 거래세 {4}% -{5}원)', '賣出{0}：{1} {2} (+{3} · 交易稅 {4}% -{5})'],
+    ['매도{0}: {1} {2} (+{3} · 거래세 {4}% -{5})', '賣出{0}：{1} {2} (+{3} · 交易稅 {4}% -{5})'],
+    ['{0} · 거래세 {1}% -{2}', '{0} · 交易稅 {1}% -{2}'],
     ['수량을 먼저 입력해 주세요 ({0})', '請先輸入數量（{0}）'],
     ['1{0} 이상 입력해 주세요 ({1})', '請輸入 1{0} 以上（{1}）'],
     ['현금이 부족해요 (필요 {0}원 / 보유 {1}원)', '現金不足（需 {0} / 持有 {1}）'],
@@ -12305,6 +12538,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
 
   // 조각(프레이즈) 치환 — innerHTML 내부 텍스트 노드·보간 잔여 한글용. 긴 것부터.
   const TW_PHRASES = [
+    ['거래세 ', '交易稅 '],
+    ['거래세', '交易稅'],
     ['아직 보유 없음 · 매수 가능 현금 ', '尚無持股 · 可買現金 '],
     ['아직 보유 수량 없음', '尚無持股數量'],
     ['아직 보유 없음', '尚無持股'],
