@@ -4441,27 +4441,30 @@
   .rk-acct:empty { display: none; }
   .acct-panel {
     margin-top: 2px;
-    padding: 9px 11px;
-    border-radius: 12px;
+    /* v4.2.7: 계정 정보 줄 삭제 · 3버튼 1줄 바만 남겨 초슬림화 */
+    padding: 5px 7px;
+    border-radius: 11px;
     border: 1px solid rgba(250, 204, 21, 0.32);
     background: rgba(0, 0, 0, 0.26);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
   .acct-info { display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; font-weight: 800; line-height: 1.45; color: #f8fafc; }
   .acct-email { font-size: 10.5px; color: rgba(241, 245, 249, 0.72); font-weight: 600; }
-  .acct-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .acct-actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; }
   .acct-btn {
     flex: 1 1 auto;
+    min-width: 0;
     border: 1px solid rgba(250, 204, 21, 0.4);
     background: rgba(250, 204, 21, 0.12);
     color: #fef08a;
     border-radius: 9px;
-    padding: 7px 8px;
+    padding: 7px 6px;
     min-height: 34px;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
+    white-space: nowrap;
     cursor: pointer;
   }
   .acct-btn:active { transform: scale(0.97); }
@@ -5065,7 +5068,7 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2027 투자마블 · v4.2.6. All rights reserved.<br>
+    © 2027 투자마블 · v4.2.7. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
@@ -5917,9 +5920,11 @@
   }
 
   // 28칸 (8x8 외곽): 4면 균형 혼합 배치! (20종목 + 4이벤트 + 4코너)
+  // v4.2.7: 특수 칸 황금 균등 재배치 — START(0)·NEWS(3)·IPO(7)·DIV(11)·TAX(14)·BONUS(18)·TRIP(21)·EXP(24)
+  //   (4면 균등 대칭 · 세금정산(14)↔생돈나감(24) 10칸 이격 · 20종목은 기존 순서·색상·섹터 그대로 빈 슬롯으로 이동)
   // aid = backend prices/holdings 키(기존 ID 유지로 데이터 보존!)
   const TILES = [
-    // 아랫변 (0..7)
+    // 아랫변 (0..7) — 국내주식 거리 (v4.2.7: 기존 그대로)
     { pos:0,  type:'corner', code:'START', name:'출발·투자금', color:'#2563eb', desc:'지나가면 투자금 +75만 원' },
     { pos:1 , aid:22, type:'asset', code:'KR06', name:'두산에너빌', fullName:'두산에너빌리티', sector:'국내주식', color:'#16a34a', price:55800, vol:0.06, div:0.005 },
     { pos:2 ,  aid:1,  type:'asset', code:'KR01', name:'삼성전자', sector:'국내주식', color:'#16a34a', price:176100, vol:0.035, div:0.025 },
@@ -5928,30 +5933,29 @@
     { pos:5 ,  aid:36, type:'asset', code:'KR04', name:'LG엔솔', fullName:'LG에너지솔루션', sector:'국내주식', color:'#16a34a', price:367000, vol:0.05, div:0 },
     { pos:6 , aid:11, type:'asset', code:'KR03', name:'하이닉스', fullName:'SK하이닉스', sector:'국내주식', color:'#16a34a', price:1124000, vol:0.05, div:0.015 },
 
-    // 왼쪽변 (7..14) - 글로벌 ETF 거리
+    // 왼쪽변 (7..14) — 글로벌 ETF 거리 (v4.2.7: pos 11 배당일 · QQQ·S&P500 한 칸씩 이동)
     { pos:7,  type:'corner', code:'IPO', name:'공모주청약', color:'#7c3aed', desc:'경쟁률·확약 보고 청약 도전!' },
     { pos:8 , aid:31, type:'asset', code:'ETF3', name:'SCHD', fullName:'SCHD(미국배당다우존스)', sector:'ETF', color:'#8b5cf6', price:46500, vol:0.018, div:0.05 },
     { pos:9 , aid:32, type:'asset', code:'ETF4', name:'TQQQ', fullName:'TQQQ(나스닥 3배 레버리지)', sector:'ETF', color:'#8b5cf6', price:70500, vol:0.085, div:0 },
     { pos:10, aid:33, type:'asset', code:'ETF5', name:'코스피200', fullName:'코스피200 ETF', sector:'ETF', color:'#8b5cf6', price:79720, vol:0.03, div:0.025 },
-    { pos:11, aid:18, type:'asset', code:'ETF2', name:'QQQ', fullName:'QQQ(나스닥100 ETF)', sector:'ETF', color:'#8b5cf6', price:897900, vol:0.035, div:0.01 },
-    { pos:12, type:'event', code:'EXP', name:'생돈나감', color:'#e11d48', desc:'예상치 못한 현실 지출이 발생해요!' },
+    { pos:11, type:'event', code:'DIV', name:'배당일', color:'#059669' },
+    { pos:12, aid:18, type:'asset', code:'ETF2', name:'QQQ', fullName:'QQQ(나스닥100 ETF)', sector:'ETF', color:'#8b5cf6', price:897900, vol:0.035, div:0.01 },
     { pos:13,  aid:10, type:'asset', code:'ETF1', name:'S&P500', fullName:'S&P500 ETF', sector:'ETF', color:'#8b5cf6', price:979800, vol:0.025, div:0.02 },
 
-    // 윗변 (14..21) - 미국 빅테크 거리
-    // v4.2.6: 코너 타일 맞바꾸기 — pos:14 해외출장(TRIP) ↔ pos:21 세금정산(TAX) (아드님 꼼수 차단)
+    // 윗변 (14..21) — 미국 빅테크 거리 (v4.2.7: pos 18 보너스 · 세금정산(14) 유지)
     { pos:14, type:'corner', code:'TAX', name:'세금정산', color:'#2563eb', desc:'누진세 (0↑ 1% · 1억↑ 3% · 5억↑ 5% · 10억↑ 8%)' },
     { pos:15, aid:24, type:'asset', code:'US05', name:'알파벳', fullName:'알파벳(구글)', sector:'미국주식', color:'#0ea5e9', price:380000, vol:0.04, div:0.01 },
-    { pos:16, type:'event', code:'DIV', name:'배당일', color:'#059669' },
-    { pos:17, aid:15, type:'asset', code:'US03', name:'애플', sector:'미국주식', color:'#0ea5e9', price:457000, vol:0.04, div:0.01 },
-    { pos:18,  aid:6,  type:'asset', code:'US02', name:'테슬라', sector:'미국주식', color:'#0ea5e9', price:511300, vol:0.065, div:0 },
+    { pos:16, aid:15, type:'asset', code:'US03', name:'애플', sector:'미국주식', color:'#0ea5e9', price:457000, vol:0.04, div:0.01 },
+    { pos:17,  aid:6,  type:'asset', code:'US02', name:'테슬라', sector:'미국주식', color:'#0ea5e9', price:511300, vol:0.065, div:0 },
+    { pos:18, type:'event', code:'BONUS', name:'보너스', color:'#059669', desc:'뜻밖의 행운과 보너스 기회가 찾아와요!' },
     { pos:19, aid:20, type:'asset', code:'US04', name:'마소', fullName:'마이크로소프트', sector:'미국주식', color:'#0ea5e9', price:614600, vol:0.04, div:0.015 },
     { pos:20, aid:26, type:'asset', code:'US06', name:'메타', fullName:'메타(인스타·페이스북)', sector:'미국주식', color:'#0ea5e9', price:960900, vol:0.052, div:0.01 },
 
-    // 오른쪽변 (21..27) - AI·코인 거리
+    // 오른쪽변 (21..27) — AI·코인 거리 (v4.2.7: pos 24 생돈나감 · 리플 24→23 이동)
     { pos:21, type:'corner', code:'TRIP', name:'해외출장', color:'#0284c7', desc:'항공료 -20만 원 내고 원하는 칸으로 즉시 이동!' },
     { pos:22,  aid:2,  type:'asset', code:'US01', name:'엔비디아', sector:'미국주식', color:'#0ea5e9', price:186500, vol:0.06, div:0 },
-    { pos:23, type:'event', code:'BONUS', name:'보너스', color:'#059669', desc:'뜻밖의 행운과 보너스 기회가 찾아와요!' },
-    { pos:24, aid:17, type:'asset', code:'CR04', name:'리플', fullName:'리플(XRP)', sector:'가상자산', color:'#f97316', price:1018, vol:0.10, div:0, frac:false },
+    { pos:23, aid:17, type:'asset', code:'CR04', name:'리플', fullName:'리플(XRP)', sector:'가상자산', color:'#f97316', price:1018, vol:0.10, div:0, frac:false },
+    { pos:24, type:'event', code:'EXP', name:'생돈나감', color:'#e11d48', desc:'예상치 못한 현실 지출이 발생해요!' },
     { pos:25, aid:13, type:'asset', code:'CR03', name:'솔라나', sector:'가상자산', color:'#f97316', price:81450, vol:0.11, div:0, frac:true },
     { pos:26,  aid:8,  type:'asset', code:'CR02', name:'이더리움', sector:'가상자산', color:'#f97316', price:2121000, vol:0.085, div:0, frac:true },
     { pos:27,  aid:4,  type:'asset', code:'CR01', name:'비트코인', sector:'가상자산', color:'#f97316', price:65528000, vol:0.07, div:0, frac:true },
@@ -6290,8 +6294,9 @@
 
   function ensureAssetTrends() {
     if (!state.trends || typeof state.trends !== 'object') state.trends = {};
+    const __IDX_ETFS = [10, 18, 31, 32, 33]; // v4.2.7: 지수 ETF는 개별 추세 없이 공통 팩터(β)로만 움직인다
     TILES.forEach(t => {
-      if (t.type !== 'asset' || t.aid === 32) return;
+      if (t.type !== 'asset' || __IDX_ETFS.indexOf(t.aid) >= 0) return;
       if (typeof state.trends[t.aid] !== 'number') {
         const r = Math.random();
         const mult = (t.sector === '코인' || t.sector === '가상자산') ? 1.25 : (t.sector === '미국주식' ? 1.05 : 0.9);
@@ -6336,15 +6341,43 @@
     const ch3 = (base3 !== null && base3 !== undefined && base3 > 0 && cur !== undefined) ? pct(cur, base3) : ch1;
     return { ch1: ch1, ch3: ch3, up: ch1 >= 8 || ch3 >= 10, down: ch1 <= -8 || ch3 <= -10 };
   }
+  // v4.2.7: 섹터·지수 동조화(β) — 공통 시장 팩터(usIdx·krIdx·cryptoIdx)에 같은 방향, 다른 변동 폭으로 연동
+  //   usIdx: 미국 지수·ETF(S&P500 1.0x · SCHD 0.65x · QQQ 1.3x · TQQQ 2.7x) + 미국 빅테크·반도체(개별 알파)
+  //   krIdx: 국내주식·코스피200(台湾50) / cryptoIdx: 가상자산(비트코인·이더리움·리플·솔라나)
+  //   n = 개별 알파(노이즈) 배율 — 지수 ETF일수록 작게 두어 같은 방향 동조화(상관)를 높인다.
+  const ASSET_FACTOR_BETA = {
+    10: { f: 'us', b: 1.0,  n: 0.35 }, // S&P500 — 기준 1.0x
+    31: { f: 'us', b: 0.65, n: 0.35 }, // SCHD
+    18: { f: 'us', b: 1.3,  n: 0.35 }, // QQQ
+    32: { f: 'us', b: 2.7,  n: 0.45 }, // TQQQ
+    2:  { f: 'us', b: 1.3,  n: 0.5 },  // 엔비디아
+    6:  { f: 'us', b: 1.25, n: 0.5 },  // 테슬라
+    15: { f: 'us', b: 0.95, n: 0.5 },  // 애플
+    20: { f: 'us', b: 0.95, n: 0.5 },  // 마소
+    24: { f: 'us', b: 0.95, n: 0.5 },  // 알파벳
+    26: { f: 'us', b: 1.1,  n: 0.5 },  // 메타
+    33: { f: 'kr', b: 1.0,  n: 0.35 }, // 코스피200(台湾50)
+    1:  { f: 'kr', b: 1.0,  n: 0.5 },  // 삼성전자
+    11: { f: 'kr', b: 1.25, n: 0.5 },  // 하이닉스
+    36: { f: 'kr', b: 1.15, n: 0.5 },  // LG엔솔
+    37: { f: 'kr', b: 0.95, n: 0.5 },  // 현대차
+    22: { f: 'kr', b: 1.25, n: 0.5 },  // 두산에너빌
+    4:  { f: 'crypto', b: 1.0,  n: 0.5 }, // 비트코인
+    8:  { f: 'crypto', b: 1.1,  n: 0.5 }, // 이더리움
+    17: { f: 'crypto', b: 1.25, n: 0.5 }, // 리플
+    13: { f: 'crypto', b: 1.35, n: 0.5 }  // 솔라나
+  };
   function stepMarket() {
     if (!state.history) state.history = {};
     ensureAssetTrends();
     const doneTurns = Math.max(0, (state.turn || 1) - 1);
     const phaseTurn = doneTurns % 300;
     const macroShift = phaseTurn < 100 ? 0.0004 : (phaseTurn < 200 ? -0.0002 : 0.0012);
+    const __IDX_ETFS = [10, 18, 31, 32, 33]; // v4.2.7: 지수 ETF(공통 팩터 β 전담 · 개별 추세/반전 제외)
     // 70턴마다 숨겨진 추세 반전 복선 (영업비밀!)
     if (doneTurns > 0 && doneTurns % 70 === 0) {
-      const assets = TILES.filter(t => t.type === 'asset' && t.aid !== 32);
+      // v4.2.7: 지수 ETF(10·18·31·32·33)는 공통 팩터(β)로만 움직이게 하고, 단일 추세 반전은 개별 종목·코인에만 적용
+      const assets = TILES.filter(t => t.type === 'asset' && __IDX_ETFS.indexOf(t.aid) < 0);
       const pick = assets[Math.floor(Math.random() * assets.length)];
       if (pick) {
         const up = Math.random() < 0.55;
@@ -6354,10 +6387,17 @@
         addLog(`📰 [시장 브리핑] ${pick.sector} 쪽 분위기 변화 감지...`);
       }
     }
-    const MDD_FLOOR = { '가상자산': 0.18, '코인': 0.18, '미국주식': 0.32, '국내주식': 0.35, 'ETF': 0.55 };
-    const CAP_MULT  = { '가상자산': 16.0, '코인': 16.0, '미국주식': 10.0, '국내주식': 8.0,  'ETF': 6.0 };
+    // v4.2.7: 공통 시장 팩터(usIdx·krIdx·cryptoIdx)를 매 턴 생성 — 같은 섹터는 같은 방향, β만큼 다른 변동 폭!
+    const usIdx = (Math.random() - 0.5) * 2 * 0.015;
+    const krIdx = (Math.random() - 0.5) * 2 * 0.015;
+    const cryptoIdx = (Math.random() - 0.5) * 2 * 0.032;
+    // v4.2.7: 팩터에 시장 장기 드리프트 포함 — β가 클수록(QQQ 1.3x·TQQQ 2.7x) 상승장 수익도 비례해 커진다
+    const __factorVal = { us: usIdx + 0.0011, kr: krIdx + 0.0009, crypto: cryptoIdx + 0.0014 };
+    state.lastFactors = { us: usIdx, kr: krIdx, crypto: cryptoIdx, turn: state.turn }; // v4.2.7: 이번 턴 시장 충격(밸런스 검증용)
+    const MDD_FLOOR = { '가상자산': 0.15, '코인': 0.15, '미국주식': 0.28, '국내주식': 0.26, 'ETF': 0.40 };
+    const CAP_MULT  = { '가상자산': 20.0, '코인': 20.0, '미국주식': 12.0, '국내주식': 10.0, 'ETF': 8.0 };
     TILES.forEach(t => {
-      if (t.type !== 'asset' || t.aid === 32) return; // TQQQ는 나스닥100 3배 추종
+      if (t.type !== 'asset') return; // v4.2.7: TQQQ도 공통 팩터(β 2.7x)로 합류
       state.prev[t.aid] = state.prices[t.aid];
       const vol = (t.vol || 0.04) * 0.82;
       // 장기 우상향(현실 자산) + 숨겨진 추세 + 과열/공포 자연 되돌림(평균 회귀)
@@ -6377,10 +6417,25 @@
       if (state.companyTrend && state.companyTrend.turnsLeft > 0 && state.companyTrend.aid === t.aid) {
         newsBias += state.companyTrend.perTurn || 0;
       }
-      const trend = (state.trends[t.aid] || 0) + macroShift + longUp + rev + newsBias;
-      const drift = trend + (Math.random() - 0.5) * 2 * vol;
+      // v4.2.7: 악재 찌라시가 도는 동안 매 턴 -2.5% 완만 하락 바이어스
+      if (state.rumor && state.rumor.bear && state.rumor.aid === t.aid && state.rumor.turnsLeft > 0) {
+        newsBias -= 0.025;
+      }
+      // v4.2.7: 극단값 평균 회귀(고무줄) — 시작가 대비 -70% 이하 / +400% 이상 이탈 시 완만한 복원력(drift 보정)
+      const relBase = (state.base[t.aid] > 0) ? (state.prices[t.aid] / state.base[t.aid]) : 1;
+      let rubber = 0;
+      if (relBase >= 5.0) rubber = -(0.004 + Math.min(0.020, (relBase - 5.0) * 0.004));
+      else if (relBase <= 0.30) rubber = 0.004 + Math.min(0.020, (0.30 - relBase) * 0.06);
+      // v4.2.7: 섹터·지수 동조화(β) — drift = β × 공통 팩터 + 개별 알파(추세·롱드리프트·뉴스·고무줄·노이즈)
+      const __fb = ASSET_FACTOR_BETA[t.aid] || null;
+      const factorDrift = __fb ? __fb.b * (__factorVal[__fb.f] || 0) : 0;
+      // v4.2.7: 지수 ETF(10·18·31·32·33)는 옛 세이브에 남은 개별 추세도 무시 → 지수끼리 괴리 방지
+      const __idvTrend = (__IDX_ETFS.indexOf(t.aid) >= 0) ? 0 : (state.trends[t.aid] || 0);
+      const alpha = __idvTrend + macroShift + (__fb ? 0 : longUp) + rev + newsBias + rubber; // v4.2.7: β 자산은 longUp 대신 팩터 드리프트(β×시장)
+      const noiseScale = __fb ? __fb.n : 1;
+      const drift = factorDrift + alpha + (Math.random() - 0.5) * 2 * vol * noiseScale;
       let next = state.prices[t.aid] * (1 + drift);
-      const minP = Math.max(1, state.base[t.aid] * (MDD_FLOOR[t.sector] || 0.35));
+      const minP = Math.max(1, state.base[t.aid] * (MDD_FLOOR[t.sector] || 0.28));
       const maxP = state.base[t.aid] * (CAP_MULT[t.sector] || 10.0);
       next = Math.min(maxP, Math.max(minP, next));
       const val = t.price < 100 ? Math.round(next * 10) / 10 : Math.round(next);
@@ -6390,21 +6445,7 @@
       state.history[t.aid].push(val);
       if (state.history[t.aid].length > 30) state.history[t.aid] = state.history[t.aid].slice(-30);
     });
-    // TQQQ(aid 32) = 나스닥100(aid 18) 등락률의 정확히 3배 연동!
-    const ndxOld = state.prev[18] || state.base[18];
-    const ndxNew = state.prices[18];
-    if (ndxOld > 0 && state.prices[32] !== undefined) {
-      state.prev[32] = state.prices[32];
-      const ndxChg = (ndxNew - ndxOld) / ndxOld;
-      let tqNext = state.prices[32] * (1 + ndxChg * 3);
-      tqNext = Math.min(state.base[32] * 20, Math.max(100, tqNext));
-      const tqVal = Math.round(tqNext);
-      state.prices[32] = tqVal;
-      pushPriceHistory(32, tqVal);
-      if (!Array.isArray(state.history[32])) state.history[32] = [state.base[32], state.prev[32]];
-      state.history[32].push(tqVal);
-      if (state.history[32].length > 30) state.history[32] = state.history[32].slice(-30);
-    }
+    // v4.2.7: TQQQ는 나스닥100 3배 복제 → 공통 팩터(usIdx) β 2.7x 연동으로 대체 (QQQ 1.3x와 같은 방향, 약 2배 변동 폭)
     // v3.1.17: 거시·종목 뉴스 잔여 턴 차감 + 매 턴 12% 확률 거시 뉴스 자동 발동
     if (state.macroTrend && state.macroTrend.turnsLeft > 0) {
       state.macroTrend.turnsLeft -= 1;
@@ -6644,7 +6685,7 @@
     const affected = [];
     const affectedDetail = [];
     TILES.forEach(t => {
-      if (t.type !== 'asset' || t.aid === 32) return; // TQQQ는 나스닥100 3배 연동
+      if (t.type !== 'asset' || t.aid === 32) return; // TQQQ는 아래에서 QQQ 펄스의 β 비율(2.7/1.3)로 확대 적용
       const rawM = pick.fn(t);
       if (rawM !== 1) {
         // 거시 뉴스 즉시 반영: 기본 ±3% 수준(종목별 민감도 유지)
@@ -6662,6 +6703,22 @@
       }
     });
     if (affected.length === 0) return;
+    // v4.2.7: TQQQ(aid 32) = QQQ(18)가 거시 뉴스로 움직인 만큼 × (2.7/1.3) 같은 방향·확대 (캡 ±10%) — QQQ 미영향 뉴스면 TQQQ도 미영향
+    if (affected.indexOf(18) >= 0 && state.prices[32] !== undefined) {
+      const qd = affectedDetail.find(x => x.name === (TILES.find(t => t.aid === 18) || {}).name);
+      const qPct = qd ? (qd.pct / 100) : 0;
+      const tPct = Math.max(-0.10, Math.min(0.10, qPct * (2.7 / 1.3)));
+      if (tPct !== 0) {
+        const tP = state.prices[32] * (1 + tPct);
+        state.prices[32] = Math.max(1, Math.round(tP));
+        setPriceHistoryLast(32, state.prices[32]);
+        if (state.history && Array.isArray(state.history[32]) && state.history[32].length > 0) {
+          state.history[32][state.history[32].length - 1] = state.prices[32];
+        }
+        affected.push(32);
+        affectedDetail.push({ name: (TILES.find(t => t.aid === 32) || {}).name || 'TQQQ', pct: Math.round(tPct * 1000) / 10 });
+      }
+    }
     state.lastMacroTurn = state.turn;
     state.macroTrend = {
       dir: isUp ? 'up' : 'down',
@@ -6748,9 +6805,35 @@
     { aid:33, dir:'down', kr:'코스피200 외국인 선물 매도 폭탄·프로그램 하락!', tw:'台灣50(0050) 外資期現貨同步調節、指數承壓！', tipKr:'지수는 결국 기업의 이익을 따라간다.', tipTw:'長期指數終究反映企業獲利。' }
   ];
 
+  // v4.2.7: 현실 악재 종목뉴스 세트 — {N} 자리에 종목명이 들어간다 (유상증자·자사주 매각 등, TW 대응)
+  const BEAR_NEWS_TEMPLATES = [
+    { kr: '{N} 유상증자 발표! 단기 매도 압력', tw: '{N} 宣布現金增資！短線賣壓沉重', tipKr: '희석 물량은 주가에 부담!', tipTw: '稀釋籌碼是股價的沉重壓力！' },
+    { kr: '{N} 자사주 대량 매각·오버행 부담', tw: '{N} 大量出售庫藏股・籌碼過剩壓力', tipKr: '오버행 물량은 풀릴 때마다 아프다.', tipTw: '潛在賣壓每釋出一次就痛一次。' },
+    { kr: '{N} 대형 악재 공시·기관 매도 폭탄', tw: '{N} 重大利空公告・法人拋售潮', tipKr: '악재 공시는 늦게 알면 더 아프다!', tipTw: '利空公告晚一步知道更痛！' },
+    { kr: '{N} 실적 가이던스 하향·목표가 줄하향', tw: '{N} 財測下修・目標價齊降', tipKr: '가이던스 하향은 추세 하락의 신호!', tipTw: '財測下修是趨勢轉弱的訊號！' }
+  ];
   function triggerNews() {
-    const idx = Math.floor(Math.random() * COMPANY_NEWS.length);
-    const pick = COMPANY_NEWS[idx];
+    // v4.2.7: 28% 확률로 범용 악재 종목뉴스(유상증자·자사주 매각 등)를 뽑는다 — 기존 호재/악재 뉴스 40종은 그대로 유지
+    let idx;
+    let pick;
+    let genericBear = false;
+    if (Math.random() < 0.28) {
+      const stocks = TILES.filter(t => t.type === 'asset' && (t.sector === '국내주식' || t.sector === '미국주식'));
+      const target = stocks[Math.floor(Math.random() * stocks.length)];
+      const ti = Math.floor(Math.random() * BEAR_NEWS_TEMPLATES.length);
+      const tpl = BEAR_NEWS_TEMPLATES[ti];
+      pick = {
+        aid: target.aid, dir: 'down',
+        kr: tpl.kr.replace('{N}', target.name),
+        tw: tpl.tw.replace('{N}', target.name),
+        tipKr: tpl.tipKr, tipTw: tpl.tipTw
+      };
+      idx = ti;
+      genericBear = true;
+    } else {
+      idx = Math.floor(Math.random() * COMPANY_NEWS.length);
+      pick = COMPANY_NEWS[idx];
+    }
     const tile = TILES.find(t => t.type === 'asset' && t.aid === pick.aid);
     const isUp = pick.dir === 'up';
     const isCrypto = tile && (tile.sector === '가상자산' || tile.sector === '코인');
@@ -6782,7 +6865,7 @@
       log: logTxt,
       card: {
         theme: isUp ? 'theme-news-up' : 'theme-news-down',
-        num: String(idx + 1).padStart(2, '0'),
+        num: genericBear ? '!' : String(idx + 1).padStart(2, '0'),
         ribbon: isTW()
           ? (isUp ? '個股新聞 · 利多快訊' : '個股新聞 · 利空警報')
           : (isUp ? '종목뉴스 · 호재 속보' : '종목뉴스 · 악재 경보'),
@@ -6888,6 +6971,47 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       '{N} 配息上調・資金流入傳聞！'
     ]
   };
+  // v4.2.7: 악재 찌라시 풀 (진위 미확인 · 사실이면 추가 급락 / 루머면 급반등!)
+  const RUMOR_BEAR_POOL_BY_SECTOR = {
+    stock: [
+      '{N} 대규모 유상증자·블록딜 임박설?',
+      '{N} 자사주 매각 검토 찌라시!',
+      '{N} 대형 고객사 이탈·수주 취소 소문!',
+      '{N} 대주주 지분 블록딜 매각설!'
+    ],
+    coin: [
+      '{N} 대형 거래소 상장 폐지 검토설?',
+      '{N} 대규모 토큰 언락·매도 물량 임박 찌라시!',
+      '{N} 핵심 개발진 이탈·프로젝트 중단설!',
+      '{N} 대형 고래 지갑 대량 매도 포착 소문!'
+    ],
+    etf: [
+      '{N} 편입 비중 축소·자금 유출 임박설?',
+      '{N} 대형 기관 환매·리밸런싱 매물 찌라시!',
+      '{N} 분배금(배당) 삭감 검토 소문!',
+      '{N} 추종 지수 과열 경고·조정 임박설!'
+    ]
+  };
+  const TW_RUMOR_BEAR_POOL_BY_SECTOR = {
+    stock: [
+      '{N} 大規模現金增資・鉅額轉讓逼近傳聞？',
+      '{N} 考慮出售庫藏股的小道消息！',
+      '{N} 大客戶流失・訂單取消傳聞！',
+      '{N} 大股東持股鉅額轉讓傳聞！'
+    ],
+    coin: [
+      '{N} 大型交易所下架檢討傳聞？',
+      '{N} 大規模代幣解鎖・賣壓逼近傳聞！',
+      '{N} 核心開發團隊出走・專案中止傳聞！',
+      '{N} 巨鯨錢包大舉拋售傳聞！'
+    ],
+    etf: [
+      '{N} 成分股權重調降・資金流出逼近傳聞？',
+      '{N} 大型機構贖回・再平衡賣壓傳聞！',
+      '{N} 配息縮水檢討傳聞！',
+      '{N} 追蹤指數過熱警訊・回檔逼近傳聞！'
+    ]
+  };
   function applyAssetMultiplier(aid, mult) {
     const t = TILES.find(x => x.type === 'asset' && x.aid === aid);
     if (!t) return;
@@ -6923,6 +7047,38 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         const r = state.rumor;
         state.rumor = null;
         state.rumorCooldown = 4;
+        if (r.bear) {
+          // v4.2.7: 악재 찌라시 — 사실로 확정되면 추가 급락, 사실무근(루머)으로 해소되면 급반등!
+          if (r.isReal) {
+            applyAssetMultiplier(r.aid, 0.82);
+            addLog(`📉 [악재 현실화!] ${r.name} 악재 공시 확정! -18% 추가 급락!`);
+            openEventCard({
+              theme: 'theme-news-down',
+              num: '✗',
+              ribbon: '공식 공시 · 악재 확정!',
+              emoji: '📉',
+              title: `${r.name} 악재가 현실로!`,
+              hero: `${r.name} -18% 급락!`,
+              desc: `"${r.headline}" 내용이 사실로 확인됐어요!`,
+              extra: '매도 물량이 한꺼번에 쏟아지고 있어요.',
+              tip: '악재는 확인된 뒤에 팔아도 늦지 않다!'
+            });
+          } else {
+            applyAssetMultiplier(r.aid, 1.12);
+            addLog(`🚀 [사실무근 해명!] ${r.name} 악재 찌라시 부인 공시! +12% 급반등!`);
+            openEventCard({
+              theme: 'theme-news-up',
+              num: '✓',
+              ribbon: '해명 공시 · 사실무근!',
+              emoji: '🚀',
+              title: `${r.name} 악재는 루머였다!`,
+              hero: `${r.name} +12% 급반등!`,
+              desc: `"${r.headline}" 보도에 대해 사실무근 해명 공시가 나왔어요.`,
+              tip: '공포에 던진 주식을 다시 담을 기회는 없다!'
+            });
+          }
+          return;
+        }
         if (r.isReal) {
           applyAssetMultiplier(r.aid, 1.18);
           state.rumorDrop = { aid: r.aid, name: r.name };
@@ -6962,27 +7118,39 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const assets = TILES.filter(t => t.type === 'asset');
       const target = assets[Math.floor(Math.random() * assets.length)];
       const poolKey = (target.sector === '코인' || target.sector === '가상자산') ? 'coin' : (target.sector === 'ETF' ? 'etf' : 'stock');
-      const pool = (isTW() && TW_RUMOR_POOL_BY_SECTOR[poolKey]) ? TW_RUMOR_POOL_BY_SECTOR[poolKey] : RUMOR_POOL_BY_SECTOR[poolKey];
+      const isBear = Math.random() < 0.38; // v4.2.7: 악재 찌라시 세트 추가 (호재 62% · 악재 38%)
+      const bullPool = (isTW() && TW_RUMOR_POOL_BY_SECTOR[poolKey]) ? TW_RUMOR_POOL_BY_SECTOR[poolKey] : RUMOR_POOL_BY_SECTOR[poolKey];
+      const bearPool = (isTW() && TW_RUMOR_BEAR_POOL_BY_SECTOR[poolKey]) ? TW_RUMOR_BEAR_POOL_BY_SECTOR[poolKey] : RUMOR_BEAR_POOL_BY_SECTOR[poolKey];
+      const pool = isBear ? bearPool : bullPool;
       const tpl = pool[Math.floor(Math.random() * pool.length)];
       const headline = tpl.replace('{N}', target.name);
       state.rumor = {
         aid: target.aid,
         name: target.name,
         headline,
+        bear: isBear,
         turnsLeft: 2 + Math.floor(Math.random() * 4), // 2~5턴 유동!
         isReal: Math.random() < Math.min(0.95, 0.7 + (getChar().rumorBonus || 0))
       };
-      addLog(`🤫 [여의도 찌라시] ${headline}`);
+      addLog(isBear ? `🤫 [여의도 찌라시 · 악재] ${headline}` : `🤫 [여의도 찌라시] ${headline}`);
       openEventCard({
         theme: 'theme-rumor',
         num: '?',
-        ribbon: '여의도 찌라시 · 미확인',
+        ribbon: isBear
+          ? (isTW() ? '市場小道消息 · 利空未確認' : '여의도 찌라시 · 악재 미확인')
+          : '여의도 찌라시 · 미확인',
         stamp: isTW() ? '🤫 [機密] 市場小道消息' : '🤫 [극비] 여의도 찌라시',
         emoji: '🤫',
-        title: `${target.name} 소문 입수!`,
+        title: isBear
+          ? (isTW() ? `${target.name} 利空傳聞入手！` : `${target.name} 악재성 소문 입수!`)
+          : `${target.name} 소문 입수!`,
         hero: headline,
-        desc: '진위 확인 중...',
-        tip: '언제 공식 발표가 날지는 아무도 몰라!'
+        desc: isBear
+          ? (isTW() ? '真偽查證中…利空擴散憂慮！' : '진위 확인 중… 악재 확산 우려!')
+          : '진위 확인 중...',
+        tip: isBear
+          ? (isTW() ? '別因利空小道消息恐慌殺低！' : '악재 찌라시 공포 매도는 금물!')
+          : '언제 공식 발표가 날지는 아무도 몰라!'
       });
     }
   }
@@ -7068,7 +7236,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const nm = tile.name;
       let stockMsg = '';
       if (state.rumor && state.rumor.aid === tile.aid) {
-        stockMsg = isTW() ? `🚨 內湖緊急！${nm} 出現可疑籌碼・傳聞…` : `🚨 여의도 긴급! ${nm} 수상한 물량·소문 포착 중…`;
+        stockMsg = state.rumor.bear
+          ? (isTW() ? `🚨 內湖緊急！${nm} 利空傳聞擴散中…` : `🚨 여의도 긴급! ${nm} 악재성 소문 확산 중…`)
+          : (isTW() ? `🚨 內湖緊急！${nm} 出現可疑籌碼・傳聞…` : `🚨 여의도 긴급! ${nm} 수상한 물량·소문 포착 중…`);
       } else if (dev >= 0.10) {
         const bullLines = [
           `옆자리 대리도 ${nm} 풀매수… '이번엔 진짜 다르다'`,
@@ -7773,7 +7943,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         title: '해외출장 티켓 획득!',
         hero: '원하는 칸 직행!',
         desc: '항공료 20만 원을 내고 보드판에서 반짝이는 칸으로 바로 이동할 수 있어요.',
-        extra: '비행 중에는 출발 칸을 지나도 투자금·보상은 지급되지 않아요!',
+        extra: '비행 중에는 출발 칸을 지나도 투자금만 지급되고 1+1 아이템은 지급되지 않아요!',
         tip: '기회는 발로 뛰는 투자자의 것!',
         btnText: '출장지 선택하기',
         onClose: () => openTripModal()
@@ -9364,9 +9534,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         msg = NR[bestSec][pickIdx % NR[bestSec].length];
       }
       if (state.rumor && state.rumor.name) {
-        msg = isTW()
-          ? `內湖：${state.rumor.name} 出現可疑動向！   ·   ${msg}`
-          : `여의도: ${state.rumor.name} 수상한 움직임 포착!   ·   ${msg}`;
+        msg = state.rumor.bear
+          ? (isTW() ? `內湖：${state.rumor.name} 利空傳聞擴散！   ·   ${msg}` : `여의도: ${state.rumor.name} 악재성 소문 확산!   ·   ${msg}`)
+          : (isTW() ? `內湖：${state.rumor.name} 出現可疑動向！   ·   ${msg}` : `여의도: ${state.rumor.name} 수상한 움직임 포착!   ·   ${msg}`);
       }
       if (mqTrack.dataset.msg !== msg) {
         mqTrack.dataset.msg = msg;
@@ -9778,7 +9948,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           <span class="muted" style="color:rgba(241,245,249,0.88) !important;">시작 대비 ${baseCh >= 0 ? '+' : ''}${baseCh.toFixed(1)}%</span>
         </div>
         ${(state.rumor && state.rumor.aid === t.aid) ? `<div style="margin:6px 0 8px;padding:9px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(88,28,135,0.94),rgba(46,16,101,0.96));border:1.5px solid #fde047;box-shadow:0 0 14px rgba(192,132,252,0.45),inset 0 1px 0 rgba(255,255,255,0.18);color:#fefce8;font-size:12.5px;font-weight:700;line-height:1.42;">
-          <div style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;color:#451a03;background:linear-gradient(90deg,#fde047,#facc15);padding:2px 7px;border-radius:999px;margin-bottom:5px;">🤫 여의도 찌라시 · 미확인</div><br>${state.rumor.headline}
+          <div style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;color:#451a03;background:linear-gradient(90deg,#fde047,#facc15);padding:2px 7px;border-radius:999px;margin-bottom:5px;">🤫 ${isTW() ? (state.rumor.bear ? '市場小道消息 · 利空未確認' : '市場小道消息 · 未確認') : (state.rumor.bear ? '여의도 찌라시 · 악재 미확인' : '여의도 찌라시 · 미확인')}</div><br>${state.rumor.headline}
         </div>` : ''}
         ${renderSparkline(t.aid, state.base[t.aid], p)}
         <div class="muted" style="margin-top:4px;">
@@ -11266,7 +11436,10 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
 
   function renderAccountPanelHtml() {
     const u = fbState.user;
-    const statusLine = fbState.notice
+    // v4.2.7: 로그인 완료 상태에서는 이름·이메일·UID 등 계정 정보 줄(#acct-info)을 표시하지 않고,
+    //   '로그인 완료! 랭킹을 불러오는 중...' 같은 일시 상태 문구도 오류(err)일 때만 노출 →
+    //   [🔄 랭킹 새로고침] [🚪 로그아웃] [🗑️ 계정·랭킹 삭제] 3버튼 1줄 바만 깔끔하게! (Play 계정 삭제 정책 유지)
+    const statusLine = fbState.notice && (!u || fbState.noticeKind === 'err')
       ? `<div class="acct-status ${fbState.noticeKind === 'err' ? 'err' : (fbState.noticeKind === 'ok' ? 'ok' : '')}">${escHtml(fbState.notice)}</div>`
       : '';
     // v4.2.5 (방법 B): 3줄 노란 설명 박스 삭제 → 미로그인 시 초슬림 1줄 로그인 버튼만 노출
@@ -11282,10 +11455,6 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         <button class="acct-slim-btn" id="acct-signin-btn" type="button" disabled style="display:none">${TXT('🏆 구글 로그인하고 랭킹 등록', '🏆 Google 登入並登錄排行榜')}</button>
       </div>
       <div class="acct-panel" id="acct-panel">
-        <div class="acct-info">
-          <span>✅ ${escHtml(displayNameOf(u))} <span class="acct-email">· ${TXT('구글 계정 연동됨', '已連結 Google 帳號')}</span></span>
-          <span class="acct-email">${escHtml(maskEmail(u.email))} · UID ${escHtml(String(u.uid || '').slice(0, 6))}…</span>
-        </div>
         <div class="acct-actions">
           <button class="acct-btn" id="acct-refresh-btn" type="button" ${(fbState.busy || fbState.syncing) ? 'disabled' : ''}>${(fbState.busy || fbState.syncing) ? TXT('새로고침 중...', '重新整理中...') : TXT('🔄 랭킹 새로고침', '🔄 重新整理排行榜')}</button>
           <button class="acct-btn" id="acct-signout-btn" type="button" ${fbState.busy ? 'disabled' : ''}>${TXT('🚪 로그아웃', '🚪 登出')}</button>
@@ -11406,13 +11575,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   // · Firestore app_config/version 문서 1회 읽기: { minVersionCode: number, minVersionName?: string, storeUrl?: string }
   // · '네이티브 앱'에서 현재 versionCode < minVersionCode 일 때만 전체 화면 차단 모달 + Google Play 업데이트 버튼.
   // · 오프라인 · 웹/미니앱 · 문서 없음 · 권한 오류(catch) 어느 경우에도 절대 차단하지 않는다(fail-open).
-  const APP_VERSION_CODE = 11;
-  const APP_VERSION_NAME = '4.2.6';
+  const APP_VERSION_CODE = 12;
+  const APP_VERSION_NAME = '4.2.7';
   const APP_UPDATE_STORE_URL = 'https://play.google.com/store/apps/details?id=com.investmarble.app';
   const FORCE_UPDATE_CHECK_TIMEOUT_MS = 6000;
   const fuState = { checked: false, blocked: false, minVersionCode: null, minVersionName: '', currentVersionCode: null };
 
-  // 현재 앱 versionCode — 네이티브 AndroidApp 브리지(패키지 매니저 값) 우선, 없으면 빌드 상수(11).
+  // 현재 앱 versionCode — 네이티브 AndroidApp 브리지(패키지 매니저 값) 우선, 없으면 빌드 상수(12).
   function getCurrentVersionCode() {
     try {
       const br = window.AndroidApp;
@@ -11697,9 +11866,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         setTimeout(() => {
           // v4.2.6: 해외출장 이동 직후 주사위 지정권 3턴 쿨타임 (지정권 사용 직후와 동일 기준)
           state.dicePickCooldown = Math.max(state.dicePickCooldown || 0, 3);
-          // v4.2.6: 비행 중 출발(0) 칸을 건너뛸 때는 출발 통과 투자금도, 출발지 1+1(주사위 지정권) 보상도 모두 지급하지 않는다.
+          // v4.2.7: 비행 중 출발(0) 칸을 건너뛰면 투자금(getTurnSalary)만 입금 + showCashFloat + 1줄 로그!
+          //   showPaydayPopup(출발지 1+1 아이템 광고 보상)은 계속 미표시 → 무한 주사위 지정권 꼼수 차단 유지!
           if (passedStart) {
-            addLog('✈️ 비행 중 출발 칸 통과! 투자금·보상 없음');
+            const tripSal = getTurnSalary();
+            state.cash += tripSal;
+            addLog(`✈️ 비행 중 출발 통과! 투자금 +${fmtShort(tripSal)}원 입금`);
+            showCashFloat(`+${fmtShort(tripSal)}`, 'plus', 150);
           }
           playLandSfx(dest);
           handleLanding(dest, 0);
@@ -13338,7 +13511,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2027 투자마블 · v4.2.6. All rights reserved.': '© 2027 投資大富翁 · v4.2.6. All rights reserved.',
+    '© 2027 투자마블 · v4.2.7. All rights reserved.': '© 2027 投資大富翁 · v4.2.7. All rights reserved.',
     '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
     '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
@@ -13665,7 +13838,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '해외출장 티켓 획득!': '獲得海外出差機票！',
     '원하는 칸 직행!': '直達想要的格子！',
     '항공료 20만 원을 내고 보드판에서 반짝이는 칸으로 바로 이동할 수 있어요.': '支付機票 NT$5,000，就能直接前往棋盤上閃亮的格子。',
-    '비행 중에는 출발 칸을 지나도 투자금·보상은 지급되지 않아요!': '飛行途中即使經過起點，也不會發放投資金・獎勵！',
+    '비행 중에는 출발 칸을 지나도 투자금만 지급되고 1+1 아이템은 지급되지 않아요!': '飛行途中經過起點時，只發放投資金，1+1 道具不會發放！',
+    // ---- v4.2.7: 악재 찌라시·악재 뉴스 ----
+    '공식 공시 · 악재 확정!': '正式公告・利空確定！',
+    '매도 물량이 한꺼번에 쏟아지고 있어요.': '賣壓正一口氣湧出。',
+    '악재는 확인된 뒤에 팔아도 늦지 않다!': '利空確認後再賣也不遲！',
+    '공포에 던진 주식을 다시 담을 기회는 없다!': '恐慌時殺低的股票，往往回不去了！',
+    '여의도 찌라시 · 악재 미확인': '市場小道消息・利空未確認',
     '기회는 발로 뛰는 투자자의 것!': '機會屬於行動派投資人！',
     '출장지 선택하기': '選擇出差地點',
     '정기 세금정산!': '定期稅金結算！',
@@ -13818,7 +13997,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['🎲 주사위 지정권 사용! [{0}] 확정 굴림 (남은 지정권 {1}장)', '🎲 使用指定骰子！固定擲出 [{0}] 點（剩餘指定券 {1}張）'],
     ['🛡️ 면제 방패 ({0}장 보유)', '🛡️ 豁免護盾（持有 {0}張）'],
     ['✈️ 해외출장 출발! 항공료 -20만 원 → {0} 이동 중...', '✈️ 海外出差出發！機票 -NT$5,000 → 正在前往 {0}…'],
-    ['✈️ 비행 중 출발 칸 통과! 투자금·보상 없음', '✈️ 飛行途中經過起點！無投資金・獎勵'],
+    ['✈️ 비행 중 출발 통과! 투자금 +{0}원 입금', '✈️ 飛行途中經過起點！投資金 +{0} 入帳'],
+    // v4.2.7: 악재 찌라시 확정/해소 · 악재 찌라시 등장
+    ['📉 [악재 현실화!] {0} 악재 공시 확정! -18% 추가 급락!', '📉 [利空成真！] {0} 利空公告確定！-18% 續殺！'],
+    ['{0} 악재가 현실로!', '{0} 利空成真！'],
+    ['{0} -18% 급락!', '{0} -18% 暴跌！'],
+    ['🚀 [사실무근 해명!] {0} 악재 찌라시 부인 공시! +12% 급반등!', '🚀 [澄清為假！] {0} 否認利空傳聞公告！+12% 強彈！'],
+    ['{0} 악재는 루머였다!', '{0} 利空只是謠言！'],
+    ['{0} +12% 급반등!', '{0} +12% 強彈！'],
+    ['🤫 [여의도 찌라시 · 악재] {0}', '🤫 [內湖小道消息 · 利空] {0}'],
     ['출발·투자금 도착! 투자금 +{0} 지원!', '起點·投資金抵達！投資金 +{0} 入帳！'],
     ['매수 가능 {0}원 · 최대 {1}{2}', '可買 {0} · 最多 {1}{2}'],
     ['{0} {1} 최종 확인', '{0} {1}最後確認'],
