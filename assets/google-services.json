@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "292565307869",
+    "project_id": "investmarble",
+    "storage_bucket": "investmarble.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292565307869:android:184148e8f85f6fcd3f2634",
+        "android_client_info": {
+          "package_name": "com.investmarble.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "292565307869-vo72nbhv16cqk4ed5dhv06jgnpo3hi33.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.investmarble.app",
+            "certificate_hash": "dab8eedf5929c7b8e1cf023f0ad11ca6df28a3f0"
+          }
+        },
+        {
+          "client_id": "292565307869-1jbf59clque9o2uid66bp6notipp8b4i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcyp-vsGHFAg2rTFzk1lrc68um0WSCeag"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "292565307869-1jbf59clque9o2uid66bp6notipp8b4i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

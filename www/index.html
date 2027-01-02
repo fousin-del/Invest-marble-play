@@ -4914,6 +4914,56 @@
   .rkf-close { border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(15, 23, 42, 0.62); color: #f8fafc; }
   .rkf-home { border: 1px solid rgba(125, 211, 252, 0.65); background: linear-gradient(180deg, rgba(14, 116, 144, 0.92) 0%, rgba(8, 51, 68, 0.95) 100%); color: #e0f2fe; }
   .rkf-retry { flex: 1.15; border: 1px solid #fef08a; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; box-shadow: 0 3px 0 #92400e; }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v4.2.5 — ① 랭킹창 구글 로그인 배너 초슬림화(방법 B) ② 구버전 강제 업데이트 가드
+     ═══════════════════════════════════════════════════════════════════ */
+  /* ① 초슬림 1줄 로그인 버튼 — 미로그인 시에만 표시, 로그인 완료면 display:none */
+  .acct-slim { padding: 0; }
+  .acct-slim-btn {
+    width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 34px; padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(250, 204, 21, 0.62);
+    background: linear-gradient(180deg, rgba(253, 224, 71, 0.2) 0%, rgba(245, 158, 11, 0.14) 100%);
+    color: #fef08a;
+    font-size: 12px; font-weight: 800; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .acct-slim-btn:active { transform: scale(0.98); }
+  .acct-slim-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .rk-acct .acct-slim + .acct-status { margin-top: 5px; }
+
+  /* ② 구버전 강제 업데이트 가드 — 네이티브 + minVersionCode 조건에서만 display:flex 로 차단 */
+  #force-update-modal {
+    position: fixed; inset: 0; z-index: 2147483000;
+    display: none; align-items: center; justify-content: center;
+    padding: calc(env(safe-area-inset-top, 12px) + 18px) 20px calc(env(safe-area-inset-bottom, 12px) + 18px);
+    background: rgba(3, 12, 8, 0.97);
+  }
+  #force-update-modal .fu-box {
+    width: 100%; max-width: 340px;
+    padding: 26px 20px 22px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(253, 224, 71, 0.78);
+    background: linear-gradient(180deg, #0b3d24 0%, #05200f 100%);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    text-align: center;
+  }
+  #force-update-modal .fu-icon { font-size: 42px; line-height: 1; margin-bottom: 10px; }
+  #force-update-modal .fu-title { font-size: 17px; font-weight: 900; color: #fef08a; line-height: 1.35; word-break: keep-all; }
+  #force-update-modal .fu-desc { font-size: 12.5px; color: #d1fae5; margin-top: 8px; line-height: 1.45; word-break: keep-all; }
+  #force-update-modal .fu-desc:empty { display: none; }
+  #force-update-modal .fu-btn {
+    display: block; margin-top: 18px; padding: 14px 16px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #451a03; font-size: 15px; font-weight: 900; text-decoration: none;
+    box-shadow: 0 4px 0 #b45309;
+  }
+  #force-update-modal .fu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b45309; }
 </style>
 </head>
 <body>
@@ -5010,7 +5060,7 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2027 투자마블 · v4.2.4. All rights reserved.<br>
+    © 2027 투자마블 · v4.2.5. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
@@ -5517,7 +5567,7 @@
   <div class="nick-box">
     <div style="font-size:18px;font-weight:900;color:#fde047;">🪪 내 아이디(닉네임) 설정</div>
     <div style="font-size:12px;color:#d1fae5;margin-top:6px;">랭킹 보드와 상단에 표시되는 이름이에요</div>
-    <input class="nick-input" id="nick-input" type="text" maxlength="6" placeholder="2~6자 입력 (예: 워런재성)">
+    <input class="nick-input" id="nick-input" type="text" maxlength="6" placeholder="2~6자 입력 (예: 워런개미)">
     <div class="nick-err" id="nick-err"></div>
     <button class="nick-save" id="nick-save-btn" type="button">완료하고 시작</button>
     <button class="nick-cancel" id="nick-cancel-btn" type="button">닫기</button>
@@ -5661,6 +5711,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore-compat.js"></script>
+<!-- v4.2.5: 실시간 접속자 수집(firebase.analytics · measurementId G-LQ69SC9ML6). 로드 실패/오프라인이어도 게임은 그대로 동작 -->
+<script defer src="https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics-compat.js"></script>
 <script>
 (() => {
   // ===== v3.1: KR / TW 지역 감지 & 수동 전환 =====
@@ -5679,14 +5731,7 @@
   const SAVE_KEY = isTW() ? 'dice_asset_board_v2_tw' : 'dice_asset_board_v2'; // 기존 v2 저장(현금/대출/보유종목 aid) 그대로 보존
   const CHALLENGE_MAX_TURNS = 300;
   const C100_BEST_KEY = isTW() ? 'invest_marble_c300_best_tw' : 'invest_marble_c300_best';
-  const C100_RIVALS = [
-    { name: '여의도단타왕', tag: '300턴 기록', net: 22800000, charId: 'choi' },
-    { name: '판교개미', tag: '300턴 기록', net: 17400000, charId: 'park' },
-    { name: '주식왕김대리', tag: '300턴 기록', net: 13200000, charId: 'lee' },
-    { name: '월급루팡', tag: '300턴 기록', net: 9600000, charId: 'kim' },
-    { name: '존버장인', tag: '300턴 기록', net: 6400000, charId: 'jo' },
-    { name: '주린이버디', tag: '300턴 기록', net: 3500000, charId: 'han' }
-  ];
+  const C100_RIVALS = [];
   let rankViewMode = 'endless';
   let splashMode = 'endless';
   function getC100Best() {
@@ -8808,14 +8853,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     return state.cash + inv.val - state.debt;
   }
 
-  const RIVALS = [
-    { name: '워런할배', tag: 'ETF·배당 장인', net: 150000000, charId: 'jo' },
-    { name: '반도체대장', tag: '삼전·닉스·엔비', net: 82000000, charId: 'lee' },
-    { name: '알트불나방', tag: '가상자산 올인러', net: 48000000, charId: 'choi' },
-    { name: 'SCHD수호자', tag: '월급·배당 복리', net: 26000000, charId: 'kim' },
-    { name: '단타직장인', tag: '출퇴근 매매', net: 12000000, charId: 'park' },
-    { name: '주린이민수', tag: '시드 모으는 중', net: 3500000, charId: 'han' }
-  ];
+  const RIVALS = [];
 
   function getNickname() {
     try { return (localStorage.getItem('invest_marble_nickname') || '').trim(); } catch (e) { return ''; }
@@ -9391,10 +9429,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   let __tileEls = null;
   let __tokenEl = null;
 
-  // v4.1.20: 폰(≤599px) 좁은 타일에서 5글자 종목명(두산에너빌·코스피200 등)이 좌우로 잘리지 않도록 자동 축소 + 좌우 여백 확보
+  // v4.1.20 → v4.2.5: 폰(≤599px)뿐 아니라 태블릿(은서 태블릿 실측 '두산에너빌' 좌우 테두리 침범)에서도
+  //   긴 종목명(5글자 이상 · 두산에너빌·코스피200 등)이 타일 좌우 테두리 안쪽에 여유 있게 안착하도록
+  //   실제 렌더 폭을 재서 0.2px씩 자동 축소한다. KR·TW 20종목 전부 공통(짧은 이름은 그대로).
   function fitTileNames() {
     if (!__tileEls) return;
-    const phone = (typeof window.matchMedia === 'function') ? window.matchMedia('(max-width: 599px)').matches : (window.innerWidth < 600);
     TILES.forEach(t => {
       if (t.type !== 'asset') return;
       const el = __tileEls[t.pos];
@@ -9403,15 +9442,22 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       nm.style.fontSize = '';
       nm.style.letterSpacing = '';
       nm.classList.remove('tname-fit');
-      if (!phone) return;
-      if (String(t.name || '').length < 5) return;
+      const elW = el.clientWidth;
+      if (!(elW > 0)) return;
       const ecs = getComputedStyle(el);
-      const avail = el.clientWidth - parseFloat(ecs.paddingLeft) - parseFloat(ecs.paddingRight);
+      const padL = parseFloat(ecs.paddingLeft) || 0;
+      const padR = parseFloat(ecs.paddingRight) || 0;
+      const avail = elW - padL - padR;
       if (!(avail > 0)) return;
+      // 타일 좌우 테두리 안쪽으로 최소 여유(폰 0.8px · 태블릿 1.6px)를 남긴다.
+      const margin = (elW < 120) ? 0.8 : 1.6;
+      const isLong = String(t.name || '').length >= 5;
+      // 긴 이름(5자+)은 글자 폭 자체가 타일을 넘기 쉬우므로 여유를 2배로 두고 먼저 들어가게 한다.
+      const limit = avail - (isLong ? margin * 2 : margin);
       let fs = parseFloat(getComputedStyle(nm).fontSize) || 9;
+      const minFs = (elW < 120) ? 6.2 : 8.2;
       let guard = 0;
-      // 타일 안 좌우 여백을 남기고 들어갈 때까지 0.2px씩 미세 축소 (최소 6.2px)
-      while (nm.scrollWidth > avail - 1.2 && fs > 6.2 && guard < 30) {
+      while (nm.scrollWidth > limit && fs > minFs && guard < 60) {
         fs -= 0.2; guard++;
         nm.style.fontSize = fs.toFixed(2) + 'px';
       }
@@ -10619,11 +10665,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   //     · 300 보드    = 최고 300턴 기록(getC100Best) 또는 진행 중 순자산 중 큰 값
   //     · 절대 다른 지역·다른 모드 유저를 한 보드에 섞지 않는다. 보안 규칙: play-launch-prep/FIRESTORE_RULES.txt
   // · 쓰기 절약(무료 티어): 동기화는 ① 로그인 직후 ② '랭킹 새로고침' 수동 ③ 로그인 중 최대 3턴에 1회 자동.
-  // · 네이티브 WebView 주의: Google OAuth 는 임베디드 WebView 를 차단("disallowed_useragent")하므로
-  //   Capacitor Android WebView 안에서는 signInWithRedirect 가 막힐 수 있다. Play 배포 빌드에서 구글
-  //   로그인을 확실히 쓰려면 @capacitor-firebase/authentication 같은 네이티브 Google 로그인 플러그인을
-  //   추가하고 startGoogleSignIn() 의 '네이티브 분기'만 그 플러그인 호출로 바꾸면 된다
-  //   (Android OAuth 클라이언트: 패키지 com.investmarble.app + 서명 SHA-1, Firebase 콘솔 승인 도메인 등록).
+  // · v4.2.5: 네이티브 Android Google 로그인 — Capacitor WebView 는 Google OAuth 를 차단("disallowed_useragent")하므로
+  //   @capacitor-firebase/authentication 플러그인의 signInWithGoogle() 로 네이티브 계정을 고르고, 돌려받은
+  //   credential.idToken 으로 웹 SDK signInWithCredential() 를 호출해 Firestore 랭킹에 그대로 쓴다.
+  //   (android/app/google-services.json + google-services Gradle 플러그인 + variables.gradle rgcfaIncludeGoogle=true)
+  // · v4.2.5: 플러그인이 없으면(웹·미니앱·플러그인 미포함 빌드) 기존 웹 signInWithPopup 경로 / '준비 중' 안내로 안전 폴백.
   const FIREBASE_CONFIG = {
     apiKey: 'AIzaSyAxgqfaiMpB7DIPeFa81ANZvK6RDcDTwqw',
     authDomain: 'investmarble.firebaseapp.com',
@@ -11023,6 +11069,19 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     }
   }
 
+  // v4.2.5: Capacitor 네이티브(Android)에서 @capacitor-firebase/authentication 플러그인을 돌려준다.
+  //   Capacitor Android 는 등록된 네이티브 플러그인을 window.Capacitor.Plugins["FirebaseAuthentication"] 로 노출한다.
+  //   웹·미니앱이거나 플러그인이 없는 빌드면 null → 기존 웹/안내 경로로 안전 폴백.
+  function getNativeFirebaseAuth() {
+    try {
+      const cap = window.Capacitor;
+      if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return null;
+      const fa = (cap.Plugins && cap.Plugins.FirebaseAuthentication) ? cap.Plugins.FirebaseAuthentication : null;
+      if (fa && typeof fa.signInWithGoogle === 'function') return fa;
+    } catch (e) {}
+    return null;
+  }
+
   async function startGoogleSignIn() {
     if (fbState.busy) return;
     fbState.busy = true;
@@ -11040,18 +11099,12 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const provider = new fb.auth.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
       if (isNativeApp()) {
-        // v4.1.7: Capacitor Android WebView 는 Google OAuth 를 차단(disallowed_useragent)한다.
-        //   WebView 를 구글 오류 페이지로 보내지 않고, 게스트 플레이(로컬 랭킹)는 그대로 동작하게 안내만 한다.
-        // v4.1.9: 네이티브 Google 로그인은 '준비된 빌드'에서만 켜지도록 가드 분기로 연결해 둔다.
-        //   요건: ① npm i @capacitor-firebase/authentication (+ firebase)
-        //         ② Firebase 콘솔 → 프로젝트 investmarble → Android 앱 추가(패키지 com.investmarble.app,
-        //            업로드 키 SHA-1 + Play 앱 서명 키 SHA-1) → android/app/google-services.json + google-services Gradle 플러그인
-        //         ③ variables.gradle 에 rgcfaIncludeGoogle = true
-        //   위가 하나라도 없으면 Capacitor.Plugins.FirebaseAuthentication 이 없어 아래 가드는 통과하고
-        //   '준비 중' 안내만 표시된다(크래시 0). v4.1.9 APK 는 플러그인/설정 없이 빌드된다.
-        const capPlugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
-        const NativeFA = capPlugins && capPlugins.FirebaseAuthentication;
-        if (NativeFA && typeof NativeFA.signInWithGoogle === 'function') {
+        // v4.2.5: Capacitor Android WebView 는 Google OAuth 를 차단(disallowed_useragent)하므로
+        //   네이티브 플러그인(@capacitor-firebase/authentication)으로 구글 계정을 고르고 ID 토큰을 받아
+        //   웹 SDK signInWithCredential() 로 로그인한다(같은 uid 로 Firestore 랭킹 저장).
+        //   플러그인이 없는 빌드에서는 아래 가드를 통과해 '준비 중' 안내만 표시(크래시 0).
+        const NativeFA = getNativeFirebaseAuth();
+        if (NativeFA) {
           try {
             const nres = await NativeFA.signInWithGoogle();
             const idToken = nres && nres.credential && nres.credential.idToken;
@@ -11104,6 +11157,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     refreshRankingUi();
     try {
       await fb.auth().signOut();
+      // v4.2.5: 네이티브 Firebase Auth 세션도 함께 로그아웃(플러그인 없는 빌드·웹은 조용히 통과)
+      const NativeFA = getNativeFirebaseAuth();
+      if (NativeFA && typeof NativeFA.signOut === 'function') {
+        try { await NativeFA.signOut(); } catch (e) { console.warn('[Firebase] native sign-out failed', e); }
+      }
     } catch (err) {
       console.warn('[Firebase] sign-out failed', err);
       fbState.notice = TXT('로그아웃 실패: ', '登出失敗：') + describeFirebaseError(err);
@@ -11194,20 +11252,18 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const statusLine = fbState.notice
       ? `<div class="acct-status ${fbState.noticeKind === 'err' ? 'err' : (fbState.noticeKind === 'ok' ? 'ok' : '')}">${escHtml(fbState.notice)}</div>`
       : '';
+    // v4.2.5 (방법 B): 3줄 노란 설명 박스 삭제 → 미로그인 시 초슬림 1줄 로그인 버튼만 노출
     if (!u) {
       return `
-        <div class="acct-panel" id="acct-panel">
-          <div class="acct-info">
-            <span>${TXT('🔓 구글 로그인 전 · 랭킹은 기기 내 라이벌 기준이에요', '🔓 未登入 Google · 排行榜以裝置內對手為準')}</span>
-            <span class="acct-email">${TXT('로그인은 선택이에요. 로그인하지 않아도 게임과 로컬 랭킹은 그대로 동작해요. 로그인하면 지역·모드별 글로벌 랭킹에 기록돼요.', '登入是選擇性的。不登入也能正常遊玩與查看本機排行榜；登入後紀錄會登上各地區·模式的全球排行榜。')}</span>
-          </div>
-          <div class="acct-actions">
-            <button class="acct-btn primary" id="acct-signin-btn" type="button" ${fbState.busy ? 'disabled' : ''}>${fbState.busy ? TXT('로그인 준비 중...', '登入準備中...') : TXT('🔐 구글 계정으로 랭킹 연동', '🔐 用 Google 帳號連結排行榜')}</button>
-          </div>
-          ${statusLine}
-        </div>`;
+        <div class="acct-slim" id="acct-slim">
+          <button class="acct-slim-btn" id="acct-signin-btn" type="button" ${fbState.busy ? 'disabled' : ''}>${fbState.busy ? TXT('로그인 준비 중...', '登入準備中...') : TXT('🏆 구글 로그인하고 랭킹 등록', '🏆 Google 登入並登錄排行榜')}</button>
+        </div>
+        ${statusLine}`;
     }
     return `
+      <div class="acct-slim" id="acct-slim" style="display:none" aria-hidden="true">
+        <button class="acct-slim-btn" id="acct-signin-btn" type="button" disabled style="display:none">${TXT('🏆 구글 로그인하고 랭킹 등록', '🏆 Google 登入並登錄排行榜')}</button>
+      </div>
       <div class="acct-panel" id="acct-panel">
         <div class="acct-info">
           <span>✅ ${escHtml(displayNameOf(u))} <span class="acct-email">· ${TXT('구글 계정 연동됨', '已連結 Google 帳號')}</span></span>
@@ -11224,7 +11280,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
 
   function bindRankPanelEvents(card) {
     const signin = card.querySelector('#acct-signin-btn');
-    if (signin) signin.onclick = () => startGoogleSignIn();
+    if (signin && !fbState.user) signin.onclick = () => startGoogleSignIn(); // v4.2.5: 로그인 완료 시 숨긴 버튼은 바인딩하지 않음
     const refresh = card.querySelector('#acct-refresh-btn');
     if (refresh) refresh.onclick = () => handleManualRankRefresh();
     const signout = card.querySelector('#acct-signout-btn');
@@ -11276,6 +11332,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         return;
       }
       subscribeAuth(fb);
+      initFirebaseAnalytics(fb); // v4.2.5: 실시간 접속자 수집(measurementId G-LQ69SC9ML6) — 실패해도 조용히 통과
       // 리다이렉트 로그인(네이티브 WebView/팝업 차단 폴백)으로 돌아온 경우 결과 확인
       try {
         fb.auth().getRedirectResult().then((res) => {
@@ -11294,6 +11351,122 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         });
       } catch (e) {}
     }).catch(() => {});
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // v4.2.5: 실시간 접속자 수집 — Firebase Analytics (measurementId G-LQ69SC9ML6)
+  // ───────────────────────────────────────────────────────────────────────────
+  // · firebase-analytics-compat.js 를 defer 로 추가 로드한 뒤, firebase.analytics 가 함수일 때만 조용히 초기화한다.
+  // · 웹/미니앱 CDN 차단 · 오프라인 · 측정 ID 없음 · 초기화 예외 등 어떤 경우에도 게임을 멈추지 않는다.
+  let analyticsReady = false;
+  function initFirebaseAnalytics(fb) {
+    try {
+      const F = fb || getFirebaseSdk();
+      if (!F || typeof F.analytics !== 'function') return false;
+      const inst = F.analytics();
+      if (!inst) return false;
+      analyticsReady = true;
+      try { if (typeof inst.setAnalyticsCollectionEnabled === 'function') inst.setAnalyticsCollectionEnabled(true); } catch (e) {}
+      try {
+        if (typeof inst.logEvent === 'function') inst.logEvent('app_open', {
+          platform: isNativeApp() ? 'android' : 'web',
+          region: currentRegionCode(),
+          app_version: APP_VERSION_NAME
+        });
+      } catch (e) {}
+      return true;
+    } catch (e) {
+      console.warn('[Analytics] skipped', e);
+      return false;
+    }
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // v4.2.5: 구버전 강제 업데이트 가드 (fail-open)
+  // ───────────────────────────────────────────────────────────────────────────
+  // · Firestore app_config/version 문서 1회 읽기: { minVersionCode: number, minVersionName?: string, storeUrl?: string }
+  // · '네이티브 앱'에서 현재 versionCode < minVersionCode 일 때만 전체 화면 차단 모달 + Google Play 업데이트 버튼.
+  // · 오프라인 · 웹/미니앱 · 문서 없음 · 권한 오류(catch) 어느 경우에도 절대 차단하지 않는다(fail-open).
+  const APP_VERSION_CODE = 10;
+  const APP_VERSION_NAME = '4.2.5';
+  const APP_UPDATE_STORE_URL = 'https://play.google.com/store/apps/details?id=com.investmarble.app';
+  const FORCE_UPDATE_CHECK_TIMEOUT_MS = 6000;
+  const fuState = { checked: false, blocked: false, minVersionCode: null, minVersionName: '', currentVersionCode: null };
+
+  // 현재 앱 versionCode — 네이티브 AndroidApp 브리지(패키지 매니저 값) 우선, 없으면 빌드 상수(10).
+  function getCurrentVersionCode() {
+    try {
+      const br = window.AndroidApp;
+      if (br && typeof br.getVersionCode === 'function') {
+        const v = Number(br.getVersionCode());
+        if (isFinite(v) && v > 0) return v;
+      }
+    } catch (e) {}
+    return APP_VERSION_CODE;
+  }
+
+  function showForceUpdateModal(info) {
+    const modal = document.getElementById('force-update-modal');
+    if (!modal) return false;
+    const tw = isTW();
+    const titleEl = document.getElementById('fu-title');
+    const descEl = document.getElementById('fu-desc');
+    const btn = document.getElementById('fu-update-btn');
+    if (titleEl) titleEl.textContent = TXT('최신 버전으로 업데이트 후 플레이할 수 있어요!', '請更新至最新版本後繼續遊玩！');
+    const minName = info && info.minVersionName ? String(info.minVersionName) : '';
+    if (descEl) descEl.textContent = minName
+      ? TXT(`새 버전 v${minName}이 출시됐어요. 업데이트하면 바로 이어서 플레이할 수 있어요.`, `新版本 v${minName} 已發布，更新後即可繼續遊玩。`)
+      : '';
+    let url = APP_UPDATE_STORE_URL;
+    if (info && typeof info.storeUrl === 'string' && /^https:\/\//i.test(info.storeUrl)) url = info.storeUrl;
+    if (btn) { btn.textContent = tw ? 'Google Play 更新' : 'Google Play 업데이트'; btn.setAttribute('href', url); }
+    modal.style.display = 'flex';
+    fuState.blocked = true;
+    return true;
+  }
+
+  function hideForceUpdateModal() {
+    const modal = document.getElementById('force-update-modal');
+    if (modal) modal.style.display = 'none';
+    fuState.blocked = false;
+  }
+
+  // app_config/version 1회 읽기 — 네이티브가 아니면 즉시 통과(fail-open).
+  function checkForcedUpdate() {
+    if (fuState.checked) return Promise.resolve(false);
+    fuState.checked = true;
+    if (!isNativeApp()) return Promise.resolve(false);
+    fuState.currentVersionCode = getCurrentVersionCode();
+    return whenFirebaseLoaded(RANKING_SDK_WAIT_MS).then((fb) => {
+      if (!fb) return false;
+      let docGet;
+      try {
+        docGet = fb.firestore().collection('app_config').doc('version').get();
+      } catch (e) {
+        console.warn('[ForceUpdate] read skipped (fail-open)', e);
+        return false;
+      }
+      if (!docGet || typeof docGet.then !== 'function') return false;
+      return raceWithTimeout(docGet, FORCE_UPDATE_CHECK_TIMEOUT_MS, 'timeout').then((snap) => {
+        if (!snap) return false;
+        const exists = (typeof snap.exists === 'function') ? snap.exists() : true;
+        const cfg = (exists && typeof snap.data === 'function') ? (snap.data() || {}) : null;
+        if (!cfg) return false;
+        const minCode = Number(cfg.minVersionCode);
+        if (!isFinite(minCode) || minCode <= 0) return false;
+        fuState.minVersionCode = minCode;
+        fuState.minVersionName = cfg.minVersionName ? String(cfg.minVersionName) : '';
+        const cur = fuState.currentVersionCode || getCurrentVersionCode();
+        if (cur < minCode) {
+          showForceUpdateModal({ minVersionCode: minCode, minVersionName: fuState.minVersionName, storeUrl: cfg.storeUrl });
+          return true;
+        }
+        return false;
+      });
+    }).catch((err) => {
+      console.warn('[ForceUpdate] check skipped (fail-open)', err);
+      return false;
+    });
   }
 
   // 계정·랭킹 삭제 확인 모달 바인딩
@@ -13147,7 +13320,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2027 투자마블 · v4.2.4. All rights reserved.': '© 2027 投資大富翁 · v4.2.4. All rights reserved.',
+    '© 2027 투자마블 · v4.2.5. All rights reserved.': '© 2027 投資大富翁 · v4.2.5. All rights reserved.',
     '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
     '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
@@ -13318,7 +13491,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '-20만 원': '-NT$5,000',
     '으로 원하는 칸에 즉시 이동해요!': '就能立即前往想要的格子！',
     '주사위 굴리기': '擲骰子',
-    '2~6자 입력 (예: 워런재성)': '輸入 2~10 字（例：投資小王）',
+    '2~6자 입력 (예: 워런개미)': '輸入 2~10 字（例：投資小王）',
     // ---- 게임 로그/이벤트 문구 ----
     '[시작] 4대 섹터 배치 완료! 자정(밤 12시) 실세 동기화 + 턴별 변동': '[開始] 四大類股配置完成！午夜 12 點即時行情同步 + 每回合變動',
     '정기 배당 지급': '定期配息',
@@ -13936,6 +14109,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   // Firebase(구글 로그인·4보드 글로벌 랭킹) 부트 — defer 스크립트가 준비되면 자동 연결, 실패해도 게임은 그대로 동작
   initFirebaseRanking();
   updateNickGoogleUi();
+  // v4.2.5: 구버전 강제 업데이트 가드 — 네이티브 + 서버 minVersionCode 조건에서만 차단(fail-open)
+  try { checkForcedUpdate(); } catch (e) {}
 })();
 
   // v4.0.6 → v4.1.7: #last-log 거시 속보 탭 + 고정 📰 버튼으로 방금 닫은 속보 카드 다시 보기
@@ -13958,6 +14133,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   });
 
 </script>
+<!-- v4.2.5: 구버전 강제 업데이트 가드 — 네이티브에서 현재 versionCode < minVersionCode 일 때만 JS 가 display:flex 로 차단 (fail-open) -->
+<div id="force-update-modal" role="dialog" aria-modal="true" aria-labelledby="fu-title" style="display:none;">
+  <div class="fu-box">
+    <div class="fu-icon" aria-hidden="true">🎲</div>
+    <div class="fu-title" id="fu-title">최신 버전으로 업데이트 후 플레이할 수 있어요!</div>
+    <div class="fu-desc" id="fu-desc"></div>
+    <a class="fu-btn" id="fu-update-btn" href="https://play.google.com/store/apps/details?id=com.investmarble.app" target="_blank" rel="noopener">Google Play 업데이트</a>
+  </div>
+</div>
 <div id="screen-fader" style="position:fixed;inset:0;z-index:9999;background:#04120b;opacity:0;pointer-events:none;transition:opacity 0.30s ease;"></div>
 
 <div id="all-stocks-modal" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:2470;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top, 12px) + 54px) 12px calc(env(safe-area-inset-bottom, 12px) + 68px);background:rgba(4,16,10,0.92);">
