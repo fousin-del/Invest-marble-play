@@ -159,7 +159,8 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    /* v4.3.1: 피클 하단 탭 바(≈96px)에 '확인' 버튼이 가리지 않도록 하단 여유 확보 */
+    padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 96px);
     background: rgba(4, 18, 11, 0.90);
     perspective: 1100px;
   }
@@ -886,6 +887,8 @@
     pointer-events: none;
     animation: none;
   }
+  /* v4.3.1(14): 좌측 세로 칸(pos 8~13) 활성 시 말을 보드 중앙(오른쪽) 방향으로 살짝 이동 — 종목명·수익률 글자 가림 해소 (IMG_7028) */
+  .tile.tile-left-col .token { right: -50px; }
   .token .pawn-hd {
     width: 100%;
     height: 100%;
@@ -3964,6 +3967,8 @@
   #main-tabs { display: none !important; }
   body { padding-top: 10px; }
   .player-bar { margin-top: 2px; margin-bottom: 0; }
+  /* v4.3.1: 프로필 배지(아바타+오라 글로우)가 아래 '보유 현금' 라벨을 덮지 않도록 여백 확보 */
+  .top-fixed .player-bar { margin-bottom: 8px; }
   .top-fixed { gap: 4px; }
   .stats { margin-bottom: 0; }
   .board-wrap { margin-top: 0; }
@@ -4778,6 +4783,28 @@
     white-space: pre-line !important;
   }
 
+  /* ═══ v4.3.1: 이벤트 카드 컴팩트 다이어트 + 확인 버튼 하단 고정 (IMG_7024 — 20종목 속보 카드) ═══ */
+  .ec-wrap { width: 100%; max-width: 326px; display: flex; flex-direction: column; max-height: 100%; min-height: 0; }
+  .ec-scroll { flex: 0 1 auto; min-height: 0; overflow: visible; }
+  .ec-scroll.is-scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  #event-card-modal .ec-outer { padding: 6px; border-radius: 18px; }
+  #event-card-modal .ec-inner { padding: 8px 14px 0; }
+  #event-card-modal .ec-turn-badge { margin: 0 auto 4px; padding: 2px 8px; font-size: 10px; }
+  #event-card-modal .ec-ribbon { padding: 2px 10px; margin-bottom: 4px; font-size: 10.5px; }
+  #event-card-modal .ec-emoji { font-size: 28px; margin: 0 0 2px; }
+  #event-card-modal .ec-title { font-size: 16px; padding-bottom: 5px; }
+  #event-card-modal .ec-hero { margin: 7px 0 6px; padding: 7px 9px; font-size: 19px; line-height: 1.24; }
+  #event-card-modal .ec-desc { font-size: 12px; line-height: 1.34; margin-bottom: 6px; letter-spacing: -0.2px; }
+  #event-card-modal .ec-extra { font-size: 11px; padding: 3px 8px; margin-bottom: 6px; }
+  #event-card-modal .ec-skyline { height: 10px; margin: 2px -14px 0; padding: 0 8px; }
+  #event-card-modal .ec-skyline span { max-height: 10px; }
+  #event-card-modal .ec-tip { padding: 4px 12px !important; font-size: 10px; line-height: 1.3 !important; }
+  #event-card-modal .ec-tip b { font-size: 9px; padding: 0 4px; }
+  #event-card-modal #ec-close-btn { flex: 0 0 auto; padding: 10px 36px !important; margin: 9px auto 0 !important; font-size: 14.5px; }
+  .ec-outer.theme-macro .ec-title { font-size: 13px !important; padding-bottom: 4px !important; }
+  .ec-outer.theme-macro .ec-hero { font-size: 15.5px !important; line-height: 1.3 !important; padding: 8px 10px !important; margin: 6px 0 5px !important; }
+  .ec-outer.theme-macro .ec-desc { font-size: 11.5px !important; line-height: 1.36 !important; margin-bottom: 5px !important; letter-spacing: -0.2px; }
+
   /* ── 출시본: Google 로그인 · 글로벌 랭킹 계정 패널 (랭킹 모달 #rank-modal) ── */
   .rk-acct { padding: 4px 14px 0; flex-shrink: 0; }
   .rk-acct:empty { display: none; }
@@ -5024,7 +5051,6 @@
     #cash-stat-card .loan-icon-btn { width: 44px; height: 44px; border-radius: 12px; gap: 1px; }
     #cash-stat-card .loan-icon-btn svg { width: 22px; height: 20px; }
     #cash-stat-card .loan-icon-btn .btxt { font-size: 8.5px; }
-    #s-cash { padding-right: 50px !important; }
 
     #asset-land-modal #alm-tip { font-size: 19px !important; }
     #asset-land-modal .ec-tip { padding: 12px 18px !important; }
@@ -5091,6 +5117,7 @@
      ═══════════════════════════════════════════════════════════════════ */
   @media (max-width: 599px) {
     .token { width: 35px; height: 44px; right: -13px; bottom: -10px; z-index: 32; }
+    .tile.tile-left-col .token { right: -29px; }
     .token::after { left: auto; right: 8px; margin-left: 0; top: -9px; width: 14px; height: 14px; }
     /* v4.1.21: 활성 칸은 말(z 32)을 앞에 두고, 종목명·등락률(z 31)은 좌상단 정렬로 말을 최대한 피한다 (IMG_6966·6967) */
     .tile.has-token .tname, .tile.has-token .tchg { z-index: 31; }
@@ -5108,18 +5135,23 @@
   /* ═══════════════════════════════════════════════════════════════════
      v4.2.0: 300턴 완주 엔딩(랭킹 창) · 캐릭터 프로필 아바타 · 랭킹 캐릭터 배지
      ═══════════════════════════════════════════════════════════════════ */
-  /* 상단 좌측 내 아이디 옆 — 작은 캐릭터 원화 원형 프로필 */
+  /* v4.3.1: 상단 좌측 HUD 아바타 — 원형 틀(border-radius:50%·금테) 제거, 2D 캐릭터 그대로 + 장착 오라(6번째 자리) */
+  .player-ava {
+    position: relative; display: block; flex: 0 0 auto;
+    width: 26px; height: 34px; pointer-events: none;
+  }
+  #player-pill > span { min-width: 0; }
+  #player-pill #player-id-text { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #player-pill #player-ms-badge { flex: 0 0 auto; }
+  .player-ava .pawn-flip { position: relative; display: block; width: 100%; height: 100%; }
   .player-char-avatar {
-    /* v4.2.2: 상단 좌측 캐릭터 원형 프로필 확대 — 폰 36px · 태블릿 42px */
-    width: 36px; height: 36px; border-radius: 50%;
-    object-fit: cover; object-position: 50% 10%;
-    border: 2px solid #fde047; background: #0b3c25;
-    display: block; flex: 0 0 auto;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-    pointer-events: none;
+    width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent;
+    object-fit: contain; object-position: bottom center;
+    display: block; pointer-events: none; -webkit-user-drag: none;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
   }
   @media (min-width: 600px) {
-    .player-char-avatar { width: 42px; height: 42px; }
+    .player-ava { width: 30px; height: 40px; }
   }
   /* 랭킹 행 캐릭터 배지(작은 원형 원화 + 캐릭터 이름) */
   .rk-char-badge {
@@ -5380,23 +5412,835 @@
     #stock-info-modal .si-chg { font-size: 9.5px; padding: 2px 5px; }
     #stock-info-modal .si-base { font-size: 9.5px; }
   }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v4.3 · 명예·플렉스 — 통합 SHOP(스킨 5 + 오라 5) · 5곳 동시 시각 반영 · 재벌 인증 카드
+     순수 CSS 0KB · 클래스 공유(로비/캐릭터 선택/보드/랭킹/상점 미리보기) · body.tab-hidden 시 정지
+     ═══════════════════════════════════════════════════════════════════ */
+  /* ── v4.3.1 스킨 팔레트 (KR 기본 딥에메랄드 / TW 기본 버건디와 0% 중복) ── */
+  .sk-default { --sk-bg: radial-gradient(circle at 50% 30%, #136838 0%, #0b4426 68%, #052615 100%); --sk-border: rgba(250,204,21,0.65); --sk-glow: rgba(250,204,21,0.35); --sk-grad: linear-gradient(135deg, #0b4f34 0%, #facc15 100%); }
+  body.region-tw .sk-default { --sk-bg: radial-gradient(circle at 50% 30%, #5c0e1c 0%, #380610 68%, #1f0208 100%); --sk-border: rgba(251,191,36,0.6); --sk-glow: rgba(251,191,36,0.35); --sk-grad: linear-gradient(135deg, #6b0f21 0%, #fde047 100%); }
+  /* 🌌 딥네이비 & 실버: 미세 별빛 + 메탈릭 실버 사선 하이라이트 */
+  .sk-navy { --sk-bg:
+      radial-gradient(1.6px 1.6px at 16% 22%, rgba(241,245,249,0.92) 50%, transparent 100%),
+      radial-gradient(1.2px 1.2px at 78% 14%, rgba(191,219,254,0.85) 50%, transparent 100%),
+      radial-gradient(1.8px 1.8px at 62% 78%, rgba(255,255,255,0.8) 50%, transparent 100%),
+      radial-gradient(1.2px 1.2px at 26% 68%, rgba(186,230,253,0.8) 50%, transparent 100%),
+      radial-gradient(1.4px 1.4px at 88% 56%, rgba(224,242,254,0.75) 50%, transparent 100%),
+      radial-gradient(1.2px 1.2px at 42% 38%, rgba(226,232,240,0.7) 50%, transparent 100%),
+      linear-gradient(118deg, rgba(226,232,240,0) 30%, rgba(226,232,240,0.2) 43%, rgba(255,255,255,0.38) 49%, rgba(148,163,184,0.18) 54%, rgba(226,232,240,0) 66%),
+      linear-gradient(155deg, #07152e 0%, #143469 52%, #050c1b 100%);
+    --sk-border: #d7dee8; --sk-glow: rgba(148,163,184,0.8); --sk-grad: linear-gradient(135deg, #0b1f44 0%, #8ea3c0 55%, #eef2f7 100%); }
+  /* 🤍 아이보리 & 샴페인 골드: 럭셔리 대리석/펄 + 따뜻한 광택 */
+  .sk-ivory { --sk-bg:
+      radial-gradient(120% 90% at 18% 8%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 46%),
+      radial-gradient(80% 70% at 86% 92%, rgba(212,175,55,0.28) 0%, rgba(212,175,55,0) 60%),
+      linear-gradient(118deg, transparent 30%, rgba(255,255,255,0.5) 40%, rgba(212,175,55,0.26) 44%, rgba(255,255,255,0.55) 48%, transparent 58%),
+      linear-gradient(64deg, transparent 55%, rgba(180,140,60,0.18) 63%, rgba(255,255,255,0.35) 67%, transparent 76%),
+      linear-gradient(155deg, #fdf8ea 0%, #f1e3c2 52%, #d9bf87 100%);
+    --sk-border: #d4af37; --sk-glow: rgba(212,175,55,0.85); --sk-grad: linear-gradient(135deg, #f7edd4 0%, #d4af37 100%); }
+  /* 👑 블랙 & 골드 VIP: 딥 블랙 위 리퀴드 골드 + 황금 코너 글로우 */
+  .sk-vip { --sk-bg:
+      radial-gradient(70% 55% at 22% 18%, rgba(245,197,66,0.30) 0%, rgba(245,197,66,0) 62%),
+      radial-gradient(60% 50% at 82% 78%, rgba(180,120,20,0.28) 0%, rgba(180,120,20,0) 60%),
+      linear-gradient(118deg, transparent 34%, rgba(255,215,90,0.22) 46%, rgba(255,240,170,0.34) 50%, rgba(245,197,66,0.18) 54%, transparent 64%),
+      linear-gradient(155deg, #0a0a0d 0%, #241b07 55%, #050505 100%);
+    --sk-border: #f5c542; --sk-glow: rgba(245,197,66,0.92); --sk-grad: linear-gradient(135deg, #14100a 0%, #f5c542 55%, #fff3b0 100%); }
+  /* 💎 프리즘 옵시디언: 블랙 옵시디언 위 오로라/홀로그램 + 미세 다이아 반짝임 */
+  .sk-prism { --sk-bg:
+      radial-gradient(60% 50% at 18% 16%, rgba(255,122,182,0.22) 0%, transparent 60%),
+      radial-gradient(55% 50% at 84% 20%, rgba(110,231,183,0.20) 0%, transparent 60%),
+      radial-gradient(60% 55% at 76% 86%, rgba(96,165,250,0.24) 0%, transparent 62%),
+      linear-gradient(135deg, #140b2e 0%, #22104a 30%, #0a1c36 62%, #240a20 100%);
+    --sk-border: #d8b4fe; --sk-glow: rgba(167,139,250,0.92); --sk-grad: linear-gradient(135deg, #ff7ab6 0%, #ffd166 25%, #6ee7b7 50%, #60a5fa 75%, #c084fc 100%); }
+
+  /* v4.3.1: HUD 상단 좌측 프로필 알약 — 장착 스킨 테두리·글로우 톤 (기본 스킨은 기존 KR 에메랄드/ TW 루비 그대로) */
+  #player-pill.player-pill[class*="sk-"]:not(.sk-default) {
+    border-color: var(--sk-border) !important;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 0 12px var(--sk-glow), inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.38) !important;
+  }
+  #player-pill.player-pill.sk-navy { background: linear-gradient(180deg, #143469 0%, #07152e 100%) !important; }
+  #player-pill.player-pill.sk-ivory { background: linear-gradient(180deg, #4a3a16 0%, #241b07 100%) !important; }
+  #player-pill.player-pill.sk-vip { background: linear-gradient(180deg, #2a2008 0%, #0a0a0d 100%) !important; }
+  #player-pill.player-pill.sk-prism { background: linear-gradient(180deg, #2a1458 0%, #150a2e 100%) !important; }
+
+  /* ── 보드: 장착 스킨 = 전체 보드 배경/테두리 (기본 스킨은 기존 모습 그대로 = 무변화) ── */
+  #board.sk-default { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  #board.sk-navy, #board.sk-ivory, #board.sk-vip, #board.sk-prism {
+    position: relative;
+    padding: 6px;
+    border-radius: 16px;
+    border: 2.5px solid var(--sk-border);
+    background: var(--sk-bg);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 0 18px var(--sk-glow), inset 0 0 22px rgba(0,0,0,0.35);
+  }
+  #board.sk-navy::before, #board.sk-ivory::before, #board.sk-vip::before, #board.sk-prism::before,
+  #board.sk-navy::after, #board.sk-ivory::after, #board.sk-vip::after, #board.sk-prism::after {
+    content: ''; position: absolute; inset: 0; border-radius: 13px; pointer-events: none; z-index: 3;
+  }
+  #board.sk-vip { animation: skVipPulse 2.4s ease-in-out infinite; }
+  @keyframes skVipPulse {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 0 14px var(--sk-glow), inset 0 0 22px rgba(0,0,0,0.35); }
+    50% { box-shadow: 0 0 0 1px rgba(255,235,150,0.45), 0 0 30px var(--sk-glow), 0 0 44px rgba(245,197,66,0.35), inset 0 0 24px rgba(0,0,0,0.35); }
+  }
+
+  /* 🌌 네이비: 메탈릭 실버 쉬머 사선 + 별빛 트윙클 */
+  #board.sk-navy { box-shadow: 0 0 0 1px rgba(255,255,255,0.18), 0 0 20px rgba(148,163,184,0.75), inset 0 0 24px rgba(0,0,0,0.42); }
+  #board.sk-navy::before {
+    background: linear-gradient(112deg, transparent 32%, rgba(226,232,240,0) 40%, rgba(248,250,252,0.34) 47%, rgba(255,255,255,0.52) 50%, rgba(148,163,184,0.18) 55%, rgba(226,232,240,0) 64%);
+    background-size: 280% 280%;
+    mix-blend-mode: screen;
+    animation: skSilverSweep 4.4s ease-in-out infinite;
+  }
+  #board.sk-navy::after {
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, #ffffff 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 82% 12%, #bae6fd 50%, transparent 100%),
+      radial-gradient(2px 2px at 68% 82%, #ffffff 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 28% 74%, #e0f2fe 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 48%, #f8fafc 50%, transparent 100%);
+    mix-blend-mode: screen;
+    animation: skStarTwinkle 2.8s ease-in-out infinite;
+  }
+  @keyframes skSilverSweep { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 100%; } }
+  @keyframes skStarTwinkle { 0%, 100% { opacity: 0.32; } 50% { opacity: 1; } }
+
+  /* 🤍 아이보리: 샴페인 골드 더블 보더 + 펄 스윕 + 대리석 결 */
+  #board.sk-ivory {
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.55),
+      inset 0 0 0 2px rgba(255,250,230,0.95),
+      inset 0 0 0 4px rgba(212,175,55,0.58),
+      inset 0 0 26px rgba(255,239,180,0.55),
+      0 0 22px var(--sk-glow);
+  }
+  #board.sk-ivory::before {
+    background:
+      linear-gradient(115deg, transparent 30%, rgba(255,255,255,0) 38%, rgba(255,255,255,0.62) 46%, rgba(255,236,190,0.35) 52%, transparent 62%),
+      radial-gradient(60% 45% at 24% 16%, rgba(255,255,255,0.55) 0%, transparent 70%);
+    background-size: 260% 260%, 100% 100%;
+    mix-blend-mode: soft-light;
+    animation: skPearlSweep 5.2s ease-in-out infinite;
+  }
+  #board.sk-ivory::after {
+    background:
+      linear-gradient(58deg, transparent 30%, rgba(190,150,70,0.16) 38%, transparent 42%),
+      linear-gradient(132deg, transparent 62%, rgba(255,255,255,0.4) 68%, transparent 74%);
+    mix-blend-mode: soft-light;
+    animation: skStarTwinkle 4s ease-in-out infinite;
+  }
+  @keyframes skPearlSweep { 0% { background-position: 125% 0, 0 0; } 55%, 100% { background-position: -25% 100%, 0 0; } }
+
+  /* 👑 VIP: 리퀴드 골드 쉬머 + 빛나는 황금 코너 글로우 */
+  #board.sk-vip { box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 0 18px var(--sk-glow), inset 0 0 22px rgba(0,0,0,0.45); }
+  #board.sk-vip::before {
+    background:
+      radial-gradient(42% 34% at 24% 22%, rgba(255,215,90,0.55) 0%, rgba(245,197,66,0.22) 42%, transparent 72%),
+      radial-gradient(38% 30% at 76% 30%, rgba(255,240,170,0.42) 0%, rgba(245,197,66,0.18) 45%, transparent 74%),
+      radial-gradient(46% 36% at 68% 78%, rgba(255,200,60,0.45) 0%, rgba(180,120,20,0.20) 45%, transparent 74%),
+      radial-gradient(34% 30% at 22% 80%, rgba(255,225,120,0.38) 0%, transparent 72%);
+    background-size: 190% 190%;
+    background-position: 0% 0%;
+    mix-blend-mode: screen;
+    animation: skGoldLiquid 6.5s ease-in-out infinite alternate;
+  }
+  #board.sk-vip::after {
+    background:
+      radial-gradient(120px 80px at 100% 0%, rgba(255,215,90,0.6) 0%, transparent 70%),
+      radial-gradient(120px 80px at 0% 100%, rgba(255,215,90,0.5) 0%, transparent 70%),
+      radial-gradient(90px 70px at 0% 0%, rgba(255,236,160,0.4) 0%, transparent 72%),
+      radial-gradient(90px 70px at 100% 100%, rgba(255,236,160,0.4) 0%, transparent 72%);
+    mix-blend-mode: screen;
+    animation: skVipCorner 2.6s ease-in-out infinite;
+  }
+  @keyframes skGoldLiquid { 0% { background-position: 0% 0%; } 50% { background-position: 70% 60%; } 100% { background-position: 100% 100%; } }
+  @keyframes skVipCorner { 0%, 100% { opacity: 0.62; } 50% { opacity: 1; } }
+
+  /* 💎 프리즘 옵시디언: 블랙 옵시디언 + 오로라/홀로그램 + 다이아 반짝임 */
+  #board.sk-prism {
+    border-color: transparent;
+    background: linear-gradient(160deg, #07060e 0%, #0a1122 55%, #110714 100%) padding-box, var(--sk-grad) border-box;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 0 22px rgba(167,139,250,0.68), 0 0 44px rgba(96,165,250,0.32), inset 0 0 28px rgba(0,0,0,0.62);
+  }
+  #board.sk-prism::after {
+    background: conic-gradient(from 0deg, rgba(255,122,182,0.30), rgba(255,209,102,0.28), rgba(110,231,183,0.28), rgba(96,165,250,0.30), rgba(192,132,252,0.30), rgba(255,122,182,0.30));
+    mix-blend-mode: screen; opacity: 0.55;
+    animation: skPrismShimmer 4.5s linear infinite;
+  }
+  #board.sk-prism::before {
+    background-image:
+      radial-gradient(2.2px 2.2px at 10% 16%, #ffffff 50%, transparent 100%),
+      radial-gradient(1.6px 1.6px at 78% 10%, #fbcfe8 50%, transparent 100%),
+      radial-gradient(2px 2px at 66% 76%, #ffffff 50%, transparent 100%),
+      radial-gradient(1.6px 1.6px at 24% 66%, #6ee7b7 50%, transparent 100%),
+      radial-gradient(1.8px 1.8px at 88% 54%, #93c5fd 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 46% 34%, #fef08a 50%, transparent 100%);
+    mix-blend-mode: screen;
+    animation: skDiamondTwinkle 2.2s ease-in-out infinite;
+  }
+  @keyframes skPrismShimmer { 0% { filter: hue-rotate(0deg); opacity: 0.42; } 50% { filter: hue-rotate(180deg); opacity: 0.8; } 100% { filter: hue-rotate(360deg); opacity: 0.42; } }
+  @keyframes skDiamondTwinkle { 0%, 100% { opacity: 0.28; } 45% { opacity: 1; } }
+
+  /* v4.3: 보드 중앙 트레이도 장착 스킨 톤으로 통일 (글자 가독성 유지) */
+  #board.sk-navy .center { background: radial-gradient(circle at 50% 35%, #1a3d73 0%, #0e2447 68%, #06122b 100%); border-color: rgba(215,222,232,0.55); }
+  #board.sk-ivory .center { background: radial-gradient(circle at 50% 35%, #7a5c22 0%, #4a3512 68%, #221605 100%); border-color: rgba(212,175,55,0.7); }
+  #board.sk-vip .center { background: radial-gradient(circle at 50% 35%, #3a2a08 0%, #1a1304 68%, #070604 100%); border-color: rgba(245,197,66,0.65); }
+  #board.sk-prism .center { background: radial-gradient(circle at 50% 35%, #2a1650 0%, #121c3c 68%, #0a0a1c 100%); border-color: rgba(216,180,254,0.65); }
+
+  /* ── 로비(스플래시): 스킨 프레임/워시 + 캐릭터 아바타 오라 + 로비 SHOP 버튼 ── */
+  #splash .lobby-skinwash { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; background: var(--sk-bg); background-size: cover; mix-blend-mode: screen; }
+  #splash .lobby-frame { position: absolute; inset: 8px; z-index: 1; pointer-events: none; border-radius: 22px; border: 2.5px solid transparent; opacity: 0; transition: opacity 0.3s ease; }
+  #splash[class*="sk-"]:not(.sk-default) .lobby-skinwash { opacity: 0.30; }
+  #splash[class*="sk-"]:not(.sk-default) .lobby-frame { opacity: 1; border-color: var(--sk-border); box-shadow: 0 0 20px var(--sk-glow), inset 0 0 26px var(--sk-glow); }
+  #splash[class*="sk-"]:not(.sk-default) .lobby-frame::before {
+    content: ''; position: absolute; inset: 0; border-radius: 19px; pointer-events: none;
+    background: linear-gradient(118deg, transparent 34%, rgba(255,255,255,0.26) 46%, rgba(255,255,255,0.06) 52%, transparent 64%);
+    background-size: 240% 240%;
+    mix-blend-mode: screen;
+    animation: skSilverSweep 5.4s ease-in-out infinite;
+  }
+  #splash.sk-prism .lobby-frame { animation: auraPrismHue 4.5s linear infinite; }
+  #splash.sk-vip .lobby-frame { box-shadow: 0 0 24px rgba(245,197,66,0.85), inset 0 0 0 2px rgba(255,240,170,0.35), inset 0 0 30px rgba(245,197,66,0.5); }
+  #splash.sk-ivory .lobby-frame { box-shadow: 0 0 20px var(--sk-glow), inset 0 0 0 2px rgba(255,250,230,0.6), inset 0 0 26px rgba(255,239,180,0.6); }
+  .lobby-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 12px; }
+  .lobby-ava { width: 84px; height: 84px; border-radius: 50%; padding: 3px; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); box-shadow: 0 6px 18px rgba(0,0,0,0.55); position: relative; flex: 0 0 auto; }
+  .lobby-ava[class*="sk-"]:not(.sk-default) { background: var(--sk-grad); }
+  .lobby-ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 12%; display: block; background: #0b3c25; border: 2px solid rgba(4,20,13,0.65); }
+  .lobby-hero-name { font-size: 11.5px; font-weight: 900; color: #fef9c3; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding: 3px 11px; border-radius: 999px; background: rgba(4,20,13,0.62); border: 1px solid rgba(253,224,71,0.55); max-width: 84vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .splash-start-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; flex-wrap: nowrap; }
+  .splash-shop-btn { min-height: 46px; min-width: 210px; border-radius: 999px; border: 1.5px solid rgba(216,180,254,0.85); background: linear-gradient(180deg, rgba(124,58,237,0.92) 0%, rgba(49,46,129,0.95) 100%); color: #f5d0fe; font-size: 14px; font-weight: 900; letter-spacing: 0.6px; padding: 0 24px; cursor: pointer; box-shadow: 0 5px 0 #312e81, 0 10px 20px rgba(0,0,0,0.4); white-space: nowrap; }
+  .splash-shop-btn::before { content: '🛍️'; margin-right: 4px; }
+  .splash-shop-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #312e81; }
+
+  /* ── v4.3.1: 상단 1행 우측 퀵 버튼 3종 세트 [🏆 RANK] [🛍️ SHOP] [🏦 BANK] ── */
+  .stats { grid-template-columns: 1.5fr 0.82fr 0.88fr; }
+  .hud-quick { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex: 0 0 auto; margin-left: auto; }
+  .hud-quick-btn {
+    position: relative; overflow: hidden; flex: 0 0 auto;
+    height: 48px; padding: 0 13px; border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    font-weight: 900; cursor: pointer; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .hud-quick-btn::before { font-size: 19px; line-height: 1; position: relative; z-index: 2; }
+  .hud-quick-btn .rtxt, .hud-quick-btn .stxt, .hud-quick-btn .btxt { position: relative; z-index: 2; font-size: 11px; font-weight: 900; letter-spacing: 0.3px; line-height: 1; }
+  .hud-quick-btn:active { transform: scale(0.94); }
+  /* 🏆 RANK — 딥 인디고 + 골드 테두리 */
+  #s-rank-chip { background: linear-gradient(180deg, #1e3a8a 0%, #0f1f4d 100%); border: 1.5px solid rgba(250,204,21,0.82); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 5px rgba(0,0,0,0.42), 0 0 8px rgba(59,130,246,0.35); }
+  #s-rank-chip::before { content: '🏆'; }
+  #s-rank-chip .rtxt { color: #fef9c3; }
+  /* 🏦 BANK — 딥 에메랄드 + 골드 (은은한 펄스 + 골드 시ーン) */
+  #s-bank-chip { background: linear-gradient(180deg, #0e4a2e 0%, #062d1b 100%); border: 1.5px solid rgba(250,204,21,0.75); animation: bankBtnGlow 2.4s ease-in-out infinite; }
+  #s-bank-chip::before { content: '🏦'; }
+  #s-bank-chip .btxt { color: #fde047; }
+  #s-bank-chip::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 46%; height: 100%; z-index: 1;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,236,150,0.62) 50%, rgba(255,255,255,0) 100%);
+    transform: translateX(-170%) skewX(-20deg);
+    animation: bankBtnSheen 3.4s ease-in-out infinite; pointer-events: none;
+  }
+  /* 🛍️ SHOP — 퍼플→마젠타 + 밝은 골드 테두리 + 사선 쉬머 + 별빛 스파클 (BANK보다 한 단계 더 눈에 띄게) */
+  #s-shop-chip {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 34%, #d946ef 68%, #ec4899 100%);
+    border: 2px solid #fde047;
+    box-shadow: 0 0 0 1px rgba(253,224,71,0.5), 0 0 12px rgba(217,70,239,0.72), 0 2px 6px rgba(0,0,0,0.45);
+    animation: shopChipGlow 2.6s ease-in-out infinite;
+  }
+  #s-shop-chip::before { content: '🛍️'; }
+  #s-shop-chip .stxt { color: #fff7ed; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+  #s-shop-chip::after {
+    content: ''; position: absolute; top: -35%; bottom: -35%; left: 0; width: 46%; z-index: 1;
+    background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.12) 22%, rgba(255,255,255,0.72) 50%, rgba(253,224,71,0.38) 76%, transparent 100%);
+    transform: translateX(-160%) skewX(-18deg);
+    pointer-events: none;
+    animation: shopChipSweep 2.9s ease-in-out infinite;
+  }
+  #s-shop-chip .stxt::before {
+    content: '✦'; position: absolute; top: -8px; right: -7px; font-size: 7px; line-height: 1;
+    color: #ffffff; text-shadow: 0 0 4px #fde047, 0 0 7px #ec4899; pointer-events: none;
+    animation: shopChipSparkle 1.9s ease-in-out infinite;
+  }
+  #s-shop-chip .stxt::after {
+    content: '✧'; position: absolute; bottom: -6px; left: -6px; font-size: 6px; line-height: 1;
+    color: #fef9c3; text-shadow: 0 0 4px #d946ef; pointer-events: none;
+    animation: shopChipSparkle 1.9s ease-in-out 0.95s infinite;
+  }
+  @keyframes shopChipSweep {
+    0%, 56% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+    60% { opacity: 0.95; }
+    86% { transform: translateX(330%) skewX(-18deg); opacity: 0.8; }
+    100% { transform: translateX(330%) skewX(-18deg); opacity: 0; }
+  }
+  @keyframes shopChipGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(253,224,71,0.5), 0 0 10px rgba(217,70,239,0.6), 0 2px 6px rgba(0,0,0,0.45); }
+    50% { box-shadow: 0 0 0 1.5px rgba(254,240,138,0.95), 0 0 16px rgba(236,72,153,0.95), 0 0 24px rgba(168,85,247,0.6), 0 2px 6px rgba(0,0,0,0.45); }
+  }
+  @keyframes shopChipSparkle {
+    0%, 100% { opacity: 0.12; transform: scale(0.55) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.18) rotate(24deg); }
+  }
+  @media (min-width: 600px) {
+    .hud-quick { gap: 6px; }
+    .hud-quick-btn { height: 54px; padding: 0 18px; border-radius: 15px; gap: 6px; }
+    .hud-quick-btn::before { font-size: 22px; }
+    .hud-quick-btn .rtxt, .hud-quick-btn .stxt, .hud-quick-btn .btxt { font-size: 13px; }
+  }
+  /* v4.3.1(#9): 🏦 BANK 는 보유 현금 카드 안으로 복귀 — 같은 BANK 버튼 스타일 유지, 카드 우측 중앙 고정 */
+  #cash-stat-card #s-bank-chip { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); z-index: 2; height: 44px; padding: 0 6px; border-radius: 12px; gap: 2px; }
+  #cash-stat-card #s-bank-chip::before { font-size: 16px; }
+  #cash-stat-card #s-bank-chip .btxt { font-size: 10px; }
+  #cash-stat-card #s-bank-chip:active { transform: translateY(-50%) scale(0.94); }
+  #s-cash { padding-right: 70px !important; }
+  @media (min-width: 600px) {
+    #cash-stat-card #s-bank-chip { right: 6px; height: 50px; padding: 0 10px; border-radius: 13px; gap: 3px; }
+    #cash-stat-card #s-bank-chip::before { font-size: 19px; }
+    #cash-stat-card #s-bank-chip .btxt { font-size: 12px; }
+    #s-cash { padding-right: 90px !important; }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v4.3.1 · 오라 5종 화려함 대폭 강화 (순수 CSS 0KB · 5곳 공통)
+       로비 아바타 · 캐릭터 선택 카드/미리보기 · 보드 말(.token) · 랭킹 아바타 · 상점 미리보기/스와치
+     ═══════════════════════════════════════════════════════════════════ */
+  .au-gold  { --au-c1: #fde68a; --au-c2: #f59e0b; --au-c3: #fff7cc; --au-c4: #b45309; --au-glow: rgba(245,158,11,0.95); --au-glow2: rgba(253,224,71,0.72);
+    --au-hd-filter: drop-shadow(0 0 4px rgba(253,224,71,0.95)) drop-shadow(0 0 10px rgba(245,158,11,0.8)) drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+  .au-neon  { --au-c1: #a5f3fc; --au-c2: #22d3ee; --au-c3: #c084fc; --au-c4: #7c3aed; --au-glow: rgba(34,211,238,0.95); --au-glow2: rgba(168,85,247,0.88);
+    --au-hd-filter: drop-shadow(0 0 3px #a5f3fc) drop-shadow(0 0 9px #22d3ee) drop-shadow(0 0 15px #a855f7) drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+  .au-flame { --au-c1: #fde047; --au-c2: #f97316; --au-c3: #ef4444; --au-c4: #fbbf24; --au-glow: rgba(249,115,22,0.96); --au-glow2: rgba(239,68,68,0.82);
+    --au-hd-filter: drop-shadow(0 0 4px #fde047) drop-shadow(0 0 9px #f97316) drop-shadow(0 -3px 12px #ef4444) drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+  .au-star  { --au-c1: #e9d5ff; --au-c2: #8b5cf6; --au-c3: #fef08a; --au-c4: #38bdf8; --au-glow: rgba(139,92,246,0.94); --au-glow2: rgba(56,189,248,0.85);
+    --au-hd-filter: drop-shadow(0 0 4px #e9d5ff) drop-shadow(0 0 10px #8b5cf6) drop-shadow(0 0 16px rgba(56,189,248,0.8)) drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+  .au-prism { --au-c1: #fbcfe8; --au-c2: #60a5fa; --au-c3: #6ee7b7; --au-c4: #c084fc; --au-glow: rgba(167,139,250,0.96); --au-glow2: rgba(244,114,182,0.9);
+    --au-hd-filter: drop-shadow(0 0 3px #ff7ab6) drop-shadow(0 0 7px #ffd166) drop-shadow(0 0 11px #6ee7b7) drop-shadow(0 0 15px #60a5fa) drop-shadow(0 0 20px #c084fc); }
+
+  /* 공통 회전 키프레임 */
+  @keyframes auSpin { to { transform: rotate(360deg); } }
+  @keyframes auSpinRev { to { transform: rotate(-360deg); } }
+  @keyframes auraPrismHue { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+  @keyframes auraPrismSpin { to { transform: rotate(360deg); } }
+
+  /* ── 둥근 아바타 프레임(로비·랭킹·재벌카드·상점 스와치) ── */
+  .lobby-ava { --au-out: 5px; --au-th: 3px; --au-dot: 2.3px; }
+  .cert-ava { --au-out: 4px; --au-th: 2.6px; --au-dot: 1.9px; }
+  .aura-chip { --au-out: 4px; --au-th: 2.6px; --au-dot: 1.9px; }
+  .rk-ava-frame { --au-out: 3px; --au-th: 2.2px; --au-dot: 1.4px; }
+  .lobby-ava[class*="au-"], .rk-ava-frame[class*="au-"], .aura-chip[class*="au-"], .cert-ava[class*="au-"] {
+    position: relative; overflow: visible;
+    box-shadow: 0 0 0 2.5px var(--au-c1), 0 0 12px 3px var(--au-glow), 0 0 22px 6px var(--au-glow2);
+  }
+  .lobby-ava[class*="au-"]::before, .rk-ava-frame[class*="au-"]::before, .aura-chip[class*="au-"]::before, .cert-ava[class*="au-"]::before {
+    content: ''; position: absolute; z-index: 3; border-radius: 50%; pointer-events: none;
+    top: calc(-1 * var(--au-out)); right: calc(-1 * var(--au-out)); bottom: calc(-1 * var(--au-out)); left: calc(-1 * var(--au-out));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--au-th)), #000 calc(100% - var(--au-th) + 0.7px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--au-th)), #000 calc(100% - var(--au-th) + 0.7px));
+  }
+  .lobby-ava[class*="au-"]::after, .rk-ava-frame[class*="au-"]::after, .aura-chip[class*="au-"]::after, .cert-ava[class*="au-"]::after {
+    content: ''; position: absolute; z-index: 4; border-radius: 50%; pointer-events: none;
+    top: calc(-1 * var(--au-out)); right: calc(-1 * var(--au-out)); bottom: calc(-1 * var(--au-out)); left: calc(-1 * var(--au-out));
+  }
+
+  /* 🪙 GOLD — 이중 회전 골드 링 + 금빛 호흡 글로우 + 반짝이 도트 */
+  .lobby-ava.au-gold, .rk-ava-frame.au-gold, .aura-chip.au-gold, .cert-ava.au-gold { animation: auGoldBreath 2.4s ease-in-out infinite; }
+  @keyframes auGoldBreath {
+    0%, 100% { box-shadow: 0 0 0 2px #fde68a, 0 0 9px 2px var(--au-glow), 0 0 18px 4px var(--au-glow2); }
+    50% { box-shadow: 0 0 0 2.5px #fff7cc, 0 0 15px 5px var(--au-glow), 0 0 28px 10px var(--au-glow2); }
+  }
+  .lobby-ava.au-gold::before, .rk-ava-frame.au-gold::before, .aura-chip.au-gold::before, .cert-ava.au-gold::before {
+    background: conic-gradient(from 0deg, #b45309 0%, #fde68a 14%, #fff7cc 24%, #f59e0b 36%, #92400e 50%, #fde68a 68%, #fff7cc 78%, #f59e0b 90%, #b45309 100%);
+    animation: auSpin 3.4s linear infinite;
+    filter: drop-shadow(0 0 2px rgba(245,158,11,0.95));
+  }
+  .lobby-ava.au-gold::after, .rk-ava-frame.au-gold::after, .aura-chip.au-gold::after, .cert-ava.au-gold::after {
+    background:
+      radial-gradient(circle at 50% 3%, #fff7cc 0 var(--au-dot), transparent calc(var(--au-dot) + 1px)),
+      radial-gradient(circle at 90% 28%, #fde68a 0 calc(var(--au-dot) * 0.8), transparent calc(var(--au-dot) * 0.8 + 1px)),
+      radial-gradient(circle at 82% 84%, #ffffff 0 calc(var(--au-dot) * 0.9), transparent calc(var(--au-dot) * 0.9 + 1px)),
+      radial-gradient(circle at 22% 88%, #fcd34d 0 calc(var(--au-dot) * 0.8), transparent calc(var(--au-dot) * 0.8 + 1px)),
+      radial-gradient(circle at 8% 34%, #fff7cc 0 calc(var(--au-dot) * 0.75), transparent calc(var(--au-dot) * 0.75 + 1px));
+    animation: auSpin 5.2s linear infinite, auGoldTwinkle 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 2px #fde68a);
+  }
+  @keyframes auGoldTwinkle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+  /* ⚡ NEON — 시안+보라 고전압 더블 펄스 + 회전 아크 + 전기 깜빡임 */
+  .lobby-ava.au-neon, .rk-ava-frame.au-neon, .aura-chip.au-neon, .cert-ava.au-neon { animation: auNeonPulse 1.15s ease-in-out infinite, auNeonFlick 0.42s steps(2) infinite; }
+  @keyframes auNeonPulse {
+    0%, 100% { box-shadow: 0 0 0 2px #a5f3fc, 0 0 13px 4px var(--au-glow), 0 0 22px 7px var(--au-glow2); }
+    50% { box-shadow: 0 0 0 2px #e9d5ff, 0 0 16px 5px var(--au-glow2), 0 0 30px 10px var(--au-glow); }
+  }
+  @keyframes auNeonFlick { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+  .lobby-ava.au-neon::before, .rk-ava-frame.au-neon::before, .aura-chip.au-neon::before, .cert-ava.au-neon::before {
+    background: conic-gradient(from 0deg, transparent 0 6%, #22d3ee 18%, #a5f3fc 26%, #ffffff 30%, #c084fc 40%, transparent 54% 66%, #22d3ee 78%, #e9d5ff 86%, transparent 96%);
+    animation: auSpin 1.05s linear infinite;
+    filter: drop-shadow(0 0 3px rgba(34,211,238,0.95));
+  }
+  .lobby-ava.au-neon::after, .rk-ava-frame.au-neon::after, .aura-chip.au-neon::after, .cert-ava.au-neon::after {
+    background: conic-gradient(from 180deg, transparent 0 16%, #c084fc 30%, #e9d5ff 36%, #ffffff 40%, transparent 56% 72%, #a855f7 84%, transparent 96%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--au-th) + 1.3px), #000 calc(100% - var(--au-th) + 1.7px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--au-th) + 1.3px), #000 calc(100% - var(--au-th) + 1.7px));
+    animation: auSpinRev 1.4s linear infinite, auNeonFlick 0.33s steps(2) infinite;
+    filter: drop-shadow(0 0 3px rgba(192,132,252,0.95));
+  }
+
+  /* 🔥 FLAME — 주황·황금·적색 다층 플레어 글로우 + 불티 스파크 */
+  .lobby-ava.au-flame, .rk-ava-frame.au-flame, .aura-chip.au-flame, .cert-ava.au-flame { animation: auFlameDance 1.3s ease-in-out infinite; }
+  @keyframes auFlameDance {
+    0%, 100% { box-shadow: 0 0 0 2px #fde047, 0 0 12px 3px var(--au-glow), 0 -5px 16px 5px var(--au-glow2), 0 5px 12px 3px rgba(251,191,36,0.6); }
+    50% { box-shadow: 0 0 0 2.5px #fff7cc, 0 0 18px 6px var(--au-glow), 0 -10px 24px 9px var(--au-glow2), 0 7px 16px 5px rgba(253,224,71,0.75); }
+  }
+  .lobby-ava.au-flame::before, .rk-ava-frame.au-flame::before, .aura-chip.au-flame::before, .cert-ava.au-flame::before {
+    background: conic-gradient(from 0deg, #fde047, #fb923c 20%, #ef4444 38%, #f97316 55%, #fff7cc 66%, #fbbf24 78%, #ef4444 90%, #fde047);
+    animation: auSpin 1.7s linear infinite;
+    filter: drop-shadow(0 0 3px rgba(249,115,22,0.95));
+  }
+  .lobby-ava.au-flame::after, .rk-ava-frame.au-flame::after, .aura-chip.au-flame::after, .cert-ava.au-flame::after {
+    background:
+      radial-gradient(circle at 30% 82%, #fde047 0 var(--au-dot), transparent calc(var(--au-dot) + 1px)),
+      radial-gradient(circle at 62% 88%, #fb923c 0 calc(var(--au-dot) * 0.9), transparent calc(var(--au-dot) * 0.9 + 1px)),
+      radial-gradient(circle at 82% 70%, #fde047 0 calc(var(--au-dot) * 0.75), transparent calc(var(--au-dot) * 0.75 + 1px)),
+      radial-gradient(circle at 18% 64%, #ef4444 0 calc(var(--au-dot) * 0.7), transparent calc(var(--au-dot) * 0.7 + 1px)),
+      radial-gradient(circle at 50% 52%, #fdba74 0 calc(var(--au-dot) * 0.65), transparent calc(var(--au-dot) * 0.65 + 1px));
+    animation: auEmberLift 1.5s ease-out infinite;
+    filter: drop-shadow(0 0 2px #f97316);
+  }
+  @keyframes auEmberLift {
+    0% { transform: translateY(20%) scale(0.86); opacity: 0; }
+    22% { opacity: 1; }
+    100% { transform: translateY(-28%) scale(1.1); opacity: 0; }
+  }
+
+  /* 🌟 STAR — 회전하는 은하수 별무리 링 + 십자 스타/혜성 글로우 */
+  .lobby-ava.au-star, .rk-ava-frame.au-star, .aura-chip.au-star, .cert-ava.au-star { animation: auStarTwinkle 1.9s ease-in-out infinite; }
+  @keyframes auStarTwinkle {
+    0%, 100% { box-shadow: 0 0 0 2px #e9d5ff, 0 0 10px 3px var(--au-glow), 0 0 20px 6px rgba(56,189,248,0.45); }
+    50% { box-shadow: 0 0 0 2.5px #ffffff, 0 0 17px 5px var(--au-glow), 0 0 30px 11px rgba(56,189,248,0.65), 0 0 40px 14px rgba(254,240,138,0.45); }
+  }
+  .lobby-ava.au-star::before, .rk-ava-frame.au-star::before, .aura-chip.au-star::before, .cert-ava.au-star::before {
+    background: conic-gradient(from 0deg, rgba(233,213,255,0.10) 0%, #e9d5ff 10%, #8b5cf6 22%, #fef08a 32%, #8b5cf6 44%, #e9d5ff 56%, #c4b5fd 68%, #38bdf8 80%, #8b5cf6 92%, rgba(233,213,255,0.10) 100%);
+    animation: auSpin 5.6s linear infinite;
+    filter: drop-shadow(0 0 3px rgba(139,92,246,0.95));
+  }
+  .lobby-ava.au-star::after, .rk-ava-frame.au-star::after, .aura-chip.au-star::after, .cert-ava.au-star::after {
+    background:
+      radial-gradient(circle at 82% 12%, #ffffff 0 calc(var(--au-dot) * 1.15), transparent calc(var(--au-dot) * 1.15 + 1.4px)),
+      linear-gradient(90deg, transparent 42%, rgba(255,255,255,0.95) 48% 52%, transparent 58%) 82% 12% / 17% 2px no-repeat,
+      linear-gradient(0deg, transparent 42%, rgba(255,255,255,0.95) 48% 52%, transparent 58%) 82% 12% / 2px 17% no-repeat,
+      radial-gradient(circle at 20% 26%, #e9d5ff 0 calc(var(--au-dot) * 0.8), transparent calc(var(--au-dot) * 0.8 + 1px)),
+      radial-gradient(circle at 76% 82%, #fef08a 0 calc(var(--au-dot) * 0.85), transparent calc(var(--au-dot) * 0.85 + 1px)),
+      radial-gradient(circle at 26% 78%, #38bdf8 0 calc(var(--au-dot) * 0.7), transparent calc(var(--au-dot) * 0.7 + 1px)),
+      radial-gradient(circle at 46% 6%, #c4b5fd 0 calc(var(--au-dot) * 0.65), transparent calc(var(--au-dot) * 0.65 + 1px));
+    animation: auSpin 8s linear infinite, auStarSparkle 1.7s ease-in-out infinite;
+    filter: drop-shadow(0 0 2px #e9d5ff);
+  }
+  @keyframes auStarSparkle { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  /* 🌈 PRISM — 무지개 고속 회전 헤일로 + 확장 충격파 링 + 최강 레인보우 글로우 */
+  .lobby-ava.au-prism, .rk-ava-frame.au-prism, .aura-chip.au-prism, .cert-ava.au-prism {
+    box-shadow: 0 0 0 2.5px #ffffff, 0 0 14px 4px var(--au-glow), 0 0 24px 8px var(--au-glow2), 0 0 34px 12px rgba(96,165,250,0.7);
+    animation: auraPrismHue 2.6s linear infinite;
+  }
+  .lobby-ava.au-prism::before, .rk-ava-frame.au-prism::before, .aura-chip.au-prism::before, .cert-ava.au-prism::before {
+    background: conic-gradient(from 0deg, #ff7ab6, #ffd166, #6ee7b7, #60a5fa, #c084fc, #ff7ab6);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--au-th) - 1px), #000 calc(100% - var(--au-th) - 0.4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--au-th) - 1px), #000 calc(100% - var(--au-th) - 0.4px));
+    animation: auSpin 0.9s linear infinite;
+    filter: drop-shadow(0 0 3px rgba(255,255,255,0.9));
+  }
+  .lobby-ava.au-prism::after, .rk-ava-frame.au-prism::after, .aura-chip.au-prism::after, .cert-ava.au-prism::after {
+    border: 2px solid rgba(255,255,255,0.95);
+    animation: auShockwave 1.6s ease-out infinite;
+  }
+  @keyframes auShockwave {
+    0% { transform: scale(0.84); opacity: 0.95; box-shadow: 0 0 6px 2px rgba(255,255,255,0.8), 0 0 14px 5px var(--au-glow); }
+    70% { opacity: 0.32; }
+    100% { transform: scale(1.5); opacity: 0; box-shadow: 0 0 2px 0 rgba(255,255,255,0), 0 0 6px 1px rgba(255,255,255,0); }
+  }
+
+  /* ── 말 캐릭터(보드 토큰·캐릭터 선택 미리보기·상점 미리보기): 메인 링 + 궤도 + 불티/충격파 ── */
+  .au-gold .pawn-flip::after, .au-neon .pawn-flip::after, .au-flame .pawn-flip::after, .au-star .pawn-flip::after, .au-prism .pawn-flip::after {
+    content: ''; position: absolute; left: -7px; right: -7px; top: -6px; bottom: -4px; border-radius: 50%; pointer-events: none; z-index: 2;
+    border: 0;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.2px));
+  }
+  .au-gold .pawn-glow, .au-neon .pawn-glow, .au-flame .pawn-glow, .au-star .pawn-glow, .au-prism .pawn-glow {
+    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  }
+  .pawn-glow::before, .pawn-glow::after { content: ''; position: absolute; pointer-events: none; }
+
+  /* 🪙 GOLD 말: 이중 회전 골드 링 + 궤도 반짝이 + 금빛 드롭섀도 */
+  .au-gold .pawn-flip::after {
+    background: conic-gradient(from 0deg, #b45309, #fde68a 14%, #fff7cc 24%, #f59e0b 38%, #92400e 52%, #fde68a 70%, #fff7cc 80%, #f59e0b 92%, #b45309);
+    animation: auSpin 3.2s linear infinite;
+    filter: drop-shadow(0 0 3px rgba(245,158,11,0.95));
+  }
+  .au-gold .pawn-glow::before {
+    left: -9px; right: -9px; top: -8px; bottom: -6px; border-radius: 50%;
+    background: conic-gradient(from 120deg, transparent 0 26%, #fde68a 42%, #fff7cc 50%, #f59e0b 56%, transparent 70% 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 1.8px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 1.8px));
+    animation: auSpinRev 4.6s linear infinite;
+    filter: drop-shadow(0 0 2px #fde68a);
+  }
+  .au-gold .pawn-glow::after {
+    left: -12px; right: -12px; top: -12px; bottom: -10px;
+    background:
+      radial-gradient(circle at 24% 20%, #fff7cc 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 30%, #fde68a 0 1.6px, transparent 2.5px),
+      radial-gradient(circle at 70% 86%, #ffffff 0 1.8px, transparent 2.8px),
+      radial-gradient(circle at 16% 74%, #fcd34d 0 1.5px, transparent 2.4px);
+    animation: auSpin 4.8s linear infinite, auGoldTwinkle 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 2px #fde68a);
+  }
+  .token.au-gold::before { background: radial-gradient(circle, #fff7cc 0%, #fde68a 40%, #f59e0b 72%, transparent 100%); box-shadow: 0 0 16px rgba(245,158,11,0.95), 0 0 6px #fff7cc; }
+
+  /* ⚡ NEON 말: 시안 아크 + 보라 역회전 아크 + 전기 스파크 깜빡임 */
+  .au-neon .pawn-flip::after {
+    background: conic-gradient(from 0deg, transparent 0 4%, #22d3ee 14%, #a5f3fc 22%, #ffffff 26%, #c084fc 36%, transparent 50% 62%, #22d3ee 74%, #e9d5ff 82%, transparent 94%);
+    animation: auSpin 1.1s linear infinite, auNeonFlick 0.4s steps(2) infinite;
+    filter: drop-shadow(0 0 4px rgba(34,211,238,0.95));
+  }
+  .au-neon .pawn-glow::before {
+    left: -9px; right: -9px; top: -8px; bottom: -6px; border-radius: 50%;
+    background: conic-gradient(from 180deg, transparent 0 12%, #c084fc 26%, #e9d5ff 32%, #ffffff 36%, transparent 52% 68%, #a855f7 80%, transparent 94%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 1.9px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 1.9px));
+    animation: auSpinRev 1.5s linear infinite, auNeonFlick 0.3s steps(2) infinite;
+    filter: drop-shadow(0 0 3px rgba(192,132,252,0.95));
+  }
+  .au-neon .pawn-glow::after {
+    left: -10px; right: -10px; top: -10px; bottom: -8px;
+    background:
+      radial-gradient(circle at 78% 12%, #ffffff 0 2px, transparent 3px),
+      radial-gradient(circle at 12% 36%, #a5f3fc 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 88% 70%, #c084fc 0 1.8px, transparent 2.8px),
+      radial-gradient(circle at 30% 88%, #ffffff 0 1.4px, transparent 2.2px);
+    animation: auSpin 3.6s linear infinite, auNeonFlick 0.36s steps(2) infinite;
+    filter: drop-shadow(0 0 3px #22d3ee);
+  }
+  .token.au-neon::before { background: conic-gradient(from 0deg, #22d3ee, #a5f3fc, #c084fc, #22d3ee); filter: blur(1px); animation: auraPrismSpin 1.4s linear infinite; box-shadow: 0 0 16px rgba(34,211,238,0.95), 0 0 6px #ffffff; }
+
+  /* 🔥 FLAME 말: 다층 화염 플레어 + 위로 솟구치는 불티 */
+  .au-flame .pawn-flip::after {
+    background: conic-gradient(from 0deg, #fde047, #fb923c 18%, #ef4444 36%, #f97316 54%, #fff7cc 66%, #fbbf24 78%, #ef4444 92%, #fde047);
+    animation: auSpin 1.7s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(249,115,22,0.95));
+  }
+  .au-flame .pawn-glow::before {
+    left: -8px; right: -8px; top: -12px; bottom: -4px;
+    background:
+      radial-gradient(circle at 30% 86%, #fde047 0 2px, transparent 3px),
+      radial-gradient(circle at 66% 92%, #fb923c 0 1.8px, transparent 2.8px),
+      radial-gradient(circle at 44% 70%, #fde047 0 1.5px, transparent 2.4px),
+      radial-gradient(circle at 80% 78%, #ef4444 0 1.4px, transparent 2.2px),
+      radial-gradient(circle at 18% 74%, #fdba74 0 1.2px, transparent 2px);
+    animation: auEmberRise 1.3s ease-out infinite;
+    filter: drop-shadow(0 0 2px #f97316);
+  }
+  .au-flame .pawn-glow::after {
+    left: -13px; right: -13px; top: -14px; bottom: -10px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 62%, rgba(253,224,71,0.72) 0%, rgba(249,115,22,0.55) 32%, rgba(239,68,68,0.32) 54%, transparent 74%);
+    mix-blend-mode: screen;
+    animation: auFlameFlare 1.1s ease-in-out infinite;
+  }
+  @keyframes auEmberRise { 0% { transform: translateY(34%) scale(0.84); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-46%) scale(1.08); opacity: 0; } }
+  @keyframes auFlameFlare { 0%, 100% { transform: scale(0.94) translateY(2%); opacity: 0.72; } 50% { transform: scale(1.08) translateY(-3%); opacity: 1; } }
+  .token.au-flame::before { background: radial-gradient(circle, #fff7cc 0%, #fde047 32%, #f97316 64%, rgba(239,68,68,0.7) 82%, transparent 100%); box-shadow: 0 0 16px rgba(249,115,22,0.96), 0 0 26px rgba(239,68,68,0.6); }
+
+  /* 🌟 STAR 말: 회전 은하수 링 + 십자 스타 + 혜성 글로우 */
+  .au-star .pawn-flip::after {
+    background: conic-gradient(from 0deg, rgba(233,213,255,0.15) 0%, #e9d5ff 12%, #8b5cf6 24%, #fef08a 32%, #8b5cf6 44%, #e9d5ff 56%, #c4b5fd 68%, #38bdf8 80%, #8b5cf6 92%, rgba(233,213,255,0.15) 100%);
+    animation: auSpin 5s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(139,92,246,0.95));
+  }
+  .au-star .pawn-glow::before {
+    left: -11px; right: -11px; top: -10px; bottom: -8px; border-radius: 50%;
+    border: 2px dashed rgba(233,213,255,0.9);
+    background:
+      radial-gradient(circle at 18% 28%, #ffffff 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 72% 80%, #fef08a 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 34% 76%, #38bdf8 0 1.2px, transparent 2.2px);
+    animation: auSpinRev 9s linear infinite;
+    filter: drop-shadow(0 0 3px #8b5cf6);
+  }
+  .au-star .pawn-glow::after {
+    left: -13px; right: -13px; top: -13px; bottom: -11px;
+    background:
+      radial-gradient(circle at 82% 10%, #ffffff 0 2.2px, transparent 3.4px),
+      linear-gradient(90deg, transparent 42%, rgba(255,255,255,0.95) 48% 52%, transparent 58%) 82% 10% / 17% 2px no-repeat,
+      linear-gradient(0deg, transparent 42%, rgba(255,255,255,0.95) 48% 52%, transparent 58%) 82% 10% / 2px 17% no-repeat,
+      radial-gradient(circle at 14% 30%, #e9d5ff 0 1.7px, transparent 2.7px),
+      radial-gradient(circle at 70% 88%, #fef08a 0 1.7px, transparent 2.7px),
+      radial-gradient(circle at 26% 80%, #38bdf8 0 1.5px, transparent 2.5px);
+    animation: auStarPulse 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 0 3px #e9d5ff);
+  }
+  @keyframes auStarPulse { 0%, 100% { opacity: 0.62; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.06); } }
+  .token.au-star::before { background: radial-gradient(circle, #ffffff 0%, #e9d5ff 32%, #8b5cf6 64%, #38bdf8 82%, transparent 100%); box-shadow: 0 0 16px rgba(139,92,246,0.95), 0 0 8px #ffffff; }
+
+  /* 🌈 PRISM 말: 무지개 고속 회전 헤일로 + 이중 확장 충격파 + 레인보우 드롭섀도 */
+  .au-prism .pawn-flip::after {
+    background: conic-gradient(from 0deg, #ff7ab6, #ffd166, #6ee7b7, #60a5fa, #c084fc, #ff7ab6);
+    animation: auSpin 1.25s linear infinite;
+    filter: drop-shadow(0 0 5px rgba(255,122,182,0.9)) drop-shadow(0 0 8px rgba(96,165,250,0.8));
+  }
+  .au-prism .pawn-glow::before, .au-prism .pawn-glow::after {
+    left: -8px; right: -8px; top: -7px; bottom: -5px; border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 0 8px 2px rgba(255,209,102,0.9), 0 0 18px 7px rgba(192,132,252,0.75);
+    animation: auPrismShock 1.7s ease-out infinite;
+  }
+  .au-prism .pawn-glow::after { animation-delay: -0.85s; }
+  @keyframes auPrismShock { 0% { transform: scale(0.86); opacity: 0.95; } 70% { opacity: 0.32; } 100% { transform: scale(1.55); opacity: 0; } }
+  .token.au-prism::before { background: conic-gradient(from 0deg, #ff7ab6, #ffd166, #6ee7b7, #60a5fa, #c084fc, #ff7ab6); filter: blur(1.2px); animation: auraPrismSpin 1.8s linear infinite; box-shadow: 0 0 18px rgba(192,132,252,0.95), 0 0 8px #ffffff; }
+
+  /* 이모지 스파크 뱃지 (네온·불꽃·별빛·프리즘) */
+  .au-neon .pawn-flip::before, .au-flame .pawn-flip::before, .au-star .pawn-flip::before, .au-prism .pawn-flip::before {
+    position: absolute; top: -15px; right: -10px; font-size: 13px; line-height: 1; z-index: 6; pointer-events: none;
+    filter: drop-shadow(0 0 5px var(--au-glow)) drop-shadow(0 0 2px #ffffff);
+    animation: auraEmojiFloat 1.7s ease-in-out infinite;
+  }
+  .au-neon .pawn-flip::before { content: '⚡'; animation: auraEmojiFloat 1.2s ease-in-out infinite, auNeonFlick 0.4s steps(2) infinite; }
+  .au-flame .pawn-flip::before { content: '🔥'; }
+  .au-star .pawn-flip::before { content: '✨'; animation-duration: 2s; }
+  .au-prism .pawn-flip::before { content: '💎'; font-size: 14px; animation-duration: 1.4s; }
+  @keyframes auraEmojiFloat { 0%, 100% { transform: translateY(0) scale(0.92) rotate(-6deg); opacity: 0.8; } 50% { transform: translateY(-5px) scale(1.18) rotate(8deg); opacity: 1; } }
+
+  /* v4.3.1: HUD 프로필 아바타(26×34)용 오라 레이어 미세 조정 — 원형 틀 없이 캐릭터 둘레에 링·불티·충격파 */
+  .player-ava .pawn-flip::after { left: -4px; right: -4px; top: -3px; bottom: -2px; }
+  .player-ava .pawn-flip::before { left: -6px; right: auto; top: -8px; font-size: 9px; }
+  .player-ava .pawn-glow::before { left: -5px; right: -5px; top: -4px; bottom: -3px; }
+  .player-ava .pawn-glow::after { left: -6px; right: -6px; top: -5px; bottom: -4px; }
+
+  /* 말 PNG 자체에 레인보우/다층 드롭섀도 (부모 클래스별 우선순위 고정) */
+  .token[class*="au-"] .pawn-hd, .shop-pawn[class*="au-"] .pawn-hd, #csm-pawn-preview[class*="au-"] .pawn-hd, .player-ava[class*="au-"] .pawn-hd { filter: var(--au-hd-filter); }
+  .au-gold .pawn-hd, .au-star .pawn-hd { animation: auGoldTwinkle 2.2s ease-in-out infinite; }
+  .au-neon .pawn-hd { animation: auNeonFlick 0.5s steps(2) infinite; }
+  .au-flame .pawn-hd { animation: auFlameFlicker 1.15s ease-in-out infinite; }
+  @keyframes auFlameFlicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.86; } 60% { opacity: 1; } }
+
+  /* 상점 미리보기 말: 링·충격파를 한 단계 더 굵고 크게 (0.1초 만에 티 나도록) */
+  .shop-pawn .pawn-flip::after { left: -10px; right: -10px; top: -9px; bottom: -6px;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+  .shop-pawn .pawn-flip::before { top: -18px; right: -13px; font-size: 17px; }
+  .shop-pawn .pawn-glow::before { left: -12px; right: -12px; top: -11px; bottom: -8px; }
+  .shop-pawn .pawn-glow::after { left: -14px; right: -14px; top: -15px; bottom: -11px; }
+
+  /* 캐릭터 선택창: 카드 배경/테두리 = 스킨, 카드 둘레 = 오라 (회전 그라데이션 링) */
+  .csm-grid .char-card[class*="sk-"]:not(.sk-default) {
+    border-color: var(--sk-border);
+    box-shadow: inset 0 0 0 3px var(--sk-border), inset 0 0 24px var(--sk-glow), 0 0 12px var(--sk-glow);
+  }
+  .csm-grid .char-card[class*="au-"] { outline: none; border-color: transparent; box-shadow: 0 0 0 2.5px var(--au-c1), 0 0 18px 5px var(--au-glow), 0 0 28px 8px var(--au-glow2), inset 0 0 24px var(--au-glow); }
+  .csm-grid .char-card[class*="au-"]::before {
+    content: ''; position: absolute; inset: 0; border-radius: 12px; padding: 3px; pointer-events: none; z-index: 6;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .csm-grid .char-card.au-gold { animation: auGoldBreath 2.4s ease-in-out infinite; }
+  .csm-grid .char-card.au-gold::before { background: conic-gradient(from 30deg, #b45309, #fde68a, #fff7cc, #f59e0b, #b45309, #fde68a, #fff7cc, #f59e0b, #b45309); animation: auGoldTwinkle 1.8s ease-in-out infinite; }
+  .csm-grid .char-card.au-neon { animation: auNeonPulse 1.15s ease-in-out infinite, auNeonFlick 0.42s steps(2) infinite; }
+  .csm-grid .char-card.au-neon::before { background: conic-gradient(from 0deg, #22d3ee, #a5f3fc, #ffffff, #c084fc, #22d3ee, #c084fc, #ffffff, #22d3ee); animation: auNeonFlick 0.45s steps(2) infinite; }
+  .csm-grid .char-card.au-flame { animation: auFlameDance 1.3s ease-in-out infinite; }
+  .csm-grid .char-card.au-flame::before { background: conic-gradient(from 0deg, #fde047, #fb923c, #ef4444, #f97316, #fff7cc, #fbbf24, #ef4444, #fde047); animation: auFlameFlicker 1.2s ease-in-out infinite; }
+  .csm-grid .char-card.au-star { animation: auStarTwinkle 1.9s ease-in-out infinite; }
+  .csm-grid .char-card.au-star::before { background: conic-gradient(from 0deg, #e9d5ff, #8b5cf6, #fef08a, #8b5cf6, #e9d5ff, #38bdf8, #c4b5fd, #e9d5ff); animation: auStarSparkle 1.7s ease-in-out infinite; }
+  .csm-grid .char-card.au-prism { animation: auraPrismHue 2.6s linear infinite; box-shadow: 0 0 0 2.5px #ffffff, 0 0 18px 5px var(--au-glow), 0 0 28px 9px var(--au-glow2), inset 0 0 24px var(--au-glow); }
+  .csm-grid .char-card.au-prism::before { background: conic-gradient(from 0deg, #ff7ab6, #ffd166, #6ee7b7, #60a5fa, #c084fc, #ff7ab6); animation: auSpin 1.4s linear infinite; }
+  #csm-pawn-preview[class*="sk-"]:not(.sk-default) { border-radius: 14px; box-shadow: 0 0 0 2px var(--sk-border), 0 0 16px var(--sk-glow) !important; }
+
+  /* 랭킹 행: 아바타 뒤편 배경 = 스킨 · 둘레 이펙트 = 오라 · 플렉스 배지 */
+  .rk-ava-frame { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; padding: 2px; flex: 0 0 auto; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); }
+  .rk-ava-frame[class*="sk-"]:not(.sk-default) { background: var(--sk-grad); }
+  .rk-ava-frame .rk-char-av { width: 19px; height: 19px; border-radius: 50%; object-fit: cover; object-position: 50% 10%; display: block; border: 1px solid rgba(255,255,255,0.6); background: #0b3c25; }
+  .rk-body .rk-char-badge { overflow: visible; }
+  .rk-flex { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; height: 17px; padding: 0 5px; border-radius: 999px; font-size: 8.5px; font-weight: 900; line-height: 1; letter-spacing: 0.1px; white-space: nowrap; color: #fef3c7; background: linear-gradient(180deg, rgba(88,28,135,0.78) 0%, rgba(30,27,75,0.86) 100%); border: 1px solid rgba(216,180,254,0.85); box-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+  .rk-head-btns { display: flex; align-items: center; gap: 6px; }
+  .rk-cert-btn { border: 1px solid rgba(253,224,71,0.78); background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; border-radius: 999px; padding: 6px 10px; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .ms-actions .ms-cert-btn { flex: 0.95; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; border: 1.5px solid #fef08a; font-size: 12px; box-shadow: 0 4px 0 #b45309; }
+  .ms-actions .ms-share-btn { flex: 1.1; }
+  .ms-actions .ms-close-btn { flex: 0.8; }
+  #ms-cert-btn { min-height: 46px; padding: 12px 4px; }
+
+  /* ── 통합 SHOP 모달 (v4.3.1: 폰 하단 탭바 여백 · 3열 컴팩트 그리드 · 미리보기 확대 · 빈 공간 제거) ── */
+  #shop-modal { position: fixed; inset: 0; z-index: 2450; display: none; align-items: center; justify-content: center; padding: calc(env(safe-area-inset-top, 12px) + 24px) 10px calc(env(safe-area-inset-bottom, 12px) + 24px); background: rgba(4,16,10,0.93); }
+  .shop-shell { width: 100%; max-width: 560px; height: auto; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1.5px solid rgba(216,180,254,0.65); background: linear-gradient(180deg, #1b1035 0%, #0b1024 55%, #050a16 100%); box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 22px rgba(167,139,250,0.25); color: #f8fafc; }
+  body.region-tw .shop-shell { background: linear-gradient(180deg, #2a0b22 0%, #10081a 55%, #05060c 100%); border-color: rgba(251,191,36,0.55); }
+  .shop-head { display: flex; align-items: center; gap: 8px; padding: 4px 14px 5px; border-bottom: 1px solid rgba(216,180,254,0.25); flex-shrink: 0; }
+  .shop-title { font-size: 15.5px; font-weight: 900; color: #f5d0fe; letter-spacing: 1px; white-space: nowrap; }
+  .shop-cash { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 11.5px; font-weight: 800; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .shop-close { flex: 0 0 auto; border: 1px solid rgba(216,180,254,0.5); background: rgba(216,180,254,0.14); color: #f5d0fe; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer; min-height: 30px; }
+  .shop-preview { display: flex; gap: 12px; align-items: center; padding: 3px 14px 4px; flex-shrink: 0; }
+  .shop-stage { position: relative; flex: 0 0 116px; height: 116px; border-radius: 16px; border: 2px solid var(--sk-border); background: var(--sk-bg); box-shadow: 0 0 18px var(--sk-glow), 0 0 34px rgba(167,139,250,0.28), inset 0 0 22px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .shop-stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.16) 0%, transparent 60%); pointer-events: none; }
+  #shop-stage.sk-navy::before { background: linear-gradient(112deg, transparent 30%, rgba(226,232,240,0.4) 47%, rgba(255,255,255,0.5) 51%, transparent 64%); background-size: 240% 240%; mix-blend-mode: screen; animation: skSilverSweep 4s ease-in-out infinite; }
+  #shop-stage.sk-vip::before { background: linear-gradient(112deg, transparent 30%, rgba(255,215,90,0.45) 47%, rgba(255,240,170,0.25) 54%, transparent 66%); background-size: 240% 240%; mix-blend-mode: screen; animation: skSilverSweep 3.6s ease-in-out infinite; }
+  #shop-stage.sk-prism::before { background: conic-gradient(from 0deg, rgba(255,122,182,0.22), rgba(255,209,102,0.22), rgba(110,231,183,0.22), rgba(96,165,250,0.22), rgba(192,132,252,0.22), rgba(255,122,182,0.22)); mix-blend-mode: screen; animation: skPrismShimmer 4.5s linear infinite; }
+  .shop-pawn { position: relative; width: 76px; height: 88px; display: flex; align-items: center; justify-content: center; z-index: 1; }
+  .shop-pawn .pawn-flip { width: 74px; height: 86px; display: block; position: relative; }
+  .shop-pawn .pawn-hd { width: 100%; height: 100%; object-fit: contain; display: block; position: relative; z-index: 3; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.5)); }
+  .shop-pv-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+  .shop-pv-name { font-size: 15px; font-weight: 900; color: #fef08a; line-height: 1.25; word-break: keep-all; }
+  .shop-pv-name.is-none { color: #cbd5e1; }
+  .shop-pv-desc { font-size: 11px; color: rgba(226,232,240,0.86); line-height: 1.35; word-break: keep-all; }
+  .shop-pv-btnrow { display: flex; gap: 6px; margin-top: 3px; }
+  #shop-action-btn { flex: 1 1 auto; min-height: 44px; border-radius: 12px; border: 1.5px solid #fef08a; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; font-size: 14px; font-weight: 900; padding: 8px 6px; cursor: pointer; box-shadow: 0 3px 0 #92400e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #shop-action-btn:disabled { opacity: 0.62; box-shadow: none; cursor: default; filter: saturate(0.6); }
+  #shop-action-btn.owned-equip { background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%); color: #ffffff; border-color: #ddd6fe; box-shadow: 0 3px 0 #4c1d95; }
+  #shop-action-btn.owned-off { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #1e293b; border-color: #f8fafc; box-shadow: 0 3px 0 #475569; }
+  .shop-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 14px 2px; }
+  .shop-sec-title { font-size: 11.5px; font-weight: 900; color: #f5d0fe; margin: 3px 0 2px; display: flex; align-items: center; gap: 5px; }
+  .shop-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 0 0 2px; overflow: visible; }
+  .shop-card { grid-column: span 2; min-width: 0; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 4px 5px 4px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #f8fafc; cursor: pointer; text-align: center; }
+  /* 5장 = 3 + 2: 마지막 두 장은 한 줄을 꽉 채워 잘림·빈칸 없이 균형 */
+  .shop-grid .shop-card:nth-child(4):nth-last-child(2), .shop-grid .shop-card:nth-child(5):nth-last-child(1) { grid-column: span 3; }
+  .shop-card.selected { border-color: #fde047; box-shadow: 0 0 0 2px rgba(253,224,71,0.55), 0 0 12px rgba(253,224,71,0.35); }
+  .shop-card.equipped { background: linear-gradient(180deg, rgba(250,204,21,0.20) 0%, rgba(255,255,255,0.05) 100%); }
+  .shop-swatch { width: 100%; height: 36px; border-radius: 10px; border: 1.5px solid var(--sk-border, rgba(255,255,255,0.3)); background: var(--sk-bg, rgba(255,255,255,0.1)); box-shadow: inset 0 0 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 18px; flex: 0 0 auto; }
+  .shop-swatch.aura-chip { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.18) 0%, rgba(10,14,26,0.9) 75%); font-size: 18px; border: 2px solid rgba(255,255,255,0.28); }
+  .shop-card-name { font-size: 10px; font-weight: 900; line-height: 1.2; word-break: keep-all; color: #f8fafc; min-height: 22px; display: flex; align-items: center; justify-content: center; text-align: center; max-width: 100%; }
+  .shop-card-st { font-size: 9px; font-weight: 800; color: #fde68a; line-height: 1.2; white-space: nowrap; }
+  .shop-card.equipped .shop-card-st { color: #86efac; }
+  .shop-card.owned .shop-card-st { color: #c4b5fd; }
+  /* v4.3.1(#10): 오라 '없음' 카드 = 차분한 무광 회색 점선 — 유료 오라 5종이 더 화려해 보이도록 대비 */
+  .shop-card.is-none-aura { border-style: dashed; border-color: rgba(148,163,184,0.42); background: rgba(148,163,184,0.06); }
+  .shop-card.is-none-aura .shop-swatch.aura-chip { background: rgba(148,163,184,0.10); border: 1.5px dashed rgba(148,163,184,0.6); color: #94a3b8; box-shadow: none; font-size: 17px; }
+  .shop-card.is-none-aura .shop-card-name { color: #cbd5e1; }
+  .shop-card.is-none-aura .shop-card-st { color: #94a3b8; }
+  .shop-card.is-none-aura.equipped { background: rgba(148,163,184,0.10); }
+  .shop-card.is-none-aura.equipped .shop-card-st { color: #cbd5e1; }
+  .shop-card.is-none-aura.selected { border-color: rgba(203,213,225,0.78); box-shadow: 0 0 0 1px rgba(203,213,225,0.45); }
+  .shop-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 5px 14px 6px; border-top: 1px solid rgba(216,180,254,0.22); }
+  .shop-flex-total { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 800; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #shop-cert-btn { flex: 0 0 auto; min-height: 36px; border-radius: 12px; border: 1.5px solid #fef08a; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; font-size: 12px; font-weight: 900; padding: 6px 10px; cursor: pointer; box-shadow: 0 3px 0 #92400e; white-space: nowrap; }
+  @media (min-width: 600px) {
+    .shop-stage { flex-basis: 138px; height: 138px; }
+    .shop-pawn { width: 84px; height: 98px; }
+    .shop-pawn .pawn-flip { width: 82px; height: 96px; }
+    .shop-pv-name { font-size: 16.5px; }
+    .shop-pv-desc { font-size: 12px; }
+  }
+  /* v4.3.1: 아이폰 실기기 — 피클 하단 탭 바 위로 SHOP 모달이 깔끔하게 안착 (하단 여백 확보) */
+  @media (max-width: 699px) {
+    #shop-modal { padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + 96px); }
+    .shop-shell { max-height: 100%; border-radius: 20px; }
+  }
+  @media (max-width: 370px) {
+    .shop-card-name { font-size: 9.5px; }
+    .shop-swatch { height: 34px; }
+    .shop-swatch.aura-chip { width: 34px; height: 34px; font-size: 16px; }
+  }
+
+  /* ── 👑 재벌 인증 카드 모달 ── */
+  #cert-modal { position: fixed; inset: 0; z-index: 2480; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: calc(env(safe-area-inset-top, 12px) + 14px) 12px calc(env(safe-area-inset-bottom, 12px) + 16px); background: rgba(3,10,8,0.93); overflow-y: auto; }
+  .cert-card { width: 100%; max-width: 360px; border-radius: 22px; padding: 16px 16px 14px; text-align: center; border: 2px solid #fde047; background: radial-gradient(circle at 50% 0%, #2b1a5c 0%, #0d0b24 55%, #05040f 100%); box-shadow: 0 0 0 1px rgba(253,224,71,0.5), 0 0 28px rgba(167,139,250,0.45), 0 18px 40px rgba(0,0,0,0.7); color: #fef9c3; position: relative; overflow: hidden; flex: 0 0 auto; }
+  .cert-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.12) 45%, transparent 60%); pointer-events: none; }
+  .cert-top { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 900; }
+  .cert-brand { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.35); border: 1px solid rgba(253,224,71,0.6); color: #fde047; letter-spacing: 1px; }
+  .cert-date { color: #e9d5ff; letter-spacing: 0.4px; }
+  .cert-title { font-size: 20px; font-weight: 900; color: #fef08a; letter-spacing: 0.3px; margin-top: 8px; line-height: 1.25; text-shadow: 0 0 12px rgba(253,224,71,0.55); white-space: nowrap; }
+  .cert-idrow { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; min-width: 0; }
+  .cert-ava { width: 44px; height: 44px; border-radius: 50%; padding: 2px; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); flex: 0 0 auto; }
+  .cert-ava[class*="sk-"]:not(.sk-default) { background: var(--sk-grad); }
+  .cert-ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 12%; display: block; background: #0b3c25; border: 1.5px solid rgba(0,0,0,0.45); }
+  .cert-nick { font-size: 13px; font-weight: 900; color: #ffffff; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cert-char { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,0.35); border: 1px solid rgba(253,224,71,0.5); color: #fde047; white-space: nowrap; }
+  .cert-net-lbl { margin-top: 10px; font-size: 10px; font-weight: 800; color: #c4b5fd; letter-spacing: 1px; }
+  .cert-net { font-size: 27px; font-weight: 900; color: #ffffff; letter-spacing: -0.5px; line-height: 1.15; font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgba(0,0,0,0.65); white-space: nowrap; }
+  .cert-flex-row { display: inline-flex; align-items: center; justify-content: center; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(76,29,149,0.45); border: 1px solid rgba(216,180,254,0.65); font-size: 12.5px; font-weight: 900; color: #fde047; letter-spacing: 0.2px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .cert-top3-title { margin-top: 11px; font-size: 11.5px; font-weight: 900; color: #fde047; text-align: left; }
+  .cert-top3 { margin-top: 5px; display: flex; flex-direction: column; gap: 4px; }
+  .cert-top3-row { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); font-size: 11.5px; font-weight: 800; color: #f8fafc; }
+  .cert-top3-row .ct-rank { flex: 0 0 14px; color: #fde047; font-weight: 900; }
+  .cert-top3-row .ct-name { flex: 1 1 auto; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cert-top3-row .ct-roi { flex: 0 0 auto; font-weight: 900; color: #f87171; font-variant-numeric: tabular-nums; }
+  .cert-top3-row .ct-roi.down { color: #60a5fa; }
+  .cert-top3-empty { padding: 8px; font-size: 11px; color: rgba(226,232,240,0.7); border-radius: 10px; border: 1px dashed rgba(255,255,255,0.25); }
+  .cert-eq-row { display: flex; gap: 6px; margin-top: 9px; }
+  .cert-eq { flex: 1 1 0; min-width: 0; padding: 7px 8px; border-radius: 10px; background: rgba(0,0,0,0.32); border: 1px solid rgba(253,224,71,0.35); text-align: center; }
+  .cert-eq b { display: block; font-size: 11px; font-weight: 900; color: #fef08a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .cert-foot { margin-top: 8px; font-size: 9px; color: rgba(226,232,240,0.65); letter-spacing: 0.2px; }
+  .cert-actions { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; flex-shrink: 0; }
+  .cert-actions button { min-height: 44px; border-radius: 12px; border: 1.5px solid rgba(253,224,71,0.65); background: rgba(255,255,255,0.10); color: #fef9c3; font-size: 13px; font-weight: 900; cursor: pointer; padding: 0 8px; white-space: nowrap; }
+  #cert-share-btn { background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; border-color: #fef08a; box-shadow: 0 3px 0 #92400e; }
+  #cert-close-btn { grid-column: span 2; border-color: rgba(255,255,255,0.4); background: rgba(15,23,42,0.65); color: #f8fafc; }
+  @media (max-width: 370px) {
+    .cert-net { font-size: 23px; }
+    .cert-eq b { font-size: 10px; }
+  }
+
+  /* v4.3.1: 모달 오픈 시 토스트가 모달 헤더를 가리지 않도록 JS가 wrap.style.top/bottom을 직접 배치 (아래는 폴백) */
+  body.modal-open #mini-toast-wrap { z-index: 2700; top: calc(env(safe-area-inset-top, 0px) + 8px); }
+
+  /* body.tab-hidden(백그라운드) 시 v4.3.1 스킨·오라 애니메이션 명시 정지 */
+  body.tab-hidden #board.sk-vip,
+  body.tab-hidden #board.sk-navy::before, body.tab-hidden #board.sk-navy::after,
+  body.tab-hidden #board.sk-ivory::before, body.tab-hidden #board.sk-ivory::after,
+  body.tab-hidden #board.sk-vip::before, body.tab-hidden #board.sk-vip::after,
+  body.tab-hidden #board.sk-prism::before, body.tab-hidden #board.sk-prism::after,
+  body.tab-hidden #splash .lobby-frame::before,
+  body.tab-hidden #shop-stage::before,
+  body.tab-hidden .lobby-ava[class*="au-"],
+  body.tab-hidden .lobby-ava[class*="au-"]::before,
+  body.tab-hidden .lobby-ava[class*="au-"]::after,
+  body.tab-hidden .rk-ava-frame[class*="au-"],
+  body.tab-hidden .rk-ava-frame[class*="au-"]::before,
+  body.tab-hidden .rk-ava-frame[class*="au-"]::after,
+  body.tab-hidden .aura-chip[class*="au-"],
+  body.tab-hidden .aura-chip[class*="au-"]::before,
+  body.tab-hidden .aura-chip[class*="au-"]::after,
+  body.tab-hidden .cert-ava[class*="au-"],
+  body.tab-hidden .cert-ava[class*="au-"]::before,
+  body.tab-hidden .cert-ava[class*="au-"]::after,
+  body.tab-hidden .csm-grid .char-card[class*="au-"],
+  body.tab-hidden .csm-grid .char-card[class*="au-"]::before,
+  body.tab-hidden .au-gold .pawn-flip::after,
+  body.tab-hidden .au-gold .pawn-flip::before,
+  body.tab-hidden .au-neon .pawn-flip::after,
+  body.tab-hidden .au-neon .pawn-flip::before,
+  body.tab-hidden .au-flame .pawn-flip::after,
+  body.tab-hidden .au-flame .pawn-flip::before,
+  body.tab-hidden .au-star .pawn-flip::after,
+  body.tab-hidden .au-star .pawn-flip::before,
+  body.tab-hidden .au-prism .pawn-flip::after,
+  body.tab-hidden .au-prism .pawn-flip::before,
+  body.tab-hidden .pawn-glow::before,
+  body.tab-hidden .pawn-glow::after,
+  body.tab-hidden .au-gold .pawn-hd,
+  body.tab-hidden .au-neon .pawn-hd,
+  body.tab-hidden .au-flame .pawn-hd,
+  body.tab-hidden .au-star .pawn-hd,
+  body.tab-hidden #s-shop-chip,
+  body.tab-hidden #s-shop-chip::before,
+  body.tab-hidden #s-shop-chip::after,
+  body.tab-hidden #s-shop-chip .stxt::before,
+  body.tab-hidden #s-shop-chip .stxt::after,
+  body.tab-hidden #s-bank-chip,
+  body.tab-hidden #s-bank-chip::after,
+  body.tab-hidden #splash.sk-prism .lobby-frame { animation-play-state: paused !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top-fixed">
   <div class="player-bar">
-    <button class="player-pill" id="player-pill" type="button" style="flex:0 0 auto;">
-      <span style="display:inline-flex;align-items:center;gap:5px;"><img id="player-char-avatar" class="player-char-avatar" src="pawn_kim.png" alt="" aria-hidden="true"><span id="player-id-text">플레이어</span><span id="player-ms-badge" class="ms-badge" style="display:none;"></span></span>
+    <button class="player-pill" id="player-pill" type="button" style="flex:0 1 auto;min-width:0;">
+      <span style="display:inline-flex;align-items:center;gap:5px;"><span class="player-ava" id="player-ava"><span class="pawn-flip"><span class="pawn-glow" aria-hidden="true"></span><img id="player-char-avatar" class="player-char-avatar pawn-hd" src="pawn_kim.png" alt="" aria-hidden="true"></span></span><span id="player-id-text">플레이어</span><span id="player-ms-badge" class="ms-badge" style="display:none;"></span></span>
     </button>
-    <div class="player-rank-mini" id="player-rank-mini" style="cursor:pointer;"></div>
+    <div class="hud-quick" id="hud-quick">
+      <button type="button" class="hud-quick-btn rank-chip-btn" id="s-rank-chip" aria-label="RANK"><span class="rtxt">RANK</span></button>
+      <button type="button" class="shop-chip-btn hud-quick-btn" id="s-shop-chip" aria-label="SHOP"><span class="stxt">SHOP</span></button>
+    </div>
   </div>
   <div class="stats">
     <div class="stat" id="cash-stat-card" role="button" tabindex="0" aria-label="보유 현금 및 대출 상환 창 열기">
       <div class="lbl" id="s-cash-lbl">보유 현금</div>
-      <div class="val" id="s-cash" style="padding-right:44px;">0원</div>
+      <div class="val" id="s-cash">0원</div>
       <div class="sub" id="s-debt">대출 0원</div>
-      <span class="loan-icon-btn" id="s-loan-chip" aria-hidden="true"><svg width="16" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 4l9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg><span class="btxt">BANK</span></span>
+      <button type="button" class="hud-quick-btn bank-chip-btn" id="s-bank-chip" aria-label="BANK"><span class="btxt">BANK</span></button>
     </div>
     <div class="stat">
       <div class="lbl">투자 평가액</div>
@@ -5479,7 +6323,7 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2027 투자마블 · v4.2.9. All rights reserved.<br>
+    © 2027 투자마블 · v4.3.1. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
@@ -5498,7 +6342,7 @@
       <div class="sw-ep">EPISODE I</div>
       <h2>투자마블</h2>
       <p>지방에서 무작정 올라온 서울.<br>원룸 방값 빼고, 식비 빼고 나면<br>통장에 남는 돈은 겨우 75만 원.</p>
-      <p>야근하고, 아끼고, 또 아껴서<br>아등바등 모은 피 같은 500만 원.<br>이제 이 돈이 내 첫 무기다.</p>
+      <p>야근하고, 아끼고, 또 아껴서<br>아등바등 모은 피 같은 1,000만 원.<br>이제 이 돈이 내 첫 무기다.</p>
       <p>숨만 쉬어도 빠져나가는 물가.<br>월급만 모아선 절대 못 산다!<br>오늘, 인생 역전 주사위를 던진다!</p>
       <p style="color:#fff;margin-top:14px;">소문에 사고, 뉴스에 팔아라.</p>
       <div class="sw-quotes">
@@ -5541,11 +6385,20 @@
   <video id="splash-video" autoplay loop muted playsinline webkit-playsinline preload="auto" poster="splash_hero.jpg" aria-hidden="true">
     <source src="splash_hero_live.mp4" type="video/mp4">
   </video>
+  <div class="lobby-skinwash" id="lobby-skinwash" aria-hidden="true"></div>
+  <div class="lobby-frame" id="lobby-frame" aria-hidden="true"></div>
   <button type="button" id="splash-bgm-btn" aria-label="배경음 끄기/켜기" style="position:fixed;top:calc(env(safe-area-inset-top, 12px) + 104px);right:14px;z-index:2050;width:42px;height:42px;border-radius:999px;border:1.5px solid rgba(253,224,71,0.85);background:rgba(4,24,14,0.92);color:#fef08a;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.55);padding:0;"></button>
   <img src="studio_logo.png" alt="Kim Sawon Studio" id="splash-studio-logo" style="position:fixed;top:calc(env(safe-area-inset-top, 12px) + 100px);left:14px;z-index:2040;width:68px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 10px rgba(0,0,0,0.68));opacity:0.94;">
   <h1 class="splash-title">투자마블</h1>
   <div class="splash-frame">
-    <button class="splash-start" id="splash-start-btn">START</button>
+    <div class="lobby-hero" id="lobby-hero">
+      <div class="lobby-ava" id="lobby-ava"><img id="lobby-ava-img" src="pawn_kim.png" alt=""></div>
+      <div class="lobby-hero-name" id="lobby-hero-name"></div>
+    </div>
+    <div class="splash-start-row">
+      <button class="splash-start" id="splash-start-btn">START</button>
+      <button class="splash-shop-btn" id="lobby-shop-btn" type="button">SHOP</button>
+    </div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
       <button class="splash-guide-btn" id="splash-story-btn">▶ 오프닝 스토리</button>
     </div>
@@ -5583,6 +6436,7 @@
     <div class="ms-dsr" id="ms-dsr">최대 대출 한도(DSR 1.5배) 증가! <b>1,500만원</b></div>
     <div class="ms-next" id="ms-next">다음 목표: 실버 (3,000만원)</div>
     <div class="ms-actions">
+      <button id="ms-cert-btn" type="button" class="ms-btn ms-cert-btn">💼 투자 인증</button>
       <button id="ms-share-btn" type="button" class="ms-btn ms-share-btn">📤 공유하기</button>
       <button id="ms-close-btn" type="button" class="ms-btn ms-close-btn">확인</button>
     </div>
@@ -5590,7 +6444,8 @@
 </div>
 
 <div id="event-card-modal" role="dialog" aria-modal="true">
-  <div style="width:100%;max-width:326px;">
+  <div class="ec-wrap" id="ec-wrap">
+    <div class="ec-scroll" id="ec-scroll">
     <div class="ec-outer theme-bonus" id="ec-outer">
       <div class="ec-stamp" id="ec-stamp"></div>
       <div class="ec-inner">
@@ -5616,6 +6471,7 @@
         </div>
         <div class="ec-tip"><b>한마디</b><span id="ec-tip">기회는 준비된 투자자에게 온다!</span></div>
       </div>
+    </div>
     </div>
     <button id="ec-close-btn" class="ec-btn" type="button">확인</button>
   </div>
@@ -5976,7 +6832,10 @@
     </div>
     <div class="rk-head">
       <div class="rk-title" id="rk-title">🏆 실시간 랭킹</div>
-      <button type="button" class="rk-close" id="rk-close-btn">✕ 닫기</button>
+      <div class="rk-head-btns">
+        <button type="button" class="rk-cert-btn" id="rk-cert-btn">💼 투자 인증</button>
+        <button type="button" class="rk-close" id="rk-close-btn">✕ 닫기</button>
+      </div>
     </div>
     <div class="rk-tabs">
       <button type="button" class="rk-tab active" id="rk-tab-endless">♾️ 무한 모드</button>
@@ -6130,10 +6989,10 @@
   <div style="width:100%;max-width:336px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:3.5px solid #10b981;border-radius:22px;padding:18px 16px 16px;box-shadow:0 22px 54px rgba(0,0,0,0.65);text-align:center;color:#0f172a;">
     <div id="pd-ribbon" style="display:inline-block;padding:4px 12px;border-radius:999px;background:#ecfdf5;border:1px solid #6ee7b7;color:#047857;font-size:11.5px;font-weight:900;margin-bottom:6px;">💰 출발지 통과</div>
     <div style="font-size:38px;line-height:1.1;margin:2px 0 4px;">💸</div>
-    <div id="pd-title" style="font-size:18px;font-weight:900;color:#0f172a;letter-spacing:-0.4px;margin-bottom:10px;">투자금 75만 원을 받았습니다!</div>
+    <div id="pd-title" style="font-size:18px;font-weight:900;color:#0f172a;letter-spacing:-0.4px;margin-bottom:10px;">투자금 100만 원을 받았습니다!</div>
     <div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:10px 12px;margin-bottom:8px;">
       <div id="pd-hero-lbl" style="font-size:11px;font-weight:800;color:#047857;">입금된 투자금</div>
-      <div id="pd-hero-val" style="font-size:26px;font-weight:900;color:#065f46;letter-spacing:-0.5px;margin-top:2px;">+75만 원</div>
+      <div id="pd-hero-val" style="font-size:26px;font-weight:900;color:#065f46;letter-spacing:-0.5px;margin-top:2px;">+100만 원</div>
       <div id="pd-hero-sub" style="display:none;font-size:11px;font-weight:800;color:#059669;margin-top:3px;"></div>
     </div>
     <div id="pd-detail" style="font-size:12.5px;font-weight:800;color:#334155;margin-bottom:10px;">현재 보유 현금: 0원</div>
@@ -6179,6 +7038,71 @@
     <div style="font-size:11.5px;color:#d1fae5;margin-top:4px;">항공료 <b>-20만 원</b>으로 원하는 칸에 즉시 이동해요!</div>
     <div class="trip-grid" id="trip-grid"></div>
     <button class="nick-cancel" id="trip-cancel-btn" type="button">이번엔 패스 (0원)</button>
+  </div>
+</div>
+
+
+<!-- ═══ v4.3: 통합 SHOP (스킨 5 + 오라 5 · 계정 영구 소장 · 순수 CSS) ═══ -->
+<div id="shop-modal" role="dialog" aria-modal="true" aria-label="SHOP" style="display:none;">
+  <div class="shop-shell">
+    <div class="shop-head">
+      <div class="shop-title" id="shop-title">🛍️ SHOP</div>
+      <div class="shop-cash" id="shop-cash"></div>
+      <button class="shop-close" id="shop-close-btn" type="button">✕ 닫기</button>
+    </div>
+    <div class="shop-preview" id="shop-preview">
+      <div class="shop-stage sk-default" id="shop-stage">
+        <div class="shop-pawn" id="shop-pawn"></div>
+      </div>
+      <div class="shop-pv-info">
+        <div class="shop-pv-name" id="shop-pv-name"></div>
+        <div class="shop-pv-desc" id="shop-pv-desc"></div>
+        <div class="shop-pv-btnrow">
+          <button id="shop-action-btn" type="button">구매</button>
+        </div>
+      </div>
+    </div>
+    <div class="shop-scroll" id="shop-scroll">
+      <div class="shop-sec-title" id="shop-sec-skin">🎨 보드·랭킹 스킨</div>
+      <div class="shop-grid" id="shop-grid-skin"></div>
+      <div class="shop-sec-title" id="shop-sec-aura">✨ 말 캐릭터 오라</div>
+      <div class="shop-grid" id="shop-grid-aura"></div>
+    </div>
+    <div class="shop-foot">
+      <div class="shop-flex-total" id="shop-flex-total"></div>
+      <button id="shop-cert-btn" type="button">💼 투자 인증 카드</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ v4.3.1: 1탭 인증 카드 (금액별 타이틀 · 🛍️ 보유 아이템 · 수익률 TOP 3 · 스킨/오라 1줄) ═══ -->
+<div id="cert-modal" role="dialog" aria-modal="true" aria-label="투자 인증 카드" style="display:none;">
+  <div class="cert-card" id="cert-card">
+    <div class="cert-top">
+      <span class="cert-brand"><span>🎲</span><span id="cert-brand-txt">투자마블</span></span>
+      <span class="cert-date" id="cert-date"></span>
+    </div>
+    <div class="cert-title" id="cert-title">💼 투자 인증 카드</div>
+    <div class="cert-idrow">
+      <span class="cert-ava sk-default" id="cert-ava"><img id="cert-ava-img" src="pawn_kim.png" alt=""></span>
+      <span class="cert-nick" id="cert-nick"></span>
+      <span class="cert-char" id="cert-char"></span>
+    </div>
+    <div class="cert-net-lbl" id="cert-net-lbl">총자산</div>
+    <div class="cert-net" id="cert-net">0원</div>
+    <div class="cert-flex-row" id="cert-flex-row"><span id="cert-flex-val">🛍️ 0원</span></div>
+    <div class="cert-top3-title" id="cert-top3-title">📈 수익률 TOP 3</div>
+    <div class="cert-top3" id="cert-top3"></div>
+    <div class="cert-eq-row">
+      <div class="cert-eq"><b id="cert-skin-val"></b></div>
+      <div class="cert-eq"><b id="cert-aura-val"></b></div>
+    </div>
+    <div class="cert-foot" id="cert-foot"></div>
+  </div>
+  <div class="cert-actions">
+    <button id="cert-share-btn" type="button">📤 공유하기</button>
+    <button id="cert-save-btn" type="button">🖼 이미지 저장</button>
+    <button id="cert-close-btn" type="button">닫기</button>
   </div>
 </div>
 
@@ -6246,12 +7170,15 @@
     const id = CHAR_ID_ALIAS[raw] || raw;
     return CHARACTERS.some(x => x.id === id) ? id : '';
   }
-  function charBadgeHtml(charId) {
+  function charBadgeHtml(charId, skinId, auraId) {
     const cid = resolveCharId(charId);
     if (!cid) return '';
     const c = CHARACTERS.find(x => x.id === cid);
     if (!c) return '';
-    return `<span class="rk-char-badge"><img class="rk-char-av" src="${charPortraitSrc(c)}" alt="">${escHtml(c.name)}</span>`;
+    // v4.3: 아바타 뒤편 배경 = 장착 스킨(--sk-grad) · 둘레 이펙트 = 장착 오라(au-*) · 없으면 기본 폴백
+    const skC = skinClsOf(skinId) || 'sk-default';
+    const auC = auraClsOf(auraId) || '';
+    return `<span class="rk-char-badge"><span class="rk-ava-frame ${skC}${auC ? ' ' + auC : ''}"><img class="rk-char-av" src="${charPortraitSrc(c)}" alt=""></span>${escHtml(c.name)}</span>`;
   }
   function stopRankFinishConfetti() {
     const box = document.getElementById('rk-finish-confetti');
@@ -6361,8 +7288,8 @@
     }
     return false;
   }
-  const SALARY = 750000;
-  const TRADE_TAX_RATE = 0.0005; // 매수 거래세 0.05% (v4.1.20부터 매도는 별도 SELL_TAX_RATE)        // 한 바퀴 출발 투자금 75만 원 (8턴 여비 80만 대비 바퀴당 -5만 적자 — 초반 이탈 방지)
+  const SALARY = 1000000; // v4.3: 출발(0) 통과 투자금 75만 → 100만 (TW NT$25,000)
+  const TRADE_TAX_RATE = 0.0005; // 매수 거래세 0.05% (v4.1.20부터 매도는 별도 SELL_TAX_RATE)        // v4.3: 한 바퀴 출발 투자금 100만 원 (TW NT$25,000)
   // v4.1.20: 매도 거래세 0.30% + 7인 캐릭터 주력 섹터 할인 (KR·TW 공통 · 수익·손실 무관 매도 금액 기준)
   const SELL_TAX_RATE = 0.003;
   function getSellTaxRate(tileOrSector) {
@@ -6393,7 +7320,7 @@
   // aid = backend prices/holdings 키(기존 ID 유지로 데이터 보존!)
   const TILES = [
     // 아랫변 (0..7) — 국내주식 거리 (v4.2.7: 기존 그대로)
-    { pos:0,  type:'corner', code:'START', name:'출발·투자금', color:'#2563eb', desc:'지나가면 투자금 +75만 원' },
+    { pos:0,  type:'corner', code:'START', name:'출발·투자금', color:'#2563eb', desc:'지나가면 투자금 +100만 원' },
     // v4.2.9: 가치투자 기준값 basePER·basePBR (2026-12 실측 참고 범위, QA_CHECKLIST_GLOBAL.md 기록). baseDiv 기준값 = 게임 배당률 div 그대로 통일!
     { pos:1 , aid:22, type:'asset', code:'KR06', name:'두산에너빌', fullName:'두산에너빌리티', sector:'국내주식', color:'#16a34a', price:55800, vol:0.06, div:0.005, basePER:35.0, basePBR:4.6 },
     { pos:2 ,  aid:1,  type:'asset', code:'KR01', name:'삼성전자', sector:'국내주식', color:'#16a34a', price:176100, vol:0.035, div:0.025, basePER:12.0, basePBR:2.8 },
@@ -6463,7 +7390,7 @@
   };
   // v4.2.6: 코너 타일 위치(pos:14↔21)가 바뀌어도 어긋나지 않도록 pos 대신 고유 code 키로 매칭한다.
   const TW_SPECIAL_PATCH = {
-    START: { name:'起點・投資金', desc:'經過時發放投資金 +NT$18,750' },
+    START: { name:'起點・投資金', desc:'經過時發放投資金 +NT$25,000' },
     NEWS:  { name:'個股新聞', desc:'20檔個股利多・利空事件隨機觸發！市場隨時可能迎來劇烈波動。' },
     IPO:   { name:'新股申購', desc:'限時參與台股・美股熱門 IPO 申購，2 回合後揭曉掛牌損益！' },
     EXP:   { name:'意外支出', desc:'突發開銷來襲！' },
@@ -6548,6 +7475,630 @@
     jo:   { name:'退休周伯', age:'62歲 · 男', tag:'退休金大師', buffText:'<b>股息 +25%</b> · <b>起點退休金 +NT$2,500</b> <span style="color:#fda4af;">(額度 -30%)</span><br><b>ETF 交易稅 0.1%p 調降！</b>', sub:'慢活複利 · 股息與退休金人生' }
   };
   if (isTW()) CHARACTERS.forEach(c => { const p = TW_CHAR_PATCH[c.id]; if (p) Object.assign(c, p); });
+  // ═══════════════════════════════════════════════════════════════════
+  // v4.3 · 명예·플렉스 — 통합 SHOP(스킨 5 + 오라 5) · 계정 영구 소장 · 재벌 인증 카드
+  //   · 게임 세이브(state)와 분리된 컬렉션(localStorage 별도 키) → 새 판·캐릭터 변경에도 유지
+  //   · 전술 아이템(주사위 지정/원격매매/방패)은 기존대로 광고 전용 (현금 판매 없음)
+  // ═══════════════════════════════════════════════════════════════════
+  const COLLECTION_KEY = 'invest_marble_collection_v1';
+  const SKIN_ITEMS = [
+    { kind: 'skin', id: 'default',    emoji: '🎨', cls: 'sk-default', name: '기본', sub: '딥에메랄드', twName: '預設', twSub: '酒紅', price: 0,         c1: '#136838', c2: '#041a10' },
+    { kind: 'skin', id: 'skin_navy',  emoji: '🌌', cls: 'sk-navy',    name: '딥네이비 & 실버', twName: '深海藍銀', price: 20000000,  c1: '#143469', c2: '#050c1b' },
+    { kind: 'skin', id: 'skin_ivory', emoji: '🤍', cls: 'sk-ivory',   name: '아이보리 & 샴페인 골드', twName: '象牙香檳金', price: 50000000,  c1: '#f1e3c2', c2: '#b89a56' },
+    { kind: 'skin', id: 'skin_vip',   emoji: '👑', cls: 'sk-vip',     name: '블랙 & 골드 VIP', twName: '黑金VIP', price: 100000000, c1: '#241b07', c2: '#050505' },
+    { kind: 'skin', id: 'skin_prism', emoji: '💎', cls: 'sk-prism',   name: '프리즘 옵시디언', twName: '稜鏡黑曜石', price: 500000000, c1: '#22104a', c2: '#0a1c36' }
+  ];
+  const AURA_ITEMS = [
+    { kind: 'aura', id: 'none',           emoji: '⊘', cls: '',         name: '없음', twName: '無', price: 0,          c1: '#ffffff', c2: '#ffffff' },
+    { kind: 'aura', id: 'aura_gold_ring', emoji: '🟡', cls: 'au-gold',  name: '은은한 골드 링', twName: '金色光環', price: 10000000,  c1: '#fde68a', c2: '#f59e0b' },
+    { kind: 'aura', id: 'aura_neon',      emoji: '⚡', cls: 'au-neon',  name: '네온 일렉트릭 번개', twName: '霓虹電光', price: 30000000,  c1: '#a5f3fc', c2: '#22d3ee' },
+    { kind: 'aura', id: 'aura_flame',     emoji: '🔥', cls: 'au-flame', name: '황금 불꽃', twName: '黃金烈焰', price: 80000000,  c1: '#fde047', c2: '#f97316' },
+    { kind: 'aura', id: 'aura_starlight', emoji: '🌟', cls: 'au-star',  name: '별빛·유성 잔상', twName: '星光流星', price: 200000000, c1: '#e9d5ff', c2: '#8b5cf6' },
+    { kind: 'aura', id: 'aura_prism',     emoji: '🌈', cls: 'au-prism', name: '프리즘 다이아 풀오라', twName: '稜鏡鑽石光環', price: 1000000000, c1: '#fbcfe8', c2: '#60a5fa' }
+  ];
+  const SHOP_ITEMS = SKIN_ITEMS.concat(AURA_ITEMS);
+  const SKIN_CLASS_MAP = { 'default': 'sk-default', 'skin_navy': 'sk-navy', 'skin_ivory': 'sk-ivory', 'skin_vip': 'sk-vip', 'skin_prism': 'sk-prism' };
+  const AURA_CLASS_MAP = { 'none': '', 'aura_gold_ring': 'au-gold', 'aura_neon': 'au-neon', 'aura_flame': 'au-flame', 'aura_starlight': 'au-star', 'aura_prism': 'au-prism' };
+  const SKIN_CLASSES = ['sk-default', 'sk-navy', 'sk-ivory', 'sk-vip', 'sk-prism'];
+  const AURA_CLASSES = ['au-gold', 'au-neon', 'au-flame', 'au-star', 'au-prism'];
+
+  function shopItemById(id) {
+    for (let i = 0; i < SHOP_ITEMS.length; i++) { if (SHOP_ITEMS[i].id === id) return SHOP_ITEMS[i]; }
+    return null;
+  }
+  function validSkinId(id) { return (typeof id === 'string' && Object.prototype.hasOwnProperty.call(SKIN_CLASS_MAP, id)) ? id : 'default'; }
+  function validAuraId(id) { return (typeof id === 'string' && Object.prototype.hasOwnProperty.call(AURA_CLASS_MAP, id)) ? id : 'none'; }
+  function skinClsOf(id) { return SKIN_CLASS_MAP[validSkinId(id)] || 'sk-default'; }
+  function auraClsOf(id) { return AURA_CLASS_MAP[validAuraId(id)] || ''; }
+  function shopItemLabel(it) {
+    if (!it) return '';
+    if (isTW()) return it.twName + (it.twSub ? '（' + it.twSub + '）' : '');
+    return it.name + (it.sub ? ' (' + it.sub + ')' : '');
+  }
+  function fmtShopPrice(price) {
+    if (!price || price <= 0) return isTW() ? '免費' : '무료';
+    return isTW() ? fmtShort(price) : (fmtFlexAmount(price) + '원');
+  }
+  function fmtMoneyShort(v) {
+    const n = Number(v) || 0;
+    if (isTW()) return fmtShort(n);
+    if (n === 0) return '0원';
+    return fmtFlexAmount(n) + '원';
+  }
+  function fmtFlexAmount(v) {
+    const abs = Math.abs(Number(v) || 0);
+    if (abs <= 0) return '';
+    if (isTW()) return fmtShort(abs);
+    if (abs >= 1e8) return String(Math.round((abs / 1e8) * 100) / 100) + '억';
+    if (abs >= 1e4) return Math.round(abs / 1e4).toLocaleString('ko-KR') + '만';
+    return Math.round(abs).toLocaleString('ko-KR');
+  }
+  function freshCollection() { return { owned: [], skinId: 'default', auraId: 'none' }; }
+  function normalizeCollection(raw) {
+    const c = freshCollection();
+    if (!raw || typeof raw !== 'object') return c;
+    let arr = [];
+    if (Array.isArray(raw.owned)) arr = raw.owned;
+    else if (Array.isArray(raw.ownedItems)) arr = raw.ownedItems;
+    else if (raw.owned && typeof raw.owned === 'object') arr = Object.keys(raw.owned).filter(k => raw.owned[k]);
+    for (let i = 0; i < arr.length; i++) {
+      const id = arr[i];
+      const it = shopItemById(id);
+      if (it && it.price > 0 && c.owned.indexOf(id) < 0) c.owned.push(id);
+    }
+    const sk = validSkinId(raw.skinId);
+    if (sk === 'default' || c.owned.indexOf(sk) >= 0) c.skinId = sk;
+    const au = validAuraId(raw.auraId);
+    if (au === 'none' || c.owned.indexOf(au) >= 0) c.auraId = au;
+    return c;
+  }
+  function loadCollection() {
+    try { return normalizeCollection(JSON.parse(localStorage.getItem(COLLECTION_KEY) || 'null')); }
+    catch (e) { return freshCollection(); }
+  }
+  let collection = loadCollection();
+  function saveCollection() {
+    try { localStorage.setItem(COLLECTION_KEY, JSON.stringify(collection)); } catch (e) {}
+  }
+  function isOwnedItem(id) { return collection.owned.indexOf(id) >= 0; }
+  function spentTotalOf(c) {
+    const cc = c || collection;
+    let sum = 0;
+    for (let i = 0; i < SHOP_ITEMS.length; i++) {
+      const it = SHOP_ITEMS[i];
+      if (it.price > 0 && cc.owned.indexOf(it.id) >= 0) sum += it.price;
+    }
+    return sum;
+  }
+  function getSpentTotal() { return spentTotalOf(collection); }
+  function collectionFullTotal() {
+    let sum = 0;
+    for (let i = 0; i < SHOP_ITEMS.length; i++) sum += SHOP_ITEMS[i].price || 0;
+    return sum;
+  }
+  function __setSkinCls(el, cls) {
+    if (!el || !el.classList) return;
+    for (let i = 0; i < SKIN_CLASSES.length; i++) el.classList.remove(SKIN_CLASSES[i]);
+    if (cls) el.classList.add(cls);
+  }
+  function __setAuraCls(el, cls) {
+    if (!el || !el.classList) return;
+    for (let i = 0; i < AURA_CLASSES.length; i++) el.classList.remove(AURA_CLASSES[i]);
+    if (cls) el.classList.add(cls);
+  }
+  function mergeCloudCollection(row) {
+    if (!row || !Array.isArray(row.ownedItems)) return false;
+    let changed = false;
+    row.ownedItems.forEach(id => {
+      const it = shopItemById(id);
+      if (it && it.price > 0 && collection.owned.indexOf(id) < 0) { collection.owned.push(id); changed = true; }
+    });
+    if (changed) saveCollection();
+    return changed;
+  }
+  function applyEquipClasses() {
+    const skCls = skinClsOf(collection.skinId);
+    const auCls = auraClsOf(collection.auraId);
+    try { document.body.setAttribute('data-skin', collection.skinId || 'default'); document.body.setAttribute('data-aura', collection.auraId || 'none'); } catch (e) {}
+    const board = document.getElementById('board');
+    if (board) __setSkinCls(board, skCls);
+    try { if (typeof __tokenEl !== 'undefined' && __tokenEl) __setAuraCls(__tokenEl, auCls); } catch (e) {}
+    const av = document.getElementById('player-char-avatar');
+    if (av) __setAuraCls(av, auCls);
+    const avWrap = document.getElementById('player-ava');
+    if (avWrap) __setAuraCls(avWrap, auCls);
+    const pill = document.getElementById('player-pill');
+    if (pill) __setSkinCls(pill, skCls);
+    const sp = document.getElementById('splash');
+    if (sp) __setSkinCls(sp, skCls);
+    const la = document.getElementById('lobby-ava');
+    if (la) { __setAuraCls(la, auCls); __setSkinCls(la, skCls); }
+    const csmP = document.getElementById('csm-pawn-preview');
+    if (csmP) { __setSkinCls(csmP, skCls); __setAuraCls(csmP, auCls); }
+    renderLobbyHero();
+  }
+  function renderLobbyHero() {
+    try {
+      const img = document.getElementById('lobby-ava-img');
+      const nm = document.getElementById('lobby-hero-name');
+      if (img) { const srcp = charPortraitSrc(getChar()); if (img.getAttribute('src') !== srcp) img.setAttribute('src', srcp); }
+      if (nm) {
+        const skin = shopItemById(collection.skinId) || SKIN_ITEMS[0];
+        const aura = shopItemById(collection.auraId) || AURA_ITEMS[0];
+        const parts = [];
+        if (collection.skinId !== 'default') parts.push(skin.emoji + ' ' + shopItemLabel(skin));
+        if (collection.auraId !== 'none') parts.push(aura.emoji + ' ' + shopItemLabel(aura));
+        const ch = getChar();
+        nm.textContent = parts.length ? (ch.emoji + ' ' + ch.name + ' · ' + parts.join(' · ')) : (ch.emoji + ' ' + ch.name);
+      }
+    } catch (e) {}
+  }
+  // 랭킹 정렬 — 무한 모드(1차 spentTotal ↓ → 2차 net ↓) · 300턴 챌린지(c100): net ↓ 단독 (효과만 표시)
+  function compareRankingRows(a, b, mode) {
+    if (normMode(mode) !== 'c100') {
+      const sa = Math.max(0, Number(a && a.spentTotal) || 0);
+      const sb = Math.max(0, Number(b && b.spentTotal) || 0);
+      if (sb !== sa) return sb - sa;
+    }
+    return (Number(b && b.net) || 0) - (Number(a && a.net) || 0);
+  }
+  function sortRankingBoard(board, mode) {
+    return (board || []).slice().sort((a, b) => compareRankingRows(a, b, mode));
+  }
+  // Firestore 옛 문서(spentTotal·skinId·auraId 없음) 안전 폴백
+  function normalizeRankingRow(uid, d) {
+    const dd = d || {};
+    return {
+      uid: uid,
+      nickname: typeof d.nickname === 'string' ? d.nickname : '플레이어',
+      net: typeof d.net === 'number' ? d.net : 0,
+      turn: typeof d.turn === 'number' ? d.turn : 0,
+      tier: typeof d.tier === 'string' ? d.tier : '',
+      tierEmoji: typeof d.tierEmoji === 'string' ? d.tierEmoji : '',
+      charId: typeof d.charId === 'string' ? d.charId : '',
+      highestMilestone: (typeof d.highestMilestone === 'number' && isFinite(d.highestMilestone)) ? d.highestMilestone : 0, // v4.2.3: 옛 기록은 0 → 배지 미표시
+      platform: typeof d.platform === 'string' ? d.platform : '',
+      spentTotal: (typeof d.spentTotal === 'number' && isFinite(d.spentTotal) && d.spentTotal > 0) ? d.spentTotal : 0,
+      skinId: validSkinId(d.skinId),
+      auraId: validAuraId(d.auraId),
+      ownedItems: Array.isArray(d.ownedItems) ? d.ownedItems.filter(x => typeof x === 'string' && !!shopItemById(x) && shopItemById(x).price > 0) : []
+    };
+  }
+
+  // ── 통합 SHOP UI ──
+  let shopSel = { kind: 'skin', id: 'default' };
+  let shopPreview = { skin: 'default', aura: 'none' };
+  function shopStatusOf(it) {
+    const tw = isTW();
+    if (isOwnedItem(it.id)) {
+      if ((it.kind === 'skin' && collection.skinId === it.id) || (it.kind === 'aura' && collection.auraId === it.id)) return tw ? '裝備中' : '장착 중';
+      return tw ? '已擁有' : '보유 중';
+    }
+    return fmtShopPrice(it.price);
+  }
+  function shopCardHtml(it) {
+    const sel = (shopSel.kind === it.kind && shopSel.id === it.id);
+    const owned = isOwnedItem(it.id) || it.price <= 0;
+    const equipped = (it.kind === 'skin' ? collection.skinId === it.id : collection.auraId === it.id);
+    const cls = 'shop-card' + (sel ? ' selected' : '') + (equipped ? ' equipped' : '') + (owned ? ' owned' : '') + (it.id === 'none' ? ' is-none-aura' : '');
+    const label = shopItemLabel(it);
+    const swatch = it.kind === 'skin'
+      ? `<div class="shop-swatch skin-swatch ${it.cls}"></div>`
+      : `<div class="shop-swatch aura-chip ${it.cls}">${it.emoji}</div>`;
+    return `<button type="button" class="${cls}" data-shop-kind="${it.kind}" data-shop-id="${it.id}">${swatch}<div class="shop-card-name">${it.emoji} ${escHtml(label)}</div><div class="shop-card-st">${escHtml(shopStatusOf(it))}</div></button>`;
+  }
+  function renderShop() {
+    const modal = document.getElementById('shop-modal');
+    if (!modal) return;
+    const tw = isTW();
+    const skinGrid = document.getElementById('shop-grid-skin');
+    const auraGrid = document.getElementById('shop-grid-aura');
+    if (skinGrid) skinGrid.innerHTML = SKIN_ITEMS.map(shopCardHtml).join('');
+    if (auraGrid) auraGrid.innerHTML = AURA_ITEMS.map(shopCardHtml).join('');
+    const bindCards = (grid) => {
+      if (!grid) return;
+      const cards = grid.querySelectorAll ? grid.querySelectorAll('.shop-card') : [];
+      for (let i = 0; i < cards.length; i++) {
+        cards[i].onclick = () => selectShopItem(cards[i].getAttribute('data-shop-kind'), cards[i].getAttribute('data-shop-id'));
+      }
+    };
+    bindCards(skinGrid); bindCards(auraGrid);
+    const st = document.getElementById('shop-title'); if (st) st.textContent = '🛍️ SHOP';
+    const sc = document.getElementById('shop-cash'); if (sc) sc.textContent = (tw ? '持有現金 ' : '보유 현금 ') + fmt(state.cash);
+    const scl = document.getElementById('shop-close-btn'); if (scl) scl.textContent = tw ? '✕ 關閉' : '✕ 닫기';
+    const s1 = document.getElementById('shop-sec-skin'); if (s1) s1.textContent = tw ? '🎨 棋盤·排行榜皮膚' : '🎨 보드·랭킹 스킨';
+    const s2 = document.getElementById('shop-sec-aura'); if (s2) s2.textContent = tw ? '✨ 棋子角色光環' : '✨ 말 캐릭터 오라';
+    const stage = document.getElementById('shop-stage');
+    if (stage) __setSkinCls(stage, skinClsOf(shopPreview.skin));
+    const pawn = document.getElementById('shop-pawn');
+    if (pawn) {
+      __setAuraCls(pawn, auraClsOf(shopPreview.aura));
+      const ch = getChar();
+      if (pawn.dataset.cid !== ch.id) { pawn.innerHTML = getCharSvg(ch); pawn.dataset.cid = ch.id; }
+    }
+    const selIt = shopItemById(shopSel.id) || SHOP_ITEMS[0];
+    const pvName = document.getElementById('shop-pv-name');
+    if (pvName) { pvName.textContent = selIt.emoji + ' ' + shopItemLabel(selIt); if (pvName.classList) pvName.classList.toggle('is-none', selIt.id === 'none'); }
+    const pvDesc = document.getElementById('shop-pv-desc');
+    if (pvDesc) pvDesc.textContent = selIt.kind === 'skin'
+      ? (tw ? '棋盤·大廳·排行榜的背景與邊框會改變。' : '보드·로비·랭킹 배경과 테두리가 바뀝니다.')
+      : (selIt.id === 'none' ? (tw ? '不裝備光環。' : '오라를 장착하지 않습니다.') : (tw ? '棋子角色周圍會環繞光環特效。' : '말 캐릭터 둘레에 오라 이펙트가 흐릅니다.'));
+    const btn = document.getElementById('shop-action-btn');
+    if (btn) {
+      const owned = isOwnedItem(selIt.id) || selIt.price <= 0;
+      const equipped = (selIt.kind === 'skin' ? collection.skinId === selIt.id : collection.auraId === selIt.id);
+      const isFreeDefault = (selIt.id === 'default' || selIt.id === 'none');
+      btn.disabled = false;
+      btn.className = '';
+      if (!owned) { btn.textContent = (tw ? '購買 · ' : '구매 · ') + fmtShopPrice(selIt.price); }
+      else if (equipped) {
+        if (isFreeDefault) { btn.textContent = tw ? '裝備中 ✓' : '장착 중 ✓'; btn.disabled = true; btn.className = 'owned-off'; }
+        else { btn.textContent = tw ? '卸下裝備' : '해제하기'; btn.className = 'owned-off'; }
+      } else { btn.textContent = tw ? '裝備' : '장착하기'; btn.className = 'owned-equip'; }
+    }
+    const ft = document.getElementById('shop-flex-total');
+    if (ft) ft.textContent = '🛍️ ' + fmtMoneyShort(getSpentTotal());
+    const cb = document.getElementById('shop-cert-btn');
+    if (cb) cb.textContent = certTierInfo(calcNet()).title;
+  }
+  function selectShopItem(kind, id) {
+    const it = shopItemById(id);
+    if (!it || it.kind !== kind) return;
+    shopSel = { kind: kind, id: id };
+    if (kind === 'skin') shopPreview.skin = id; else shopPreview.aura = id;
+    try { playSfx('tick'); } catch (e) {}
+    renderShop();
+  }
+  function openShop() {
+    shopSel = { kind: 'skin', id: collection.skinId || 'default' };
+    shopPreview = { skin: collection.skinId || 'default', aura: collection.auraId || 'none' };
+    try { playSfx('tick'); } catch (e) {}
+    renderShop();
+    const modal = document.getElementById('shop-modal');
+    if (modal) modal.style.display = 'flex';
+  }
+  function closeShop() {
+    const modal = document.getElementById('shop-modal');
+    if (modal) modal.style.display = 'none';
+  }
+  function syncCollectionToCloud() {
+    try {
+      if (typeof fbState !== 'undefined' && fbState && fbState.user && typeof syncMyRanking === 'function') {
+        syncMyRanking({ reason: 'shop', mode: currentStateMode() }).then((ok) => {
+          if (ok && fbState.user) { try { loadGlobalRanking(activeViewMode()); } catch (e) {} }
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+  function buyShopItem(kind, id) {
+    const it = shopItemById(id);
+    if (!it || it.kind !== kind) return false;
+    if (it.price <= 0 || isOwnedItem(id)) return false;
+    const tw = isTW();
+    if ((Number(state.cash) || 0) < it.price) {
+      try { showMiniToast(tw ? '💸 現金不足！' : '💸 현금이 부족해요!', 'info', 2200); } catch (e) {}
+      return false;
+    }
+    state.cash -= it.price;
+    collection.owned.push(it.id);
+    if (kind === 'skin') collection.skinId = it.id; else collection.auraId = it.id;
+    shopPreview.skin = collection.skinId; shopPreview.aura = collection.auraId;
+    saveCollection();
+    try { saveState(); } catch (e) {}
+    applyEquipClasses();
+    try { render(); } catch (e) {}
+    renderShop();
+    syncCollectionToCloud();
+    try { playSfx('buy_coin'); } catch (e) {}
+    try { showMiniToast((tw ? '🛍️ 已購買 ' : '🛍️ ') + shopItemLabel(it) + (tw ? '！' : ' 구매 완료!'), 'good', 2200); } catch (e) {}
+    return true;
+  }
+  function shopAction() {
+    const it = shopItemById(shopSel.id);
+    if (!it) return false;
+    const tw = isTW();
+    const owned = isOwnedItem(it.id) || it.price <= 0;
+    if (!owned) return buyShopItem(it.kind, it.id);
+    const isFreeDefault = (it.id === 'default' || it.id === 'none');
+    if (it.kind === 'skin') {
+      if (collection.skinId === it.id) { if (isFreeDefault) return false; collection.skinId = 'default'; }
+      else collection.skinId = it.id;
+    } else {
+      if (collection.auraId === it.id) { if (isFreeDefault) return false; collection.auraId = 'none'; }
+      else collection.auraId = it.id;
+    }
+    shopPreview.skin = collection.skinId; shopPreview.aura = collection.auraId;
+    saveCollection();
+    applyEquipClasses();
+    try { render(); } catch (e) {}
+    renderShop();
+    syncCollectionToCloud();
+    try { playSfx('tick'); } catch (e) {}
+    try { showMiniToast(tw ? '✨ 已套用！' : '✨ 적용했어요!', 'good', 1600); } catch (e) {}
+    return true;
+  }
+
+  // ── 1탭 👑 재벌 인증 카드 ──
+  function getCertCardData() {
+    const net = Math.round(calcNet());
+    const rows = [];
+    TILES.forEach(t => {
+      if (t.type !== 'asset') return;
+      const h = state.holdings && state.holdings[t.aid];
+      if (h && h.qty > 0 && h.cost > 0) {
+        const val = h.qty * state.prices[t.aid];
+        const pnl = val - h.cost;
+        const roi = (pnl / h.cost) * 100;
+        rows.push({ aid: t.aid, name: t.name, fullName: t.fullName || t.name, roi: roi, pnl: pnl, val: val, qty: h.qty });
+      }
+    });
+    rows.sort((a, b) => b.roi - a.roi);
+    return {
+      net: net,
+      spentTotal: getSpentTotal(),
+      top3: rows.slice(0, 3),
+      skin: shopItemById(collection.skinId) || SKIN_ITEMS[0],
+      aura: shopItemById(collection.auraId) || AURA_ITEMS[0],
+      skinId: collection.skinId || 'default',
+      auraId: collection.auraId || 'none',
+      nick: getNickname() || (isTW() ? '玩家' : '플레이어'),
+      char: getChar(),
+      date: todayStr().replace(/-/g, '.'),
+      ownedCount: collection.owned.length
+    };
+  }
+  // v4.3.1: 총자산(순자산) 구간별 인증 카드 타이틀 — HTML 카드·캔버스 PNG·공유 제목·공유 문구 첫 줄 공통
+  function certTierInfo(net) {
+    const tw = isTW();
+    const n = Number(net) || 0;
+    if (n >= 1000000000) return { key: 'tycoon', emoji: '👑', label: tw ? '富豪認證卡' : '재벌 인증 카드', title: tw ? '👑 富豪認證卡' : '👑 재벌 인증 카드', short: tw ? '👑 富豪認證' : '👑 재벌 인증' };
+    if (n >= 100000000) return { key: 'rich', emoji: '💰', label: tw ? '資產家認證卡' : '자산가 인증 카드', title: tw ? '💰 資產家認證卡' : '💰 자산가 인증 카드', short: tw ? '💰 資產家認證' : '💰 자산가 인증' };
+    return { key: 'investor', emoji: '💼', label: tw ? '投資認證卡' : '투자 인증 카드', title: tw ? '💼 投資認證卡' : '💼 투자 인증 카드', short: tw ? '💼 投資認證' : '💼 투자 인증' };
+  }
+  function certShareTitle(net) {
+    const tier = certTierInfo(net);
+    return tier.emoji + ' ' + (isTW() ? '投資大富翁 ' : '투자마블 ') + tier.label;
+  }
+  // v4.3.1: 인증 카드 스킨/오라 1줄 라벨 (부제 괄호 제거 · 이모지 1개 · 기본/없음은 짧게)
+  function certSkinLine(it) {
+    const tw = isTW();
+    const x = it || SKIN_ITEMS[0];
+    if (x.id === 'default') return x.emoji + ' ' + (tw ? '預設' : '기본');
+    return x.emoji + ' ' + (tw ? x.twName : x.name);
+  }
+  function certAuraLine(it) {
+    const tw = isTW();
+    const x = it || AURA_ITEMS[0];
+    if (x.id === 'none') return x.emoji + ' ' + (tw ? '無光環' : '오라 없음');
+    return x.emoji + ' ' + (tw ? x.twName : x.name);
+  }
+  function buildCertShareText(d) {
+    const dd = d || getCertCardData();
+    const tw = isTW();
+    const L = [];
+    L.push(certShareTitle(dd.net));
+    L.push(dd.nick + ' · ' + dd.char.emoji + ' ' + dd.char.name);
+    L.push((tw ? '💰 總資產 ' : '💰 총자산 ') + fmt(dd.net));
+    L.push('🛍️ ' + fmtMoneyShort(dd.spentTotal));
+    L.push(tw ? '📈 報酬率 TOP 3' : '📈 수익률 TOP 3');
+    if (dd.top3.length) {
+      dd.top3.forEach((r, i) => { L.push('  ' + (i + 1) + '. ' + r.name + ' ' + (r.roi >= 0 ? '+' : '') + r.roi.toFixed(1) + '%'); });
+    } else {
+      L.push(tw ? '  （尚無持股）' : '  (보유 종목 없음)');
+    }
+    L.push(certSkinLine(dd.skin) + ' · ' + certAuraLine(dd.aura));
+    L.push(dd.date + ' · ' + (tw ? '投資大富翁' : '투자마블'));
+    return L.join('\n');
+  }
+  function renderCertCard() {
+    const d = getCertCardData();
+    const tw = isTW();
+    const tier = certTierInfo(d.net);
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT('cert-brand-txt', tw ? '投資大富翁' : '투자마블');
+    setT('cert-date', d.date);
+    setT('cert-title', tier.title);
+    setT('cert-nick', d.nick);
+    setT('cert-char', d.char.emoji + ' ' + d.char.name);
+    setT('cert-net-lbl', tw ? '總資產' : '총자산');
+    setT('cert-net', fmt(d.net));
+    setT('cert-flex-val', '🛍️ ' + fmtMoneyShort(d.spentTotal));
+    setT('cert-top3-title', tw ? '📈 報酬率 TOP 3' : '📈 수익률 TOP 3');
+    setT('cert-skin-val', certSkinLine(d.skin));
+    setT('cert-aura-val', certAuraLine(d.aura));
+    setT('cert-foot', (tw ? '投資大富翁 · v4.3.1 · 虛擬投資模擬' : '투자마블 · v4.3.1 · 가상 투자 시뮬레이션'));
+    const cm = document.getElementById('cert-modal'); if (cm && cm.setAttribute) cm.setAttribute('aria-label', tier.title);
+    const av = document.getElementById('cert-ava');
+    if (av) { __setSkinCls(av, skinClsOf(d.skinId)); __setAuraCls(av, auraClsOf(d.auraId)); }
+    const avImg = document.getElementById('cert-ava-img');
+    if (avImg) { const srcp = charPortraitSrc(d.char); if (avImg.getAttribute('src') !== srcp) avImg.setAttribute('src', srcp); }
+    const t3 = document.getElementById('cert-top3');
+    if (t3) {
+      if (!d.top3.length) {
+        t3.innerHTML = `<div class="cert-top3-empty">${tw ? '尚無持股。' : '아직 보유한 종목이 없어요.'}</div>`;
+      } else {
+        t3.innerHTML = d.top3.map((r, i) => `<div class="cert-top3-row"><span class="ct-rank">${i + 1}</span><span class="ct-name">${escHtml(r.name)}</span><span class="ct-roi${r.roi < 0 ? ' down' : ''}">${r.roi >= 0 ? '+' : ''}${r.roi.toFixed(1)}%</span></div>`).join('');
+      }
+    }
+    const b1 = document.getElementById('cert-share-btn'); if (b1) b1.textContent = tw ? '📤 分享' : '📤 공유하기';
+    const b2 = document.getElementById('cert-save-btn'); if (b2) b2.textContent = tw ? '🖼 儲存圖片' : '🖼 이미지 저장';
+    const b4 = document.getElementById('cert-close-btn'); if (b4) b4.textContent = tw ? '關閉' : '닫기';
+    return d;
+  }
+  function openCertCardModal() {
+    renderCertCard();
+    const m = document.getElementById('cert-modal');
+    if (m) m.style.display = 'flex';
+    try { playSfx('tick'); } catch (e) {}
+  }
+  function closeCertCardModal() {
+    const m = document.getElementById('cert-modal');
+    if (m) m.style.display = 'none';
+  }
+  function renderCertCanvas(d) {
+    try {
+      const dd = d || getCertCardData();
+      if (typeof document === 'undefined' || !document.createElement) return null;
+      const cv = document.createElement('canvas');
+      if (!cv || typeof cv.getContext !== 'function') return null;
+      const W = 900, H = 1200;
+      cv.width = W; cv.height = H;
+      const g = cv.getContext('2d');
+      if (!g) return null;
+      const tw = isTW();
+      const tier = certTierInfo(dd.net);
+      const skin = dd.skin || SKIN_ITEMS[0];
+      const bg = g.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, skin.c1 || '#143469');
+      bg.addColorStop(0.55, skin.c2 || '#050c1b');
+      bg.addColorStop(1, '#05040f');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = '#fde047'; g.lineWidth = 10; g.strokeRect(22, 22, W - 44, H - 44);
+      g.strokeStyle = 'rgba(253,224,71,0.35)'; g.lineWidth = 3; g.strokeRect(46, 46, W - 92, H - 92);
+      g.textAlign = 'center'; g.fillStyle = '#fde047';
+      g.font = '900 34px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillText(tw ? '投資大富翁' : '투자마블', W / 2, 118);
+      g.font = '900 74px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillStyle = '#fef08a';
+      g.fillText(tier.title, W / 2, 234);
+      g.font = '800 40px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillStyle = '#ffffff';
+      g.fillText(dd.nick + ' · ' + dd.char.emoji + ' ' + dd.char.name, W / 2, 316);
+      g.font = '800 30px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillStyle = '#c4b5fd';
+      g.fillText(tw ? '總資產' : '총자산', W / 2, 430);
+      g.font = '900 84px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillStyle = '#ffffff';
+      g.fillText(fmt(dd.net), W / 2, 524);
+      // 🛍️ 보유 아이템 pill (라벨 없이 아이콘 + 금액 한 줄)
+      const flexTxt = '🛍️ ' + fmtMoneyShort(dd.spentTotal);
+      g.font = '900 38px Pretendard, "Noto Sans KR", sans-serif';
+      let pillW = 320;
+      try { const mw = g.measureText(flexTxt).width; pillW = Math.max(300, Math.min(W - 180, mw + 96)); } catch (e) {}
+      const pillX = W / 2 - pillW / 2, pillY = 566, pillH = 72, pillR = 36;
+      g.beginPath();
+      g.moveTo(pillX + pillR, pillY);
+      g.lineTo(pillX + pillW - pillR, pillY); g.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pillR);
+      g.lineTo(pillX + pillW, pillY + pillH - pillR); g.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - pillR, pillY + pillH);
+      g.lineTo(pillX + pillR, pillY + pillH); g.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - pillR);
+      g.lineTo(pillX, pillY + pillR); g.quadraticCurveTo(pillX, pillY, pillX + pillR, pillY);
+      g.closePath();
+      g.fillStyle = 'rgba(76,29,149,0.55)'; g.fill();
+      g.lineWidth = 3; g.strokeStyle = 'rgba(216,180,254,0.75)'; g.stroke();
+      g.fillStyle = '#fde047';
+      g.fillText(flexTxt, W / 2, pillY + 49);
+      g.font = '900 36px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillStyle = '#fde047';
+      g.fillText(tw ? '📈 報酬率 TOP 3' : '📈 수익률 TOP 3', W / 2, 730);
+      g.font = '800 38px Pretendard, "Noto Sans KR", sans-serif';
+      if (dd.top3.length) {
+        dd.top3.forEach((r, i) => {
+          const y = 808 + i * 64;
+          g.textAlign = 'left'; g.fillStyle = '#fde047'; g.fillText(String(i + 1), 110, y);
+          g.fillStyle = '#ffffff'; g.fillText(r.name, 164, y);
+          g.textAlign = 'right'; g.fillStyle = r.roi >= 0 ? '#fca5a5' : '#93c5fd';
+          g.fillText((r.roi >= 0 ? '+' : '') + r.roi.toFixed(1) + '%', W - 110, y);
+          g.textAlign = 'center';
+        });
+      } else {
+        g.fillStyle = 'rgba(255,255,255,0.7)';
+        g.fillText(tw ? '尚無持股' : '보유 종목 없음', W / 2, 808);
+      }
+      g.font = '800 32px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillStyle = '#e9d5ff';
+      g.fillText(certSkinLine(dd.skin), W / 2, 1026);
+      g.fillText(certAuraLine(dd.aura), W / 2, 1080);
+      g.font = '700 26px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillStyle = 'rgba(226,232,240,0.7)';
+      g.fillText(dd.date + ' · ' + (tw ? '投資大富翁 v4.3.1' : '투자마블 v4.3.1'), W / 2, 1142);
+      return cv;
+    } catch (e) { return null; }
+  }
+  function saveCertImage() {
+    const tw = isTW();
+    const cv = renderCertCanvas(getCertCardData());
+    if (!cv || typeof cv.toBlob !== 'function') {
+      try { showMiniToast(tw ? '📸 請截圖分享！' : '📸 캡처해서 공유해 보세요!', 'info', 2200); } catch (e) {}
+      return false;
+    }
+    try {
+      cv.toBlob((blob) => {
+        try {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'invest-marble-cert.png';
+          document.body.appendChild(a);
+          if (typeof a.click === 'function') a.click();
+          setTimeout(() => { try { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+        } catch (e) {}
+      }, 'image/png');
+      try { showMiniToast(tw ? '🖼 圖片已儲存！' : '🖼 이미지를 저장했어요!', 'good', 2000); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  async function shareCertCard() {
+    const tw = isTW();
+    const d = getCertCardData();
+    const text = buildCertShareText(d);
+    const title = certShareTitle(d.net);
+    try {
+      if (typeof navigator !== 'undefined' && navigator && typeof navigator.share === 'function' && typeof File === 'function') {
+        const cv = renderCertCanvas(d);
+        if (cv && typeof cv.toBlob === 'function') {
+          const blob = await new Promise((res) => { try { cv.toBlob(res, 'image/png'); } catch (e) { res(null); } });
+          if (blob) {
+            const file = new File([blob], 'invest-marble-cert.png', { type: 'image/png' });
+            const canFiles = (typeof navigator.canShare !== 'function') || navigator.canShare({ files: [file] });
+            if (canFiles) {
+              await navigator.share({ files: [file], title: title, text: text });
+              try { showMiniToast(tw ? '📤 已分享！' : '📤 공유했어요!', 'good', 1800); } catch (e) {}
+              return true;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;
+    }
+    if (typeof navigator !== 'undefined' && navigator && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: title, text: text });
+        try { showMiniToast(tw ? '📤 已分享！' : '📤 공유했어요!', 'good', 1800); } catch (e) {}
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return false;
+      }
+    }
+    // Web Share 미지원 폴백(데스크톱·구형 웹뷰): 공유 문구 클립보드 복사
+    const copied = await copyTextToClipboard(text);
+    try {
+      showMiniToast(copied
+        ? (tw ? '📋 認證文字已複製！貼上分享吧' : '📋 인증 문구를 복사했어요! 붙여넣어 공유해 보세요.')
+        : (tw ? '📸 請截圖這張卡片分享吧！' : '📸 공유 기능이 없어요. 이 카드를 캡처해 공유해 보세요!'), copied ? 'good' : 'info', 2300);
+    } catch (e) {}
+    return copied;
+  }
+  function initShopUi() {
+    try {
+      const chip = document.getElementById('s-shop-chip');
+      if (chip) chip.onclick = (e) => { if (e && typeof e.stopPropagation === 'function') e.stopPropagation(); openShop(); };
+      const bkChip = document.getElementById('s-bank-chip');
+      if (bkChip) bkChip.onclick = (e) => { if (e && typeof e.stopPropagation === 'function') e.stopPropagation(); try { playSfx('tick'); } catch (err) {} showBankLandModal(); };
+      const lb = document.getElementById('lobby-shop-btn');
+      if (lb) lb.onclick = () => openShop();
+      const sc = document.getElementById('shop-close-btn'); if (sc) sc.onclick = closeShop;
+      const sm = document.getElementById('shop-modal'); if (sm) sm.onclick = (e) => { if (e.target === sm) closeShop(); };
+      const ab = document.getElementById('shop-action-btn'); if (ab) ab.onclick = shopAction;
+      const sb = document.getElementById('shop-cert-btn'); if (sb) sb.onclick = openCertCardModal;
+      const cm = document.getElementById('cert-modal'); if (cm) cm.onclick = (e) => { if (e.target === cm) closeCertCardModal(); };
+      const c1 = document.getElementById('cert-close-btn'); if (c1) c1.onclick = closeCertCardModal;
+      const c2 = document.getElementById('cert-share-btn'); if (c2) c2.onclick = () => { shareCertCard(); };
+      const c3 = document.getElementById('cert-save-btn'); if (c3) c3.onclick = () => { saveCertImage(); };
+    } catch (e) {}
+  }
+  initShopUi();
+
   function getChar(id) {
     const cid = id || (typeof state !== 'undefined' && state && state.charId) || 'kim';
     return CHARACTERS.find(c => c.id === cid) || CHARACTERS[0];
@@ -6564,6 +8115,7 @@
   function getCharSvg(c) {
     const ch = c || getChar();
     return `<span class="pawn-flip">`
+      + `<span class="pawn-glow" aria-hidden="true"></span>`
       + `<img class="pawn-hd" src="pawn_${ch.id}.png" alt="${ch.name}" draggable="false">`
       + `</span>`;
   }
@@ -6586,7 +8138,7 @@
     return {
       pos: 0,
       turn: 1,
-      cash: 5000000,
+      cash: 10000000, // v4.3: 새 게임 시작 현금 500만 → 1,000만 (기존 세이브 보존)
       debt: 0,
       lastDie: '?',
       selectedTile: 0,
@@ -7023,9 +8575,9 @@
     if (heroEl) {
       heroEl.textContent = opts.hero || '';
       const isLongHero = (opts.hero || '').length > 14;
-      heroEl.style.fontSize = isLongHero ? '15.5px' : '';
-      heroEl.style.lineHeight = isLongHero ? '1.38' : '';
-      heroEl.style.padding = isLongHero ? '11px 12px' : '';
+      heroEl.style.fontSize = isLongHero ? '14px' : '';
+      heroEl.style.lineHeight = isLongHero ? '1.28' : '';
+      heroEl.style.padding = isLongHero ? '8px 10px' : '';
     }
     if (descEl) { descEl.style.whiteSpace = 'pre-line'; descEl.textContent = opts.desc || ''; }
     if (extEl) {
@@ -7057,6 +8609,21 @@
     }
     __ecCallback = opts.onClose || null;
     modal.classList.add('open');
+    // v4.3.1: 카드가 화면(탭 바 96px 여유)보다 길면 카드 본문만 스크롤 — '확인' 버튼은 하단 고정
+    try {
+      const scEl = document.getElementById('ec-scroll');
+      if (scEl && scEl.classList) {
+        scEl.scrollTop = 0;
+        const syncEcScroll = () => {
+          try {
+            scEl.classList.remove('is-scroll');
+            if (typeof scEl.scrollHeight === 'number' && typeof scEl.clientHeight === 'number' && scEl.scrollHeight > scEl.clientHeight + 2) scEl.classList.add('is-scroll');
+          } catch (e2) {}
+        };
+        syncEcScroll();
+        setTimeout(syncEcScroll, 620); // 카드 뒤집힘 애니메이션(translateY) 종료 후 실측
+      }
+    } catch (e) {}
     playCardSfx(theme);
     spawnCardSparks(theme);
   }
@@ -8376,7 +9943,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       return;
     }
     if (tile.code === 'START') {
-      addLog('💸 출발·투자금 도착! 투자금 +75만원 지원!');
+      addLog(isTW() ? `💸 起點·投資金抵達！投資金 +${fmtShort(SALARY)} 入帳！` : `💸 출발·투자금 도착! 투자금 +${fmtShort(SALARY)}원 지원!`);
     } else if (tile.code === 'IPO') {
       addLog(isTW() ? '🎯 抵達新股申購！觀察熱度後決定' : '🎯 공모주 청약 도착! 경쟁률·확약을 보고 결정!');
       showIpoModal();
@@ -8785,7 +10352,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     syncRollHint();
 
     // v4.2.8: 여비·대출이자 차감은 '칸 도착 직후'(finishMove)로 이동 — ROLL 클릭 순간에는 금액만 확정해 둔다
-    //   (출발(0) 통과 즉시 +75만 입금 → 도착 시 여비 -10만 + 이자 차감 흐름이 자연스럽게 체감됨)
+    //   (출발(0) 통과 즉시 +100만 입금 → 도착 시 여비 -10만 + 이자 차감 흐름이 자연스럽게 체감됨)
     const turnInterest = Math.round(state.debt * getLoanRate());
     const curLiving = getLivingCost();
     const rolledTurnInfo = { turnInterest, curLiving };
@@ -8898,7 +10465,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const curLiving = rolledTurnInfo ? rolledTurnInfo.curLiving : getLivingCost();
       const curSal = getTurnSalary();
       // v4.2.8: 여비·대출이자 차감 — 이동 애니메이션 완료(칸 도착) 직후 정확히 1회! (ROLL 클릭 시점 차감 제거)
-      //   출발(0) 통과 즉시 입금(+75만) 뒤에 도착 시 여비(-10만)+이자가 빠져나가는 체감 순서!
+      //   출발(0) 통과 즉시 입금(+100만) 뒤에 도착 시 여비(-10만)+이자가 빠져나가는 체감 순서!
       const turnCost = curLiving + turnInterest;
       state.cash -= turnCost;
       const sCashArr = document.getElementById('s-cash');
@@ -9133,9 +10700,58 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const m = document.getElementById('event-card-modal');
     return !!(m && m.classList.contains('open'));
   }
+  // v4.3.1: 모달이 열려 있을 때 토스트가 모달 헤더(실시간 랭킹 등)를 가리지 않도록 셸 기준으로 위치 재배치
+  const __TOAST_MODAL_IDS = ['shop-modal', 'cert-modal', 'rank-modal', 'networth-modal', 'all-stocks-modal', 'char-select-modal', 'milestone-modal', 'news-modal', 'nick-modal', 'net-modal', 'trade-confirm-modal', 'ipo-modal', 'stock-info-modal', 'item-info-modal', 'trip-modal', 'bank-land-modal', 'bank-keypad-modal', 'asset-land-modal', 'dice-pick-modal', 'margin-call-modal', 'bankrupt-modal', 'payday-popup-modal', 'qty-pad-modal', 'reset-modal', 'shield-choice-modal', 'ad-modal', 'acct-delete-modal', 'force-update-modal'];
+  function __visibleToastModal() {
+    if (typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') return null;
+    let best = null, bestZ = -1;
+    for (let i = 0; i < __TOAST_MODAL_IDS.length; i++) {
+      const el = document.getElementById(__TOAST_MODAL_IDS[i]);
+      if (!el) continue;
+      try {
+        let shown = false;
+        if (el.classList && (el.classList.contains('open') || el.classList.contains('show'))) shown = true;
+        if (el.style && el.style.display && el.style.display !== 'none') shown = true;
+        if (!shown) { const cs = getComputedStyle(el); if (cs && cs.display && cs.display !== 'none' && cs.position === 'fixed') shown = true; }
+        if (!shown) continue;
+        const r = el.getBoundingClientRect();
+        if (!r || r.width < 40 || r.height < 40) continue;
+        let z = parseInt((el.style && el.style.zIndex) || getComputedStyle(el).zIndex, 10) || 0;
+        if (z >= bestZ) { bestZ = z; best = el; }
+      } catch (e) {}
+    }
+    return best;
+  }
+  function __placeMiniToastForModal() {
+    const wrap = document.getElementById('mini-toast-wrap');
+    if (!wrap) return;
+    try { wrap.style.top = ''; wrap.style.bottom = ''; if (document.body && document.body.classList) document.body.classList.remove('modal-open'); } catch (e) {}
+    const m = __visibleToastModal();
+    if (!m) return;
+    try {
+      const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+      if (!vh) return;
+      const pickBy = (sels) => {
+        for (let i = 0; i < sels.length; i++) { const s = m.querySelector ? m.querySelector(sels[i]) : null; if (s) return s; }
+        return null;
+      };
+      const shell = pickBy(['.shop-shell', '.rk-shell', '.cert-card', '.nw-box', '.nick-box']) || (m.children && m.children[0]) || m;
+      const r = shell.getBoundingClientRect();
+      if (!r || r.height < 30) return;
+      if (document.body && document.body.classList) document.body.classList.add('modal-open');
+      if (r.top >= 44) { wrap.style.top = Math.max(6, Math.round(r.top - 36)) + 'px'; return; }
+      const foot = pickBy(['.shop-foot', '.cert-actions', '.ms-actions', '.nw-foot']);
+      if (foot) {
+        const fr = foot.getBoundingClientRect();
+        if (fr && fr.height > 10 && fr.top > 100) { wrap.style.top = 'auto'; wrap.style.bottom = Math.round(vh - fr.top + 10) + 'px'; return; }
+      }
+      wrap.style.top = 'auto'; wrap.style.bottom = '14px';
+    } catch (e) {}
+  }
   function __showMiniToastNow(text, kind = 'info', ms = 2300) {
     const wrap = document.getElementById('mini-toast-wrap');
     if (!wrap) return;
+    __placeMiniToastForModal();
     // v4.1.21: 새 토스트를 띄우기 전에 기존 토스트를 즉시 제거(교체) — 연타해도 항상 1줄만 (IMG_6967)
     while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
     const el = document.createElement('div');
@@ -9511,14 +11127,15 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function getRanking(myNet) {
     if (typeof state.bestNet !== 'number' || myNet > state.bestNet) state.bestNet = myNet;
     const myNick = getNickname() || '플레이어';
+    const myFlex = { spentTotal: getSpentTotal(), skinId: collection.skinId || 'default', auraId: collection.auraId || 'none' };
     const board = [
-      ...RIVALS.map(r => ({ name: r.name, tag: r.tag, net: r.net, me: false, charId: r.charId })),
+      ...RIVALS.map(r => ({ name: r.name, tag: r.tag, net: r.net, me: false, charId: r.charId, spentTotal: 0, skinId: 'default', auraId: 'none' })),
       isTW()
-        ? { name: `${myNick}（我）`, tag: `歷史最高 ${fmtShort(state.bestNet)}`, net: myNet, me: true, charId: state.charId || 'kim', highestMilestone: state.highestMilestone || 0 }
-        : { name: `${myNick} (나)`, tag: `역대 최고 ${fmtShort(state.bestNet)}원`, net: myNet, me: true, charId: state.charId || 'kim', highestMilestone: state.highestMilestone || 0 }
+        ? { name: `${myNick}（我）`, tag: `歷史最高 ${fmtShort(state.bestNet)}`, net: myNet, me: true, charId: state.charId || 'kim', highestMilestone: state.highestMilestone || 0, spentTotal: myFlex.spentTotal, skinId: myFlex.skinId, auraId: myFlex.auraId }
+        : { name: `${myNick} (나)`, tag: `역대 최고 ${fmtShort(state.bestNet)}원`, net: myNet, me: true, charId: state.charId || 'kim', highestMilestone: state.highestMilestone || 0, spentTotal: myFlex.spentTotal, skinId: myFlex.skinId, auraId: myFlex.auraId }
     ];
-    board.sort((a, b) => b.net - a.net);
-    return board;
+    // v4.3 무한 모드: 1차 spentTotal ↓ → 2차 net ↓
+    return sortRankingBoard(board, 'endless');
   }
   function escHtml(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -9539,12 +11156,12 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const myScore = state.mode === 'c100'
       ? Math.max(calcNet(), best === null ? -Infinity : best)
       : best;
-    const board = C100_RIVALS.map(r => ({ name: r.name, tag: r.tag, net: r.net, me: false, charId: r.charId }));
+    const board = C100_RIVALS.map(r => ({ name: r.name, tag: r.tag, net: r.net, me: false, charId: r.charId, spentTotal: 0, skinId: 'default', auraId: 'none' }));
     if (myScore !== null && Number.isFinite(myScore)) {
-      board.push({ name: myNick, tag: isTW() ? (state.mode === 'c100' ? '進行中/最佳紀錄' : '我的最佳紀錄') : (state.mode === 'c100' ? '진행/최고 기록' : '내 최고 기록'), net: myScore, me: true, charId: state.charId || 'kim', highestMilestone: state.highestMilestone || 0 });
+      board.push({ name: myNick, tag: isTW() ? (state.mode === 'c100' ? '進行中/最佳紀錄' : '我的最佳紀錄') : (state.mode === 'c100' ? '진행/최고 기록' : '내 최고 기록'), net: myScore, me: true, charId: state.charId || 'kim', highestMilestone: state.highestMilestone || 0, spentTotal: getSpentTotal(), skinId: collection.skinId || 'default', auraId: collection.auraId || 'none' });
     }
-    board.sort((a, b) => b.net - a.net);
-    return board;
+    // v4.3: 300턴 제한 모드(c100)는 순수 실력전 — 정렬은 기존 그대로 net 단독 (스킨/오라 효과만 표시)
+    return sortRankingBoard(board, 'c100');
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -9742,7 +11359,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     __lastTierIdx = null;
     saveState();
     render();
-    addLog('🔄 파산 후 재도전! 종잣돈 500만원(대출 0원)으로 다시 출발!');
+    addLog('🔄 파산 후 재도전! 종잣돈 1,000만원(대출 0원)으로 다시 출발!');
     saveState();
     render();
   };
@@ -9799,8 +11416,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     // v4.2.0: 상단 좌측 아이디 옆 — 작은 캐릭터 원화 원형 프로필
     const avEl = document.getElementById('player-char-avatar');
     if (avEl) {
-      const avSrc = charPortraitSrc(getChar());
+      const avCh = getChar();
+      const avSrc = 'pawn_' + avCh.id + '.png';
       if (avEl.getAttribute('src') !== avSrc) avEl.setAttribute('src', avSrc);
+      const avAuCls = auraClsOf(collection.auraId);
+      __setAuraCls(avEl, avAuCls);
+      const avWrapEl = document.getElementById('player-ava');
+      if (avWrapEl) __setAuraCls(avWrapEl, avAuCls);
     }
     // v4.2.3: 상단 좌측 프로필에 최고 마일스톤 배지(5억 👑 · 10억 🏆 · 50억 💎) 영구 표시 — 없으면 숨김
     const msBadgeEl = document.getElementById('player-ms-badge');
@@ -10135,7 +11757,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         + (t.type === 'corner' ? ' corner' : '')
         + (t.type === 'event' ? ' event' : '')
         + (t.code === 'IPO' ? ' ipo-corner' : '')
-        + (hasArt ? ' has-art' : '');
+        + (hasArt ? ' has-art' : '')
+        + ((t.pos >= 8 && t.pos <= 13) ? ' tile-left-col' : '');
 
       const bar = document.createElement('div');
       bar.className = 'bar';
@@ -11144,6 +12767,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     try { updateFearGreedUi(); } catch (e) {}
     renderStats();
     renderBoard();
+    try { applyEquipClasses(); } catch (e) {}
     renderActionCard();
     renderList();
     try { if (typeof maybeAutoSyncRanking === 'function') maybeAutoSyncRanking(); } catch (e) {} // 로그인 상태면 최대 3턴에 1회만 랭킹 자동 저장(무료 티어 쓰기 절약)
@@ -11378,9 +13002,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           claim.disabled = false;
           claim.textContent = '아이템 +1장 받기!';
         } else if (adMode === 'payday_crisis') {
-          status.textContent = '시청 완료! 위기 돌파 투자금 2배 보너스 +75만 원 준비됨';
+          status.textContent = isTW() ? `觀看完成！危機突破投資金 2 倍獎勵 +${fmtShort(SALARY)} 準備就緒` : `시청 완료! 위기 돌파 투자금 2배 보너스 +${fmtShort(SALARY)} 원 준비됨`;
           claim.disabled = false;
-          claim.textContent = '🚨 +75만 원 더 받기!';
+          claim.textContent = isTW() ? `🚨 再領 +${fmtShort(SALARY)}！` : `🚨 +${fmtShort(SALARY)}원 더 받기!`;
         } else if (adMode === 'payday') {
           paydayPicksLeft = 2;
           resetPaydayPicksUi();
@@ -11436,9 +13060,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const okBtn = document.getElementById('pd-ok-btn');
     if (isCrisis) {
       tipTxt.innerHTML = tw
-        ? '目前淨資產為負，觀看廣告可<b>再領一次 +75萬元</b>！'
-        : '순자산 마이너스 위기! 광고 보면 <b>+75만 원 추가</b>로 받아요!';
-      adBtn.textContent = tw ? '🎬 觀看廣告再領 75萬元' : '🎬 광고 보고 투자금 2배 (+75만 더!)';
+        ? `目前淨資產為負，觀看廣告可<b>再領一次 +${fmtShort(SALARY)}</b>！`
+        : `순자산 마이너스 위기! 광고 보면 <b>+${fmtShort(SALARY)}원 추가</b>로 받아요!`;
+      adBtn.textContent = tw ? `🎬 觀看廣告再領 ${fmtShort(SALARY)}` : `🎬 광고 보고 투자금 2배 (+${fmtShort(SALARY)} 더!)`;
     } else {
       tipTxt.innerHTML = tw
         ? '觀看廣告可<b>任選 2 個戰略道具 (1+1)</b>！'
@@ -11487,8 +13111,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     resetPaydayPicksUi(); // v4.2.3: 광고 창 열 때 1+1 선택 버튼 초기화(중복 불가)
     if (adMode === 'payday_crisis') {
       title.textContent = '🚨 위기 돌파! 투자금 2배 찬스';
-      sub.textContent = '적자 탈출 긴급 지원 · 기본 +75만 원에 광고 보고 +75만 원 더 받으실래요?';
-      closeBtn.textContent = '그냥 75만 원만 받기';
+      sub.textContent = isTW() ? `脫離赤字緊急支援 · 基本 +${fmtShort(SALARY)}，看廣告再拿 +${fmtShort(SALARY)} 嗎？` : `적자 탈출 긴급 지원 · 기본 +${fmtShort(SALARY)}원에 광고 보고 +${fmtShort(SALARY)}원 더 받으실래요?`;
+      closeBtn.textContent = isTW() ? `只領 ${fmtShort(SALARY)}` : `그냥 ${fmtShort(SALARY)}원만 받기`;
       status.textContent = '순자산 마이너스(진짜 위기)일 때만 열리는 특별 찬스예요!';
       bar.style.width = '0%';
       if (autoStart) {
@@ -11499,7 +13123,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       }
       adNeedsOptIn = true;
       claim.disabled = false;
-      claim.textContent = '🎬 광고 보고 +75만 원 더 받기';
+      claim.textContent = isTW() ? `🎬 看廣告再拿 +${fmtShort(SALARY)}` : `🎬 광고 보고 +${fmtShort(SALARY)}원 더 받기`;
       modal.classList.add('open');
       return;
     }
@@ -11835,6 +13459,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   const RANKINGS_COLLECTION = 'rankings';
   const RANKING_BOARDS = ['kr_endless', 'kr_300', 'tw_endless', 'tw_300'];
   const RANKING_TOP_N = 20;
+  const RANKING_LOAD_LIMIT = 100; // v4.3: 무한 모드 spentTotal 정렬을 위해 넉넉히 읽고 클라이언트 정렬 후 TOP 20
   const RANKING_AUTO_SYNC_TURNS = 3;     // 로그인 중 자동 동기화 최소 간격(턴)
   const RANKING_SDK_WAIT_MS = 6000;      // defer SDK 로딩 대기 상한
   const RANKING_LOAD_TIMEOUT_MS = 8000;  // Firestore 응답 대기 상한(초과 시 로컬 라이벌로 폴백)
@@ -12009,6 +13634,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       mode: normMode(mode),
       charId: state.charId || 'kim', // v4.2.0: 랭킹 행 캐릭터 배지용
       highestMilestone: (typeof state.highestMilestone === 'number' && isFinite(state.highestMilestone)) ? Math.max(0, Math.round(state.highestMilestone)) : 0, // v4.2.3: 최고 마일스톤 배지(👑·🏆·💎) 영구 각인
+      // v4.3: 명예·플렉스 — 계정 영구 소장 아이템 동기화 (랭킹 정렬 1차 키 = spentTotal)
+      ownedItems: collection.owned.slice(),
+      spentTotal: Math.max(0, Math.min(1000000000000, Math.round(spentTotalOf(collection)))),
+      skinId: collection.skinId || 'default',
+      auraId: collection.auraId || 'none',
       platform: isNativeApp() ? 'android' : 'web',
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -12072,26 +13702,20 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     refreshRankingUi();
     try {
       const snap = await raceWithTimeout(
-        fb.firestore().collection(RANKINGS_COLLECTION).doc(boardId).collection('entries').orderBy('net', 'desc').limit(RANKING_TOP_N).get(),
+        fb.firestore().collection(RANKINGS_COLLECTION).doc(boardId).collection('entries').orderBy('net', 'desc').limit(RANKING_LOAD_LIMIT).get(),
         RANKING_LOAD_TIMEOUT_MS,
         'timeout'
       );
       if (!fbState.user || fbState.user.uid !== user.uid) return; // 그 사이 로그아웃/계정 변경
       const rows = [];
       snap.forEach((docSnap) => {
-        const d = docSnap.data() || {};
-        rows.push({
-          uid: docSnap.id,
-          nickname: typeof d.nickname === 'string' ? d.nickname : '플레이어',
-          net: typeof d.net === 'number' ? d.net : 0,
-          turn: typeof d.turn === 'number' ? d.turn : 0,
-          tier: typeof d.tier === 'string' ? d.tier : '',
-          tierEmoji: typeof d.tierEmoji === 'string' ? d.tierEmoji : '',
-          charId: typeof d.charId === 'string' ? d.charId : '', // v4.2.0: 옛 기록은 ''로 안전 폴백
-          highestMilestone: (typeof d.highestMilestone === 'number' && isFinite(d.highestMilestone)) ? d.highestMilestone : 0, // v4.2.3: 옛 기록은 0 → 배지 미표시
-          platform: typeof d.platform === 'string' ? d.platform : ''
-        });
+        rows.push(normalizeRankingRow(docSnap.id, docSnap.data() || {}));
       });
+      // v4.3: 로그인 계정의 보유 아이템을 기기 컬렉션에 병합(다른 기기에서 산 아이템 복원)
+      const mineRow = rows.find(r => r.uid === user.uid);
+      if (mineRow && mergeCloudCollection(mineRow)) {
+        try { applyEquipClasses(); render(); } catch (e) {}
+      }
       st.rows = rows;
       st.status = rows.length ? 'ok' : 'empty';
       if (!rows.length) {
@@ -12135,9 +13759,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       me: r.uid === me.uid,
       charId: r.charId || '', // v4.2.0: 옛 기록(charId 없음)은 빈 문자열 → 배지 미표시
       highestMilestone: Number(r.highestMilestone) || 0, // v4.2.3: 최고 마일스톤 배지(없으면 0 → 미표시)
+      // v4.3: 명예·플렉스 필드 — 옛 기록은 0 / 'default' / 'none' 안전 폴백
+      spentTotal: Math.max(0, Number(r.spentTotal) || 0),
+      skinId: validSkinId(r.skinId),
+      auraId: validAuraId(r.auraId),
       global: true
     }));
-    // 내 줄은 저장된 값 대신 지금 점수로 보여 주고, 그 값 기준으로 다시 정렬한다.
+    // 내 줄은 저장된 값 대신 지금 점수·컬렉션으로 보여 주고, 그 값 기준으로 다시 정렬한다.
     const myScore = myScoreForBoard(mode);
     const myNick = getNickname() || '플레이어';
     const hasScore = myScore !== null && Number.isFinite(myScore);
@@ -12146,6 +13774,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       if (hasScore) mine.net = myScore;
       if (state.charId) mine.charId = state.charId; // 내 행은 현재 플레이 캐릭터로 표시
       if (typeof state.highestMilestone === 'number' && isFinite(state.highestMilestone)) mine.highestMilestone = Math.max(state.highestMilestone, mine.highestMilestone || 0);
+      mine.spentTotal = getSpentTotal();
+      mine.skinId = collection.skinId || 'default';
+      mine.auraId = collection.auraId || 'none';
     } else if (hasScore) {
       board.push({
         name: escHtml(myNick) + (isTW() ? '（我）' : ' (나)'),
@@ -12153,11 +13784,16 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
           ? (normMode(mode) === 'c100' ? '我的 300 回合紀錄' : `歷史最高 ${fmtShort(state.bestNet || myScore)}`)
           : (normMode(mode) === 'c100' ? '내 300턴 기록' : `역대 최고 ${fmtShort(state.bestNet || myScore)}원`),
         net: myScore, me: true, global: true, mineOutOfTop: true, charId: state.charId || '',
-        highestMilestone: state.highestMilestone || 0
+        highestMilestone: state.highestMilestone || 0,
+        spentTotal: getSpentTotal(), skinId: collection.skinId || 'default', auraId: collection.auraId || 'none'
       });
     }
-    board.sort((a, b) => b.net - a.net);
-    return board;
+    // v4.3 정렬: 무한 모드 = 1차 spentTotal ↓ → 2차 net ↓ · 300턴(c100) = net ↓ 단독
+    const sorted = sortRankingBoard(board, mode);
+    const myRowRef = sorted.find(x => x.me) || null;
+    const top = sorted.slice(0, RANKING_TOP_N);
+    if (myRowRef && top.indexOf(myRowRef) < 0) top.push(myRowRef);
+    return top;
   }
 
   // 로그인 중 자동 동기화: 턴이 바뀌었을 때만 검사하고, 최대 3턴에 1회 저장.
@@ -12549,8 +14185,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   // · Firestore app_config/version 문서 1회 읽기: { minVersionCode: number, minVersionName?: string, storeUrl?: string }
   // · '네이티브 앱'에서 현재 versionCode < minVersionCode 일 때만 전체 화면 차단 모달 + Google Play 업데이트 버튼.
   // · 오프라인 · 웹/미니앱 · 문서 없음 · 권한 오류(catch) 어느 경우에도 절대 차단하지 않는다(fail-open).
-  const APP_VERSION_CODE = 13;
-  const APP_VERSION_NAME = '4.2.9';
+  const APP_VERSION_CODE = 14;
+  const APP_VERSION_NAME = '4.3.1';
   const APP_UPDATE_STORE_URL = 'https://play.google.com/store/apps/details?id=com.investmarble.app';
   const FORCE_UPDATE_CHECK_TIMEOUT_MS = 6000;
   const fuState = { checked: false, blocked: false, minVersionCode: null, minVersionName: '', currentVersionCode: null };
@@ -12694,7 +14330,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       rollDice(val);
     };
   });
-  const __tierRankBtn = document.getElementById('player-rank-mini');
+  const __tierRankBtn = document.getElementById('s-rank-chip');
   // ═══════════════════════════════════════════════════════════════════
   // v4.2.3: 디아블로 래더형 랭킹 행(실시간 랭킹·300턴 완주 랭킹 공용)
   //   [순위] [원형 얼굴 + 캐릭터명 알약] [아이디 (+최고 마일스톤 배지)] [순자산] 한 줄 통일
@@ -12706,16 +14342,21 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const cls = r.me ? 'rk-row me' : 'rk-row';
     const nm = r.name;
     const netStr = (tw ? fmtShort(r.net) : `${fmtShort(r.net)}원`);
-    const chBadge = charBadgeHtml(r.charId); // v4.2.3: 얼굴+캐릭터명 알약(옛 기록 charId 없으면 안전하게 생략)
+    // v4.3: 옛 기록(spentTotal·skinId·auraId 없음)은 0 / 'default' / 'none' 안전 폴백
+    const skinIdNow = validSkinId(r.skinId);
+    const auraIdNow = validAuraId(r.auraId);
+    const chBadge = charBadgeHtml(r.charId, skinIdNow, auraIdNow); // v4.2.3: 얼굴+캐릭터명 알약(옛 기록 charId 없으면 안전하게 생략)
     const hm = r.me
       ? ((r.highestMilestone || 0) || (typeof state !== 'undefined' && state ? (state.highestMilestone || 0) : 0))
       : (r.highestMilestone || 0);
     const msBadge = msBadgeHtml(hm); // v4.2.3: 최고 마일스톤 배지(5억 👑 · 10억 🏆 · 50억 💎) 영구 표시
+    const stNum = Math.max(0, Math.round(Number(r.spentTotal) || 0));
+    const flexBadge = stNum > 0 ? `<span class="rk-flex" aria-label="${tw ? '持有道具總和' : '보유 아이템 총합'}">🛍️ ${escHtml(fmtFlexAmount(stNum))}</span>` : '';
     const tip = escHtml(`${nm}${r.tag ? ' · ' + r.tag : ''}`);
-    return `<div class="${cls}"${r.me ? ' id="rk-my-row"' : ''} title="${tip}">
+    return `<div class="${cls}"${r.me ? ' id="rk-my-row"' : ''} title="${tip}" data-skin="${skinIdNow}" data-aura="${auraIdNow}" data-spent="${stNum}">
       <div class="rk-rank">${rk}</div>
       ${chBadge}
-      <div class="rk-id"><span class="rk-id-name">${nm}</span>${msBadge}</div>
+      <div class="rk-id"><span class="rk-id-name">${nm}</span>${msBadge}${flexBadge}</div>
       <div class="rk-net">${netStr}</div>
     </div>`;
   }
@@ -12739,6 +14380,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (bC) { bC.textContent = tw ? '🔥 300回合挑戰' : '🔥 300턴 챌린지'; bC.classList.toggle('active', mode === 'c100'); }
     if (c1) c1.textContent = tw ? '✕ 關閉' : '✕ 닫기';
     if (c2) c2.textContent = tw ? '關閉' : '닫기';
+    const rcert = document.getElementById('rk-cert-btn');
+    if (rcert) rcert.textContent = certTierInfo(calcNet()).short;
     const board = getModeBoard(mode);
     const medals = ['🥇', '🥈', '🥉'];
     const myIdx = board.findIndex(r => r.me);
@@ -12777,6 +14420,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const c2 = document.getElementById('rk-close-btn2');
     if (c1) c1.onclick = closeRk;
     if (c2) c2.onclick = closeRk;
+    const certB = document.getElementById('rk-cert-btn');
+    if (certB) certB.onclick = () => { try { openCertCardModal(); } catch (e) {} };
     modal.onclick = (e) => { if (e.target === modal) closeRk(); };
     modal.style.display = 'flex';
     // 출시본: 로그인 상태면 지금 보고 있는 보드(지역 × 모드)의 글로벌 랭킹을 한 번 불러온다
@@ -13681,6 +15326,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (avImg) { avImg.setAttribute('src', charPortraitSrc(ch)); avImg.setAttribute('alt', ch.name); }
     const shareBtn = document.getElementById('ms-share-btn');
     if (shareBtn) shareBtn.textContent = tw ? '📤 分享' : '📤 공유하기';
+    const msCertBtn = document.getElementById('ms-cert-btn');
+    if (msCertBtn) msCertBtn.textContent = certTierInfo(net).short;
     __msShareCtx = { ms: ms, net: net, date: dateStr, nick: nick, char: { name: ch.name, emoji: ch.emoji } };
     renderMilestoneConfetti(ms.confetti || 0);
     // 단계가 올라갈수록 화려하게 — 골드(1억)부터 팡파르
@@ -13696,6 +15343,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   if (__msCloseBtn) __msCloseBtn.onclick = () => { try { playSfx('tick'); } catch (e) {} closeMilestoneModal(); };
   const __msShareBtn = document.getElementById('ms-share-btn');
   if (__msShareBtn) __msShareBtn.onclick = () => { try { playSfx('tick'); } catch (e) {} shareMilestoneCard(); };
+  const __msCertBtn = document.getElementById('ms-cert-btn');
+  if (__msCertBtn) __msCertBtn.onclick = () => { try { playSfx('tick'); } catch (e) {} openCertCardModal(); };
   if (__msModal) __msModal.onclick = (e) => { if (e.target === __msModal || (e.target && e.target.classList && e.target.classList.contains('ms-backdrop'))) closeMilestoneModal(); };
 
   const __netCard = document.getElementById('net-stat-card');
@@ -13842,9 +15491,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     {
       sel: '.stats',
       title: '💰 내 자산과 부채',
-      desc: '종잣돈 500만 원, 대출 0원으로 출발해요! 보유 현금 옆 [BANK] 아이콘을 언제든 눌러 대출·상환할 수 있어요. 주사위를 굴려 칸에 도착하면 여비 10만 원(대출 시 이자 포함)이 차감되며, 수익은 빨강·손실은 파랑이에요!',
+      desc: '종잣돈 1,000만 원, 대출 0원으로 출발해요! 보유 현금 옆 [BANK] 아이콘을 언제든 눌러 대출·상환할 수 있어요. 주사위를 굴려 칸에 도착하면 여비 10만 원(대출 시 이자 포함)이 차감되며, 수익은 빨강·손실은 파랑이에요!',
       twTitle: '💰 我的資產與負債',
-      twDesc: '本金 NT$125,000、貸款 NT$0 出發！隨時點持有現金旁的 [BANK] 圖示即可借貸與還款。擲骰後抵達格子時扣除旅費 NT$2,500（有貸款則含利息），獲利是紅色、虧損是藍色！'
+      twDesc: '本金 NT$250,000、貸款 NT$0 出發！隨時點持有現金旁的 [BANK] 圖示即可借貸與還款。擲骰後抵達格子時扣除旅費 NT$2,500（有貸款則含利息），獲利是紅色、虧損是藍色！'
     },
     {
       sel: '.dice-area',
@@ -14126,8 +15775,10 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       const hasSave = slot && (slot.turn || 1) > 1;
       const badge = hasSave ? `<div class="cc-slot-badge">💾 ${slot.turn}턴 · ${fmtShort(calcSlotNet(slot))}</div>` : '';
       const delIcon = hasSave ? `<button type="button" class="cc-del-btn" data-del-cid="${c.id}" aria-label="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>` : '';
+      const __skC = skinClsOf(collection.skinId) || 'sk-default';
+      const __auC = auraClsOf(collection.auraId) || '';
       return `
-      <div class="char-card${c.id === splashCharId ? ' active' : ''}" data-cid="${c.id}">
+      <div class="char-card${c.id === splashCharId ? ' active' : ''} ${__skC}${__auC ? ' ' + __auC : ''}" data-cid="${c.id}">
         <img src="${c.img || 'splash_hero.jpg'}" alt="${c.name}">
         ${badge}
         ${delIcon}
@@ -14216,6 +15867,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     const selHasSave = selSlot && (selSlot.turn || 1) > 1;
     if (pawnEl) {
       pawnEl.style.boxShadow = 'none';
+      __setSkinCls(pawnEl, skinClsOf(collection.skinId));
+      __setAuraCls(pawnEl, auraClsOf(collection.auraId));
       if (pawnEl.dataset.cid !== sel.id) {
         pawnEl.innerHTML = getCharSvg(sel);
         pawnEl.dataset.cid = sel.id;
@@ -14481,7 +16134,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '국내주식': '台股',
     '미국주식': '美股',
     '🎲 주사위를 굴려주세요!': '🎲 請擲骰子！',
-    '출발! 종잣돈 500만 원(대출 0원)으로 시작': '出發！以本金 NT$125,000（貸款 NT$0）開始',
+    '출발! 종잣돈 1,000만 원(대출 0원)으로 시작': '出發！以本金 NT$250,000（貸款 NT$0）開始',
     '📱 원격매매': '📱 遠端下單',
     '🎲 주사위 지정': '🎲 指定骰子',
     '🛡️ 방패': '🛡️ 護盾',
@@ -14494,7 +16147,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2027 투자마블 · v4.2.9. All rights reserved.': '© 2027 投資大富翁 · v4.2.9. All rights reserved.',
+    '© 2027 투자마블 · v4.3.1. All rights reserved.': '© 2027 投資大富翁 · v4.3.1. All rights reserved.',
     '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
     '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
@@ -14504,7 +16157,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '원룸 방값 빼고, 식비 빼고 나면': '扣掉套房房租、再扣掉飯錢',
     '통장에 남는 돈은 겨우 75만 원.': '存摺裡只剩 NT$18,750。',
     '야근하고, 아끼고, 또 아껴서': '加班、省錢、再省錢',
-    '아등바등 모은 피 같은 500만 원.': '咬牙存下的血汗錢 NT$125,000。',
+    '아등바등 모은 피 같은 1,000만 원.': '咬牙存下的血汗錢 NT$250,000。',
     '이제 이 돈이 내 첫 무기다.': '現在這筆錢就是我的第一把武器。',
     '숨만 쉬어도 빠져나가는 물가.': '光呼吸都在流失的物價。',
     '월급만 모아선 절대 못 산다!': '只靠死薪水絕對買不起房！',
@@ -14742,20 +16395,20 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '시청 완료 후 받기': '看完後領取',
     '시청 완료! 아이템 +1장 지급 준비됨': '觀看完成！道具 +1張 準備發放',
     '아이템 +1장 받기!': '領取道具 +1張！',
-    '시청 완료! 위기 돌파 투자금 2배 보너스 +75만 원 준비됨': '觀看完成！危機突破投資金 2 倍獎勵 +NT$18,750 準備就緒',
-    '🚨 +75만 원 더 받기!': '🚨 再領 +NT$18,750！',
+    '시청 완료! 위기 돌파 투자금 2배 보너스 +100만 원 준비됨': '觀看完成！危機突破投資金 2 倍獎勵 +NT$25,000 準備就緒',
+    '🚨 +100만원 더 받기!': '🚨 再領 +NT$25,000！',
     '시청 완료! 전략 아이템 랜덤 +1장 지급 준비됨': '觀看完成！隨機戰略道具 +1張 準備就緒',
     '🎁 아이템 뽑기!': '🎁 抽道具！',
     '시청 완료! 긴급 지원금 +50만 원 지급 준비됨': '觀看完成！緊急補助金 +NT$12,500 準備就緒',
     '+50만 원 받기!': '領取 +NT$12,500！',
     '🚨 위기 돌파! 투자금 2배 찬스': '🚨 危機突破！投資金 2 倍機會',
-    '적자 탈출 긴급 지원 · 기본 +75만 원에 광고 보고 +75만 원 더 받으실래요?': '脫離赤字緊急支援 · 基本 +NT$18,750，看廣告再拿 +NT$18,750 嗎？',
-    '그냥 75만 원만 받기': '只領 NT$18,750',
+    '적자 탈출 긴급 지원 · 기본 +100만원에 광고 보고 +100만원 더 받으실래요?': '脫離赤字緊急支援 · 基本 +NT$25,000，看廣告再拿 +NT$25,000 嗎？',
+    '그냥 100만원만 받기': '只領 NT$25,000',
     '순자산 마이너스(진짜 위기)일 때만 열리는 특별 찬스예요!': '只有淨資產為負（真正的危機）時才開放的特別機會！',
-    '🎬 광고 보고 +75만 원 더 받기': '🎬 看廣告再拿 +NT$18,750',
+    '🎬 광고 보고 +100만원 더 받기': '🎬 看廣告再拿 +NT$25,000',
     '🎁 출발지 통과! 아이템 찬스': '🎁 通過起點！道具機會',
     '시청 완료! 원하는 전략 아이템 1장을 골라 주세요': '觀看完成！請直接選擇 1 張戰略道具',
-    '기본 +75만 원 지급됨 · 광고 보고 원하는 아이템 +1장 고르실래요?': '已發放基本 +NT$18,750 · 看廣告直接挑選 1 張道具嗎？',
+    '기본 +100만 원 지급됨 · 광고 보고 원하는 아이템 +1장 고르실래요?': '已發放基本 +NT$25,000 · 看廣告直接挑選 1 張道具嗎？',
     '🎬 광고 보고 원하는 아이템 고르기': '🎬 看廣告自選道具 +1張',
     '📱 원격매매권 +1장': '📱 遠端下單券 +1張',
     '🎲 주사위 지정권 +1장': '🎲 指定骰子券 +1張',
@@ -14763,7 +16416,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '원격 거래': '遠端交易',
     '1~6 선택': '自選 1~6',
     '지출 방어': '擋下支出',
-    '기본 +75만 원 지급됨 · 광고 보고 전략 아이템 랜덤 +1장 받으실래요?': '已發放基本 +NT$18,750 · 看廣告再抽隨機戰略道具 +1張嗎？',
+    '기본 +100만 원 지급됨 · 광고 보고 전략 아이템 랜덤 +1장 받으실래요?': '已發放基本 +NT$25,000 · 看廣告再抽隨機戰略道具 +1張嗎？',
     '그냥 지나가기': '直接略過',
     '선택한 경우에만 광고가 시작돼요! (현금 추가 없음)': '只有選擇時才會開始播放廣告！（無額外現金）',
     '🎬 광고 보고 아이템 +1장 받기': '🎬 看廣告領道具 +1張',
@@ -14848,7 +16501,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '점선=시작가': '虛線=起點價',
     '주황=평단가': '橘色=均價',
     '✈️ 출장지 선택 모드 켜기 (-20만 원)': '✈️ 開啟出差地點選擇模式 (-NT$5,000)',
-    '🔄 파산 후 재도전! 종잣돈 500만원(대출 0원)으로 다시 출발!': '🔄 破產後再挑戰！以本金 NT$125,000（貸款 NT$0）重新出發！',
+    '🔄 파산 후 재도전! 종잣돈 1,000만원(대출 0원)으로 다시 출발!': '🔄 破產後再挑戰！以本金 NT$250,000（貸款 NT$0）重新出發！',
     '🏁 300턴 챌린지 완료!': '🏁 300 回合挑戰完成！',
     '💼 내 자산 상세': '💼 我的資產明細',
     '순자산': '淨資產',
@@ -14998,7 +16651,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['💾 {0}턴', '💾 {0} 回合'],
     ['💾 저장됨: {0}턴 · {1}', '💾 已存檔：第 {0} 回合 · {1}'],
     ['🔥 {0} 300턴 챌린지 시작! 최고 기록에 도전!', '🔥 {0} 300回合挑戰開始！挑戰最佳紀錄！'],
-    ['{0} 출발! 종잣돈 500만 · 대출 0원 · {1}', '{0} 出發！本金 NT$125,000 · 貸款 NT$0 · {1}'],
+    ['{0} 출발! 종잣돈 1,000만 · 대출 0원 · {1}', '{0} 出發！本金 NT$250,000 · 貸款 NT$0 · {1}'],
     ['💾 {0} {1}턴 이어하기!', '💾 {0} 第 {1} 回合 繼續遊玩！'],
     ['🛡️ 면제 방패 ({0}장 보유)', '🛡️ 豁免護盾（持有 {0}張）'],
     ['(한도 -1,000만)', '（上限 -NT$250,000）'],
@@ -15303,10 +16956,20 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         if (sim && sim.classList.contains('show')) closeStockInfoModal();
         const nmod = document.getElementById('news-modal');
         if (nmod && nmod.classList.contains('show')) closeNewsArchiveModal();
+        const cm = document.getElementById('cert-modal');
+        if (cm && cm.style.display === 'flex') closeCertCardModal();
+        const shm = document.getElementById('shop-modal');
+        if (shm && shm.style.display === 'flex') closeShop();
       }
     });
   } catch (e) {}
 
+  // v4.3: body.tab-hidden 상시 추적 — 백그라운드에서 스킨·오라 애니메이션 정지
+  try {
+    const __syncTabHidden = () => { try { document.body.classList.toggle('tab-hidden', !!document.hidden); } catch (e) {} };
+    document.addEventListener('visibilitychange', __syncTabHidden);
+    __syncTabHidden();
+  } catch (e) {}
   render();
   // v4.2.1: 네이티브 AdMob 보상형 광고 선(preload) 로드 — 웹/미네이티브면 즉시 no-op
   try { preloadNativeRewardedAd(); } catch (e) {}
