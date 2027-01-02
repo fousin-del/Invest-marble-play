@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capacitor Android 프로젝트를 Google Play 출시 요건 + 실기기 QA(v4.2.7)에 맞게 패치한다 (멱등).
+"""Capacitor Android 프로젝트를 Google Play 출시 요건 + 실기기 QA(v4.2.9)에 맞게 패치한다 (멱등).
 
 패치 내용:
   1. android/variables.gradle
@@ -9,8 +9,8 @@
      - Capacitor 7 `npx cap add android` 템플릿의 기본값은 23 / 35 / 35 다.
      - rgcfaIncludeGoogle = true (@capacitor-firebase/authentication 네이티브 Google 로그인 의존성 포함)
   2. android/app/build.gradle 의 defaultConfig
-     - versionCode → 12 (v4.2.7 — 보드 특수 칸 황금 균등 재배치·해외출장 출발 투자금만 지급·섹터/지수 β 동조화 + 고무줄 평균 회귀·현실 악재 이벤트 세트·랭킹창 로그인 계정 박스 초슬림화·D안 앱 아이콘)
-     - versionName → "4.2.7"
+     - versionCode → 13 (v4.2.9 — 종목 상세 인포 팝업(가치투자 PER·PBR·배당률/코인 고점·저점·변동성 3칸 + 섹터별 한줄 분위기)·공포탐욕 지수·뉴스 아카이브·QQQ 분위기 버그 수정 + 폰 인포 팝업 가격 1줄·보유 중 뉴스/분위기 첫 화면 노출 폴리시·D안 앱 아이콘)
+     - versionName → "4.2.9"
   3. android/app/src/main/AndroidManifest.xml
      - MainActivity 에 android:screenOrientation="portrait" (세로 모드 고정 — 가로에서 게임 시작 버튼이 얼굴을 가리던 문제)
   4. android/app/src/main/java/<패키지>/MainActivity.java
@@ -55,8 +55,8 @@ GOOGLE_SERVICES_PACKAGE = "com.investmarble.app"
 MIN_SDK_VERSION = 24
 COMPILE_SDK_VERSION = 36
 TARGET_SDK_VERSION = 36
-VERSION_CODE = 12
-VERSION_NAME = "4.2.7"
+VERSION_CODE = 13
+VERSION_NAME = "4.2.9"
 
 SCREEN_ORIENTATION = "portrait"
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
