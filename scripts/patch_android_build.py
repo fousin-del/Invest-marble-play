@@ -55,8 +55,8 @@ GOOGLE_SERVICES_PACKAGE = "com.investmarble.app"
 MIN_SDK_VERSION = 24
 COMPILE_SDK_VERSION = 36
 TARGET_SDK_VERSION = 36
-VERSION_CODE = 15
-VERSION_NAME = "4.3.2"
+VERSION_CODE = 16
+VERSION_NAME = "4.3.3"
 
 SCREEN_ORIENTATION = "portrait"
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
