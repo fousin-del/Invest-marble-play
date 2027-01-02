@@ -2460,9 +2460,9 @@
     max-width: 390px;
     padding: 12px 16px 12px;
     border-radius: 20px;
-    border: 1.5px solid rgba(250, 204, 21, 0.32);
-    background: rgba(5, 28, 17, 0.22);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    border: none;
+    background: transparent;
+    box-shadow: none;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
   }
   .splash-badge {
@@ -4476,20 +4476,25 @@
     padding-top: 10px;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
-  .nick-google-status { font-size: 11px; color: #a7f3d0; margin-bottom: 6px; line-height: 1.45; }
+  /* v4.2.6: 랭킹창 초슬림 로그인 버튼(`.acct-slim-btn`)과 같은 톤·높이(34px, 1줄)로 통일 */
+  .nick-google-status { font-size: 11.5px; color: #a7f3d0; line-height: 1.45; text-align: center; }
   .nick-google-btn {
     width: 100%;
-    border: 1px solid rgba(250, 204, 21, 0.6);
-    background: rgba(250, 204, 21, 0.12);
-    color: #fde047;
-    border-radius: 11px;
-    padding: 10px;
-    font-size: 12.5px;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 34px;
+    border: 1px solid rgba(250, 204, 21, 0.62);
+    background: linear-gradient(180deg, rgba(253, 224, 71, 0.2) 0%, rgba(245, 158, 11, 0.14) 100%);
+    color: #fef08a;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12px;
     font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     cursor: pointer;
   }
-  .nick-google-btn:active { transform: scale(0.97); }
-  .nick-google-btn:disabled { opacity: 0.5; }
+  .nick-google-btn:active { transform: scale(0.98); }
+  .nick-google-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
   /* ═══════════════════════════════════════════════════════════════════
      v4.1.7 — 실기기(2027-01-01 Android Tablet · Play 내부 테스트 3 (4.1.6)) 피드백 반영
@@ -5060,7 +5065,7 @@
     <button type="button" class="slim-btn slim-close hide" id="slim-close">✕ 닫기</button>
   </div>
   <div style="text-align:center;font-size:10.5px;color:rgba(236,253,245,0.72);margin:10px 0 4px;line-height:1.45;">
-    © 2027 투자마블 · v4.2.5. All rights reserved.<br>
+    © 2027 투자마블 · v4.2.6. All rights reserved.<br>
     본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.
   </div>
   </div>
@@ -5572,8 +5577,8 @@
     <button class="nick-save" id="nick-save-btn" type="button">완료하고 시작</button>
     <button class="nick-cancel" id="nick-cancel-btn" type="button">닫기</button>
     <div class="nick-google-row" id="nick-google-row">
-      <div class="nick-google-status" id="nick-google-status">구글 계정을 연동하면 지역·모드별 글로벌 랭킹에 내 기록이 올라가요 (선택)</div>
-      <button class="nick-google-btn" id="nick-google-btn" type="button">🔐 구글 계정으로 랭킹 연동</button>
+      <div class="nick-google-status" id="nick-google-status" style="display:none"></div>
+      <button class="nick-google-btn" id="nick-google-btn" type="button">🏆 구글 계정으로 랭킹 등록</button>
     </div>
   </div>
 </div>
@@ -5933,7 +5938,8 @@
     { pos:13,  aid:10, type:'asset', code:'ETF1', name:'S&P500', fullName:'S&P500 ETF', sector:'ETF', color:'#8b5cf6', price:979800, vol:0.025, div:0.02 },
 
     // 윗변 (14..21) - 미국 빅테크 거리
-    { pos:14, type:'corner', code:'TRIP', name:'해외출장', color:'#0284c7', desc:'항공료 -20만 원 내고 원하는 칸으로 즉시 이동!' },
+    // v4.2.6: 코너 타일 맞바꾸기 — pos:14 해외출장(TRIP) ↔ pos:21 세금정산(TAX) (아드님 꼼수 차단)
+    { pos:14, type:'corner', code:'TAX', name:'세금정산', color:'#2563eb', desc:'누진세 (0↑ 1% · 1억↑ 3% · 5억↑ 5% · 10억↑ 8%)' },
     { pos:15, aid:24, type:'asset', code:'US05', name:'알파벳', fullName:'알파벳(구글)', sector:'미국주식', color:'#0ea5e9', price:380000, vol:0.04, div:0.01 },
     { pos:16, type:'event', code:'DIV', name:'배당일', color:'#059669' },
     { pos:17, aid:15, type:'asset', code:'US03', name:'애플', sector:'미국주식', color:'#0ea5e9', price:457000, vol:0.04, div:0.01 },
@@ -5942,7 +5948,7 @@
     { pos:20, aid:26, type:'asset', code:'US06', name:'메타', fullName:'메타(인스타·페이스북)', sector:'미국주식', color:'#0ea5e9', price:960900, vol:0.052, div:0.01 },
 
     // 오른쪽변 (21..27) - AI·코인 거리
-    { pos:21, type:'corner', code:'TAX', name:'세금정산', color:'#2563eb', desc:'누진세 (0↑ 1% · 1억↑ 3% · 5억↑ 5% · 10억↑ 8%)' },
+    { pos:21, type:'corner', code:'TRIP', name:'해외출장', color:'#0284c7', desc:'항공료 -20만 원 내고 원하는 칸으로 즉시 이동!' },
     { pos:22,  aid:2,  type:'asset', code:'US01', name:'엔비디아', sector:'미국주식', color:'#0ea5e9', price:186500, vol:0.06, div:0 },
     { pos:23, type:'event', code:'BONUS', name:'보너스', color:'#059669', desc:'뜻밖의 행운과 보너스 기회가 찾아와요!' },
     { pos:24, aid:17, type:'asset', code:'CR04', name:'리플', fullName:'리플(XRP)', sector:'가상자산', color:'#f97316', price:1018, vol:0.10, div:0, frac:false },
@@ -5981,20 +5987,23 @@
     36: { name:'鴻海', fullName:'鴻海(2317)', price:8400, div:0.025, vol:0.045 },
     11: { name:'聯發科', fullName:'聯發科(2454)', price:54000, div:0.035, vol:0.05 },
   };
+  // v4.2.6: 코너 타일 위치(pos:14↔21)가 바뀌어도 어긋나지 않도록 pos 대신 고유 code 키로 매칭한다.
   const TW_SPECIAL_PATCH = {
-    0:  { name:'起點・投資金', desc:'經過時發放投資金 +NT$18,750' },
-    3:  { name:'個股新聞', desc:'20檔個股利多・利空事件隨機觸發！市場隨時可能迎來劇烈波動。' },
-    7:  { name:'新股申購', desc:'限時參與台股・美股熱門 IPO 申購，2 回合後揭曉掛牌損益！' },
-    12: { name:'意外支出', desc:'突發開銷來襲！' },
-    14: { name:'海外出差', desc:'付機票 -NT$5,000，立即移動到想要的格子！' },
-    16: { name:'配息日', desc:'依持有高股息標的發放現金股利！' },
-    21: { name:'稅金結算', desc:'依目前淨資產區間結算稅金（累進稅率 1%・3%・5%・8%）' },
-    23: { name:'獎金卡', desc:'意想不到的好運與獎勵機會！' },
+    START: { name:'起點・投資金', desc:'經過時發放投資金 +NT$18,750' },
+    NEWS:  { name:'個股新聞', desc:'20檔個股利多・利空事件隨機觸發！市場隨時可能迎來劇烈波動。' },
+    IPO:   { name:'新股申購', desc:'限時參與台股・美股熱門 IPO 申購，2 回合後揭曉掛牌損益！' },
+    EXP:   { name:'意外支出', desc:'突發開銷來襲！' },
+    TRIP:  { name:'海外出差', desc:'付機票 -NT$5,000，立即移動到想要的格子！' },
+    DIV:   { name:'配息日', desc:'依持有高股息標的發放現金股利！' },
+    TAX:   { name:'稅金結算', desc:'依目前淨資產區間結算稅金（累進稅率 1%・3%・5%・8%）' },
+    BONUS: { name:'獎金卡', desc:'意想不到的好運與獎勵機會！' },
   };
   if (isTW()) TILES.forEach(t => {
-    const p = (t.type === 'asset') ? TW_ASSET_PATCH[t.aid] : TW_SPECIAL_PATCH[t.pos];
+    const p = (t.type === 'asset') ? TW_ASSET_PATCH[t.aid] : TW_SPECIAL_PATCH[t.code];
     if (p) Object.assign(t, p);
   });
+  // v4.2.6: 해외출장 코너 위치는 코드로 조회 (pos 14↔21 교체에도 안전 — 위치 하드코딩 제거)
+  const TRIP_POS = (TILES.find(t => t.code === 'TRIP') || { pos: 21 }).pos;
 
   function gridPos(i) {
     if (i <= 7)  return { r: 8, c: 8 - i };
@@ -7764,7 +7773,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         title: '해외출장 티켓 획득!',
         hero: '원하는 칸 직행!',
         desc: '항공료 20만 원을 내고 보드판에서 반짝이는 칸으로 바로 이동할 수 있어요.',
-        extra: '출발(투자금) 통과 시 +75만원 지급!',
+        extra: '비행 중에는 출발 칸을 지나도 투자금·보상은 지급되지 않아요!',
         tip: '기회는 발로 뛰는 투자자의 것!',
         btnText: '출장지 선택하기',
         onClose: () => openTripModal()
@@ -8277,8 +8286,8 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
 
     function finishMove() {
       state.turn += 1;
-      // v4.2.3: 주사위 지정권 2턴 쿨타임 — 지정권 자체 사용 직후의 굴림은 건너뛰고,
-      //          다음 턴들(일반 굴림 완료)마다 1씩 감소해 정확히 다음 2턴 동안 재사용 불가
+      // v4.2.6: 주사위 지정권 3턴 쿨타임 — 지정권 자체 사용 직후의 굴림은 건너뛰고,
+      //          다음 턴들(일반 굴림 완료)마다 1씩 감소해 정확히 다음 3턴 동안 재사용 불가
       if (typeof state.dicePickCooldown === 'number' && state.dicePickCooldown > 0) {
         if (state.dicePickUsedTurn !== state.turn - 1) {
           state.dicePickCooldown = Math.max(0, state.dicePickCooldown - 1);
@@ -9404,7 +9413,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       mtsBtn.classList.toggle('active', Boolean(state.mtsActive && mts > 0));
     }
     if (diceBtn) {
-      // v4.2.3: 주사위 지정권 2턴 쿨타임 — 남은 턴 표시 + 비활성 시각 표시
+      // v4.2.6: 주사위 지정권 3턴 쿨타임 — 남은 턴 표시 + 비활성 시각 표시
       const __dcd = (typeof state.dicePickCooldown === 'number' && state.dicePickCooldown > 0) ? Math.ceil(state.dicePickCooldown) : 0;
       document.getElementById('cnt-dice').textContent = __dcd > 0 ? (isTW() ? `⏳${__dcd}回合` : `⏳${__dcd}턴`) : (dice > 0 ? `${dice}` : '광고+1');
       diceBtn.classList.toggle('empty', dice <= 0 && __dcd <= 0);
@@ -9592,7 +9601,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   function renderBoard() {
     if (!__tileEls) buildBoardOnce();
     if (!__tileEls) return;
-    if (tripPickMode && state.pos !== 14) tripPickMode = false;
+    if (tripPickMode && state.pos !== TRIP_POS) tripPickMode = false;
     const isMtsHighlight = Boolean(!tripPickMode && state.mtsActive === true && state.items && state.items.mts > 0);
 
     TILES.forEach(t => {
@@ -9600,7 +9609,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       if (!el) return;
       el.classList.remove('trip-target', 'mts-target', 'trip-dim');
       const isRumorTile = t.type === 'asset' && state.rumor && state.rumor.aid === t.aid;
-      const isTripTarget = Boolean(tripPickMode && state.pos === 14 && isTripValidTarget(t));
+      const isTripTarget = Boolean(tripPickMode && state.pos === TRIP_POS && isTripValidTarget(t));
       // v4.1.9: 현재 서 있는 칸은 원격매매 대상에서 제외 (티켓 없이 바로 매매 가능한 칸)
       const isMtsTarget = Boolean(isMtsHighlight && t.type === 'asset' && t.pos !== state.pos);
       const isTripDim = Boolean(((tripPickMode && !isTripTarget) || (isMtsHighlight && !isMtsTarget)) && state.pos !== t.pos);
@@ -11106,7 +11115,9 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         const NativeFA = getNativeFirebaseAuth();
         if (NativeFA) {
           try {
-            const nres = await NativeFA.signInWithGoogle();
+            // v4.2.6: Android 기본값(useCredentialManager: true)은 태블릿·일부 계정에서 계정 선택창을 바로 닫아
+            //   'User cancelled the selector' 를 던진다 → classic Google Sign-In 경로(useCredentialManager: false)로 호출.
+            const nres = await NativeFA.signInWithGoogle({ useCredentialManager: false, skipNativeAuth: false });
             const idToken = nres && nres.credential && nres.credential.idToken;
             if (!idToken) throw new Error('auth/missing-id-token');
             const cred = fb.auth.GoogleAuthProvider.credential(idToken);
@@ -11115,7 +11126,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
             fbState.noticeKind = 'ok';
           } catch (nerr) {
             console.warn('[Firebase] native sign-in failed', nerr);
-            fbState.notice = TXT('로그인 실패: ', '登入失敗：') + describeFirebaseError(nerr);
+            // v4.2.6: 계정 선택 취소·일시 지연 등 어떤 실패든 깔끔한 안내 문구로 정리하고, 오류 세부 코드는 짧게 괄호로 남겨 디버깅 가능하게 유지.
+            const rawDetail = (nerr && (nerr.code || nerr.message)) ? String(nerr.code || nerr.message) : '';
+            const shortDetail = rawDetail.length > 80 ? rawDetail.slice(0, 80) + '…' : rawDetail;
+            fbState.notice = TXT(
+              '구글 계정 선택이 취소되었거나 잠시 지연되고 있어요.',
+              'Google 帳號選擇已取消或稍微延遲，請再試一次。'
+            ) + (shortDetail ? ` (${shortDetail})` : '');
             fbState.noticeKind = 'err';
           }
           return;
@@ -11289,21 +11306,23 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     if (del) del.onclick = () => openAccountDeleteModal();
   }
 
+  // v4.2.6 (방법 B 통일): 닉네임 모달도 랭킹창과 같은 '1줄 초슬림' 로그인 버튼만 —
+  //   미로그인 시 설명 문구 없이 버튼 1줄, 로그인 완료 시 버튼은 숨기고 '계정 연동됨' 짧은 1줄만 표시.
   function updateNickGoogleUi() {
     const status = document.getElementById('nick-google-status');
     const btn = document.getElementById('nick-google-btn');
     if (!status || !btn) return;
     if (fbState.user) {
-      status.textContent = `✅ ${displayNameOf(fbState.user)} (${maskEmail(fbState.user.email)}) ` + TXT('계정 연동됨 — 랭킹 화면에서 새로고침·로그아웃·삭제', '已連結 — 可在排行榜畫面重新整理·登出·刪除');
+      status.textContent = TXT('✅ 계정 연동됨', '✅ 已連結 Google 帳號');
+      status.style.display = '';
       btn.style.display = 'none';
       btn.onclick = null;
     } else {
-      status.textContent = fbState.busy
-        ? TXT('Google 로그인 창을 여는 중...', '正在開啟 Google 登入視窗...')
-        : TXT('구글 계정을 연동하면 지역·모드별 글로벌 랭킹에 내 기록이 올라가요 (선택) · 로그인 없이도 게임은 그대로', '連結 Google 帳號後，紀錄會登上各地區·模式的全球排行榜（選擇）· 不登入也能正常遊玩');
+      status.textContent = '';
+      status.style.display = 'none';
       btn.style.display = '';
       btn.disabled = !!fbState.busy;
-      btn.textContent = TXT('🔐 구글 계정으로 랭킹 연동', '🔐 用 Google 帳號連結排行榜');
+      btn.textContent = fbState.busy ? TXT('로그인 준비 중...', '登入準備中...') : TXT('🏆 구글 계정으로 랭킹 등록', '🏆 用 Google 帳號登錄排行榜');
       btn.onclick = () => startGoogleSignIn();
     }
   }
@@ -11387,13 +11406,13 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   // · Firestore app_config/version 문서 1회 읽기: { minVersionCode: number, minVersionName?: string, storeUrl?: string }
   // · '네이티브 앱'에서 현재 versionCode < minVersionCode 일 때만 전체 화면 차단 모달 + Google Play 업데이트 버튼.
   // · 오프라인 · 웹/미니앱 · 문서 없음 · 권한 오류(catch) 어느 경우에도 절대 차단하지 않는다(fail-open).
-  const APP_VERSION_CODE = 10;
-  const APP_VERSION_NAME = '4.2.5';
+  const APP_VERSION_CODE = 11;
+  const APP_VERSION_NAME = '4.2.6';
   const APP_UPDATE_STORE_URL = 'https://play.google.com/store/apps/details?id=com.investmarble.app';
   const FORCE_UPDATE_CHECK_TIMEOUT_MS = 6000;
   const fuState = { checked: false, blocked: false, minVersionCode: null, minVersionName: '', currentVersionCode: null };
 
-  // 현재 앱 versionCode — 네이티브 AndroidApp 브리지(패키지 매니저 값) 우선, 없으면 빌드 상수(10).
+  // 현재 앱 versionCode — 네이티브 AndroidApp 브리지(패키지 매니저 값) 우선, 없으면 빌드 상수(11).
   function getCurrentVersionCode() {
     try {
       const br = window.AndroidApp;
@@ -11498,7 +11517,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   document.getElementById('item-dice-btn').onclick = () => {
     if (!state.items) state.items = { mts: 0, dice: 0, shield: 0 };
     if (rolling) return;
-    // v4.2.3: 주사위 지정권 2턴 쿨타임 — 쿨타임 중엔 광고창을 띄우지 않고 토스트로만 안내
+    // v4.2.6: 주사위 지정권 3턴 쿨타임 — 쿨타임 중엔 광고창을 띄우지 않고 토스트로만 안내
     const __dcd = (typeof state.dicePickCooldown === 'number' && state.dicePickCooldown > 0) ? Math.ceil(state.dicePickCooldown) : 0;
     if (__dcd > 0) {
       showMiniToast(isTW() ? `⏳ 冷卻中！${__dcd} 回合後可使用` : `⏳ 쿨타임 중! ${__dcd}턴 후 사용 가능`, 'info', 2000);
@@ -11523,7 +11542,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       }
       const val = Number(btn.dataset.dp);
       state.items.dice -= 1;
-      state.dicePickCooldown = 2; // v4.2.3: 지정권 사용 후 다음 2턴 동안 재사용 불가 (쿨타임)
+      state.dicePickCooldown = Math.max(state.dicePickCooldown || 0, 3); // v4.2.6: 지정권 사용 후 다음 3턴 동안 재사용 불가 (쿨타임)
       state.dicePickUsedTurn = state.turn; // 이번 턴의 굴림 완료는 쿨타임 감소에서 제외
       dicePickModal.style.display = 'none';
       addLog(`🎲 주사위 지정권 사용! [${val}] 확정 굴림 (남은 지정권 ${state.items.dice}장)`);
@@ -11641,12 +11660,12 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
   const TRIP_FEE = 200000;
   let tripPickMode = false;
   function isTripValidTarget(t) {
-    return t && t.pos !== 14 && t.code !== 'TAX' && t.code !== 'EXP' && t.code !== 'START';
+    return t && t.code !== 'TRIP' && t.code !== 'TAX' && t.code !== 'EXP' && t.code !== 'START';
   }
   function openTripModal() {
-    if (state.pos !== 14) return;
+    if (state.pos !== TRIP_POS) return;
     tripPickMode = true;
-    state.selectedTile = 14;
+    state.selectedTile = TRIP_POS;
     addLog('✈️ 출장지 선택! 보유 칸 숫자 = 내 평단 대비 수익률 (-20만 원)');
     render();
   }
@@ -11676,13 +11695,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
         setTimeout(tripStep, 210);
       } else {
         setTimeout(() => {
+          // v4.2.6: 해외출장 이동 직후 주사위 지정권 3턴 쿨타임 (지정권 사용 직후와 동일 기준)
+          state.dicePickCooldown = Math.max(state.dicePickCooldown || 0, 3);
+          // v4.2.6: 비행 중 출발(0) 칸을 건너뛸 때는 출발 통과 투자금도, 출발지 1+1(주사위 지정권) 보상도 모두 지급하지 않는다.
           if (passedStart) {
-            const tripSal = getTurnSalary();
-            const wasNetNeg = calcNet() < 0;
-            state.cash += tripSal;
-            addLog(`💸 출장길 출발 통과! 투자금 +${fmtShort(tripSal)}원 입금!`);
-            showCashFloat(`+${fmtShort(tripSal)}`, 'plus', 150);
-            setTimeout(() => showPaydayPopup(tripSal, wasNetNeg), 220);
+            addLog('✈️ 비행 중 출발 칸 통과! 투자금·보상 없음');
           }
           playLandSfx(dest);
           handleLanding(dest, 0);
@@ -13272,10 +13289,11 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
       openCharSelect();
     }
   };
-  // 첫 방문 시 스타워즈 스토리 크롤 1회 자동 상영!
+  // v4.2.6: 오프닝 스토리는 '최초 설치 후 1회만' 자동 노출 — localStorage 플래그에 영구 기록(재실행·업데이트·캐릭터 변경·재도전 시 자동 생략).
+  //         로비의 '▶ 오프닝 스토리' 수동 버튼(splashStoryBtn)은 언제든 다시 볼 수 있게 그대로 동작한다.
   try {
-    if (sessionStorage.getItem('invest_marble_story_seen') !== '1' && sessionStorage.getItem('invest_marble_splash_seen') !== '1') {
-      sessionStorage.setItem('invest_marble_story_seen', '1');
+    if (localStorage.getItem('invest_marble_opening_seen') !== '1') {
+      localStorage.setItem('invest_marble_opening_seen', '1');
       openStoryCrawl();
     }
   } catch (e) {}
@@ -13320,7 +13338,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '🎵 배경음': '🎵 背景音樂',
     '🔔 효과음': '🔔 音效',
     '처음부터': '重新開始',
-    '© 2027 투자마블 · v4.2.5. All rights reserved.': '© 2027 投資大富翁 · v4.2.5. All rights reserved.',
+    '© 2027 투자마블 · v4.2.6. All rights reserved.': '© 2027 投資大富翁 · v4.2.6. All rights reserved.',
     '최근 거시 속보 다시 보기': '最近總經快訊 重新查看',
     '거시 속보 다시 보기': '總經快訊 重新查看',
     '본 게임은 가상 자산을 활용한 시뮬레이션이며, 실제 투자 자문·권유가 아닙니다.': '本遊戲為虛擬資產模擬，並非實際投資建議或招攬。',
@@ -13647,7 +13665,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     '해외출장 티켓 획득!': '獲得海外出差機票！',
     '원하는 칸 직행!': '直達想要的格子！',
     '항공료 20만 원을 내고 보드판에서 반짝이는 칸으로 바로 이동할 수 있어요.': '支付機票 NT$5,000，就能直接前往棋盤上閃亮的格子。',
-    '출발(투자금) 통과 시 +75만원 지급!': '經過起點（投資金）再領 +NT$18,750！',
+    '비행 중에는 출발 칸을 지나도 투자금·보상은 지급되지 않아요!': '飛行途中即使經過起點，也不會發放投資金・獎勵！',
     '기회는 발로 뛰는 투자자의 것!': '機會屬於行動派投資人！',
     '출장지 선택하기': '選擇出差地點',
     '정기 세금정산!': '定期稅金結算！',
@@ -13800,7 +13818,7 @@ ${isTW() ? (isUp ? '(市場氣氛轉強，請留意後續走勢！)' : '(市場�
     ['🎲 주사위 지정권 사용! [{0}] 확정 굴림 (남은 지정권 {1}장)', '🎲 使用指定骰子！固定擲出 [{0}] 點（剩餘指定券 {1}張）'],
     ['🛡️ 면제 방패 ({0}장 보유)', '🛡️ 豁免護盾（持有 {0}張）'],
     ['✈️ 해외출장 출발! 항공료 -20만 원 → {0} 이동 중...', '✈️ 海外出差出發！機票 -NT$5,000 → 正在前往 {0}…'],
-    ['💸 출장길 출발 통과! 투자금 +{0}원 입금!', '💸 出差途中經過起點！投資金 +{0} 入帳！'],
+    ['✈️ 비행 중 출발 칸 통과! 투자금·보상 없음', '✈️ 飛行途中經過起點！無投資金・獎勵'],
     ['출발·투자금 도착! 투자금 +{0} 지원!', '起點·投資金抵達！投資金 +{0} 入帳！'],
     ['매수 가능 {0}원 · 최대 {1}{2}', '可買 {0} · 最多 {1}{2}'],
     ['{0} {1} 최종 확인', '{0} {1}最後確認'],
