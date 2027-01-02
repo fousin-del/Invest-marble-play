@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capacitor Android 프로젝트를 Google Play 출시 요건 + 실기기 QA(v4.2.2)에 맞게 패치한다 (멱등).
+"""Capacitor Android 프로젝트를 Google Play 출시 요건 + 실기기 QA(v4.2.4)에 맞게 패치한다 (멱등).
 
 패치 내용:
   1. android/variables.gradle
@@ -8,8 +8,8 @@
      - targetSdkVersion → 36 (Google Play 'API 수준 36 이상 타겟팅' 요건)
      - Capacitor 7 `npx cap add android` 템플릿의 기본값은 23 / 35 / 35 다.
   2. android/app/build.gradle 의 defaultConfig
-     - versionCode → 8 (v4.2.2 — 7단계 마일스톤 국룰 티어(브론즈🪙·실버🛡️·골드⭐·로얄 골드💰·마스터👑·챔피언🏆·다이아💎)·챔피언 다크 플래티넘 스킨·완주 랭킹 '내 순위' 단독 알약·상단 캐릭터 아바타 확대(36/42px)·찌라시 🤫 칩 겹침 0px·공모주 청약 천단위 콤마·키패드 sfx_calc 0ms Web Audio·D안 앱 아이콘)
-     - versionName → "4.2.2"
+     - versionCode → 9 (v4.2.4 — 래더형 랭킹·최고 마일스톤 배지·인증샷 공유·출발지 1+1 중복 불가·주사위 지정권 2턴 쿨타임·면제 방패 사용 팝업 잔여 개수 표시·D안 앱 아이콘)
+     - versionName → "4.2.4"
   3. android/app/src/main/AndroidManifest.xml
      - MainActivity 에 android:screenOrientation="portrait" (세로 모드 고정 — 가로에서 게임 시작 버튼이 얼굴을 가리던 문제)
   4. android/app/src/main/java/<패키지>/MainActivity.java
@@ -43,8 +43,8 @@ ICON_ROOT = REPO_ROOT / "assets" / "icons"
 MIN_SDK_VERSION = 24
 COMPILE_SDK_VERSION = 36
 TARGET_SDK_VERSION = 36
-VERSION_CODE = 8
-VERSION_NAME = "4.2.2"
+VERSION_CODE = 9
+VERSION_NAME = "4.2.4"
 
 SCREEN_ORIENTATION = "portrait"
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
@@ -80,7 +80,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 /**
- * 투자마블 v4.2.2 — Capacitor BridgeActivity 를 상속한 메인 액티비티.
+ * 투자마블 v4.2.4 — Capacitor BridgeActivity 를 상속한 메인 액티비티.
  *
  * 1) targetSdk 36 (Android 15/16 edge-to-edge): WebView 가 시스템 바·디스플레이 컷아웃 아래까지
  *    그려지며 하단 키패드·푸터가 가려지던 문제 → 루트 콘텐츠 뷰에 systemBars + displayCutout 인셋만큼 패딩.
